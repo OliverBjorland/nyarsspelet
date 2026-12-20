@@ -59,7 +59,8 @@ function dial() {
 /* ---------- Meddelanden från spelledaren ---------- */
 function onMessage(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'removed') { joined = false; me.name = ''; saveMe(); conn?.close(); conn = null; showJoin(); info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
+  if (m.t === 'removed') { joined = false; me.name = ''; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
+  if (m.t === 'reset') { joined = false; showJoin('Nytt spel!', 'Tryck på Gå med för att vara med igen.'); return; }
   if (m.t === 'full') { info('Fullt', 'Quizet har redan max antal spelare.'); return; }
   if (m.t !== 'state') return;
   joined = true;
@@ -100,7 +101,14 @@ $('buzz').addEventListener('pointerdown', e => {
 });
 
 /* ---------- Namn ---------- */
-function showJoin() { $('name').value = me.name || ''; screen('join'); $('name').focus(); }
+function showJoin(title = 'Vad heter du?', hint = '') {
+  $('joinTitle').textContent = title;
+  $('joinHint').textContent = hint;
+  $('name').value = me.name || '';
+  $('me').innerHTML = '';
+  screen('join');
+  $('name').focus();
+}
 $('join').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('name').value.trim().slice(0, 20);
@@ -110,7 +118,7 @@ $('join').addEventListener('submit', e => {
   if (conn?.open) conn.send({ t: 'join', id: me.id, name: me.name });
   else connect();
 });
-$('rename').onclick = showJoin;
+$('rename').onclick = () => showJoin();
 
 // Håll skärmen tänd medan man spelar
 async function keepAwake() { try { await navigator.wakeLock?.request('screen'); } catch (e) { /* stöds inte */ } }

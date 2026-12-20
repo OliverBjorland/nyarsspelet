@@ -221,7 +221,7 @@ export function setupQuiz() {
   <div class="qrsmall">${qrSvg(joinUrl())}</div>
   <div class="form">${q.p.map(p => `<div class="prow"><input data-name="${esc(p.id)}" value="${esc(p.n)}" maxlength="20" aria-label="Namn"><button type="button" data-rm="${esc(p.id)}" aria-label="Ta bort ${esc(p.n)}">✕</button></div>`).join('') || '<div class="sub">Inga spelare ännu.</div>'}</div>
   <div class="row"><button class="gold" data-act="saveQuiz">Klar</button>${q.phase === 'game' ? '<button data-act="lobby">Tillbaka till QR-koden</button>' : ''}</div>
-  <div class="row"><button data-act="reset">Nollställ quizet</button></div>`);
+  <div class="row"><button data-act="reset">Nollställ quizet (alla spelare tas bort)</button></div>`);
 }
 
 export function namesQuiz() {
@@ -241,8 +241,10 @@ export function removePlayer(id) {
 
 export function backToLobby() { Q().phase = 'lobby'; hide(); render(); }
 
-// Nollställer poängen men behåller spelarna, och går tillbaka till QR-skärmen
+// Nollställer allt: alla spelare tas bort och quizet går tillbaka till QR-skärmen.
+// Telefonerna som fortfarande är anslutna får skriva in sitt namn igen för att vara med.
 export function resetQuiz() {
-  state.Q = { ...freshQuiz(), p: Q().p.map(p => ({ ...p, s: 0 })) };
+  Q().p.forEach(p => send(p.id, { t: 'reset' }));
+  state.Q = freshQuiz();
   render(); hide();
 }
