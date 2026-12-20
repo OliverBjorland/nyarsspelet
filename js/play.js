@@ -1,4 +1,7 @@
-// Spelarens mobil: skriv in namn, anslut till spelledaren och tryck på den röda knappen.
+// Spelarens mobil: skriv in namn, ta en selfie, anslut till spelledaren och tryck på den röda knappen.
+import { avatarHTML, PALETTE } from './avatar.js?v=20261220230031';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20261220230031';
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const host = new URLSearchParams(location.search).get('h');
@@ -15,9 +18,13 @@ const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } 
 let peer = null, conn = null, last = null, retry = null, joined = false;
 
 function screen(id) {
-  ['join', 'info', 'game'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['join', 'cam', 'preview', 'info', 'game'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  if (id !== 'cam') stopCamera();
 }
-function info(title, text, rename = false) {
+const joinMsg = () => ({ t: 'join', id: me.id, name: me.name, face: me.face || null });
+let myColor = PALETTE[0];
+function info(title, text, rename = false, avatar = false) {
+  $('infoAv').innerHTML = avatar ? avatarHTML({ face: me.face, color: myColor, cls: 'idle wave' }) : '';
   $('infoTitle').textContent = title;
   $('infoText').innerHTML = text;
   $('rename').classList.toggle('hide', !rename);
@@ -51,7 +58,7 @@ function dial() {
   const timeout = setTimeout(() => { if (!c.open) later(); }, 8000);
   c.on('open', () => {
     clearTimeout(timeout);
-    if (me.auto) c.send({ t: 'join', id: me.id, name: me.name });
+    if (me.auto) c.send(joinMsg());
     else showJoin();
   });
   c.on('data', onMessage);
@@ -71,9 +78,18 @@ function onMessage(m) {
   if (m.t !== 'state') return;
   joined = true;
   last = m;
+  if (m.color) myColor = m.color;
   $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.rank ? ` · ${m.rank} plats` : ''}`;
 
-  if (m.st === 'lobby') { info(`Hej ${esc(m.name)}!`, 'Du är med. Vänta tills spelledaren startar spelet.', true); return; }
+  if (m.st === 'lobby') {
+    // Rita inte om avataren i onödan, så att den kan fortsätta vinka
+    if ($('info').classList.contains('hide') || $('infoTitle').dataset.lobby !== m.name) {
+      info(`Hej ${esc(m.name)}!`, 'Du är med. Titta på den stora skärmen och vänta tills spelledaren startar spelet.', true, true);
+      $('infoTitle').dataset.lobby = m.name;
+    }
+    return;
+  }
+  $('infoTitle').dataset.lobby = '';
 
   screen('game');
   $('song').textContent = `Låt ${m.song}`;
@@ -119,11 +135,52 @@ $('join').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('name').value.trim().slice(0, 20);
   if (!v) return;
-  me.name = v; me.auto = true; me.host = host; saveMe();
+  me.name = v; saveMe();
   keepAwake();
-  if (conn?.open) conn.send({ t: 'join', id: me.id, name: me.name });
-  else connect();
+  // Har man redan tagit en bild får man se den och kan välja att ta om
+  if (me.face !== undefined) showPreview(); else openCamera();
 });
+
+/* ---------- Selfie ---------- */
+async function openCamera() {
+  screen('cam');
+  $('camMsg').textContent = '';
+  $('camHelp').classList.add('hide');
+  $('snap').disabled = true;
+  try {
+    await startCamera($('video'));
+    $('snap').disabled = false;
+  } catch (e) {
+    $('camMsg').textContent = 'Kameran gick inte att öppna. Tillåt kameran för den här sidan och försök igen, eller fortsätt med en tecknad figur.';
+    $('camHelp').classList.remove('hide');
+  }
+}
+$('snap').onclick = async () => {
+  $('snap').disabled = true;
+  $('camMsg').textContent = 'Klipper ut ansiktet…';
+  try {
+    me.face = await snap($('video'));
+    saveMe();
+    showPreview();
+  } catch (e) {
+    $('camMsg').textContent = 'Det gick inte att ta bilden. Försök igen.';
+    $('snap').disabled = false;
+  }
+};
+$('camRetry').onclick = openCamera;
+$('noCam').onclick = () => { me.face = null; saveMe(); showPreview(); };
+
+function showPreview() {
+  $('avPrev').innerHTML = avatarHTML({ face: me.face, color: myColor, cls: 'idle wave' });
+  $('retake').textContent = me.face ? 'Ta om bilden' : 'Ta en selfie';
+  screen('preview');
+}
+$('retake').onclick = openCamera;
+$('useFace').onclick = () => {
+  me.auto = true; me.host = host; saveMe();
+  if (conn?.open) conn.send(joinMsg());
+  else connect();
+};
 $('rename').onclick = () => showJoin();
 
 // Håll skärmen tänd medan man spelar

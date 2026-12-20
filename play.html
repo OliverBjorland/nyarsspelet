@@ -17,7 +17,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'play'];
+  const css = ['base', 'avatar', 'play'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -43,11 +43,35 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <h1 id="joinTitle">Vad heter du?</h1>
     <p class="muted" id="joinHint"></p>
     <input id="name" maxlength="20" autocomplete="nickname" placeholder="Ditt namn" required>
-    <button class="gold" type="submit">Gå med</button>
+    <button class="gold" type="submit">Nästa</button>
   </form>
+
+  <!-- Selfie -->
+  <section id="cam" class="screen hide">
+    <h1>Ta en selfie!</h1>
+    <p class="muted">Ha ansiktet i ovalen. Det blir huvudet på din figur.</p>
+    <div class="camwrap"><video id="video" playsinline autoplay muted></video><div class="oval"></div></div>
+    <button id="snap" class="gold big" type="button" disabled>Ta bild</button>
+    <p id="camMsg" class="status"></p>
+    <div id="camHelp" class="row hide">
+      <button id="camRetry" type="button">Försök igen</button>
+      <button id="noCam" type="button">Fortsätt med tecknad figur</button>
+    </div>
+  </section>
+
+  <!-- Förhandsvisning av avataren -->
+  <section id="preview" class="screen hide">
+    <h1>Så här ser du ut!</h1>
+    <div id="avPrev" class="avstage"></div>
+    <div class="row">
+      <button id="retake" type="button">Ta om bilden</button>
+      <button id="useFace" class="gold" type="button">Gå med</button>
+    </div>
+  </section>
 
   <!-- Status: ansluter, väntar på start, fel -->
   <section id="info" class="screen hide">
+    <div id="infoAv" class="avstage"></div>
     <h1 id="infoTitle"></h1>
     <p id="infoText" class="muted"></p>
     <button id="rename" class="link hide" type="button">Byt namn</button>

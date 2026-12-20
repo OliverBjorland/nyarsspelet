@@ -53,7 +53,9 @@ function connect() {
         const old = conns.get(conn.pid);
         if (old && old !== conn) old.close();
         conns.set(conn.pid, conn);
-        handlers.onJoin?.(conn.pid, String(msg.name || '').trim().slice(0, 20));
+        // Selfien: en liten JPEG som data-URL, eller null för tecknad figur
+        const face = typeof msg.face === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(msg.face) && msg.face.length < 120000 ? msg.face : null;
+        handlers.onJoin?.(conn.pid, String(msg.name || '').trim().slice(0, 20), face);
       } else if (msg.t === 'buzz' && conn.pid) {
         handlers.onBuzz?.(conn.pid);
       }

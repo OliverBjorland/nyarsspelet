@@ -1,0 +1,58 @@
+/* Avatarfiguren: stort selfiehuvud, liten kropp, partyhatt */
+.av {
+  --s: 120px;
+  position: relative;
+  width: var(--s);
+  aspect-ratio: 100 / 150;
+  flex: none;
+  transform-origin: 50% 100%;
+}
+.av-head {
+  position: absolute;
+  left: 14%; top: 13%;
+  width: 72%; aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: max(2px, calc(var(--s) * .03)) solid var(--c);
+  background: #F2C9A0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+  z-index: 2;
+  transform-origin: 50% 90%;
+}
+.av-head img, .av-head svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av-hat {
+  position: absolute;
+  left: 50%; top: 0;
+  width: 30%;
+  transform: translateX(-35%) rotate(12deg);
+  z-index: 3;
+}
+.av-fig {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  overflow: visible;
+}
+.av-fig path { stroke: var(--c); stroke-width: 9; stroke-linecap: round; fill: none; }
+.av-fig circle, .av-fig ellipse { fill: #F2C9A0; }
+.av-leg ellipse { fill: #2a2f45; }
+.av-torso { fill: var(--c); }
+.av-bow { fill: #F4EEDF; }
+.av-fig .av-btn { fill: rgba(255, 255, 255, .7); }
+.av-arm { transform-box: fill-box; }
+.av-arm-l { transform-origin: 100% 0; }
+.av-arm-r { transform-origin: 0 0; }
+.av-leg { transform-box: fill-box; transform-origin: 50% 0; }
+
+/* Bara huvudet (spelare utanför topp 3) */
+.av.head-only .av-fig, .av.head-only .av-hat { display: none; }
+.av.head-only { aspect-ratio: 1; }
+.av.head-only .av-head { left: 0; top: 0; width: 100%; }
+
+/* Vilande liv: lätt gungning och vinkande */
+.av.idle { animation: idle 3.2s ease-in-out infinite; }
+@keyframes idle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.av.wave .av-arm-r { animation: wave .6s ease-in-out 4 alternate; }
+@keyframes wave { from { transform: rotate(0); } to { transform: rotate(-110deg); } }
+
+@media (prefers-reduced-motion: reduce) { .av, .av * { animation: none !important; } }

@@ -1,12 +1,12 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261220224418';
-import { $ } from './utils.js?v=20261220224418';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261220224418';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261220224418';
+import { state, load } from './state.js?v=20261220230031';
+import { $ } from './utils.js?v=20261220230031';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261220230031';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261220230031';
 import {
   initNetwork, act, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261220224418';
+} from './quiz.js?v=20261220230031';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -39,7 +39,11 @@ $('teams').addEventListener('click', e => {
 
 // Musikquiz: spelledarens knappar och −1 på spelarkorten
 $('stage').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.a) act(b.dataset.a); });
-$('players').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.minus) minus(b.dataset.minus); });
+$('chart').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.minus) minus(b.dataset.minus); });
+
+// Staplarna räknas om när fönstret ändrar storlek
+let rz;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state.mode === 'quiz') render(); }, 150); });
 $('start').onclick = startGame;
 
 // Startskärm och verktygsrad

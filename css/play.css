@@ -46,3 +46,14 @@ button.link { background: none; border: none; color: var(--mute); text-decoratio
 .buzz.first { filter: none; background: radial-gradient(circle at 35% 30%, #f6dfa6 0%, var(--gold) 55%, #a8893f 100%); border-color: #f6dfa6; color: #0E1424; box-shadow: 0 0 0 8px rgba(226, 194, 122, .3), 0 24px 60px rgba(226, 194, 122, .45); }
 .status { font-size: 20px; font-weight: 600; min-height: 2.6em; }
 .status b { color: var(--gold); }
+
+/* Selfie */
+.camwrap { position: relative; width: min(84vw, 46dvh, 380px); aspect-ratio: 1; border-radius: 28px; overflow: hidden; background: #000; border: 2px solid var(--gold); }
+.camwrap video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.oval { position: absolute; left: 50%; top: 46%; width: 62%; height: 74%; transform: translate(-50%, -50%); border: 4px dashed rgba(244, 238, 223, .9); border-radius: 50%; box-shadow: 0 0 0 999px rgba(14, 20, 36, .45); }
+button.big { font-size: 22px; min-height: 64px; width: 100%; max-width: 360px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.row button { min-height: 52px; font-size: 17px; }
+.avstage { display: flex; justify-content: center; }
+.avstage:empty { display: none; }
+.avstage .av { --s: min(42vw, 26dvh, 190px); }

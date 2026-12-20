@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'board', 'dialogs', 'quiz'];
+  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -73,7 +73,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 
   <!-- Musikquiz: vem som svarar och spelledarens knappar -->
   <section id="stage" class="hide" aria-live="polite"></section>
-  <section id="players" class="grid hide" aria-label="Spelarnas poäng"></section>
+  <section id="chart" class="hide" aria-label="Ställning"><div id="cols"></div><div id="fx" aria-hidden="true"></div></section>
 
   <!-- Verktygsrad -->
   <section class="bar hide" id="bar">

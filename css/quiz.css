@@ -11,7 +11,11 @@
 .lobbyside { display: flex; flex-direction: column; gap: 18px; }
 .lobbyside h2 { font-size: clamp(34px, 4.5vw, 64px); }
 .lobbyside p { margin: 0; font-size: 18px; }
-#joined { display: flex; flex-wrap: wrap; gap: 10px; min-height: 56px; }
+#joined { display: flex; flex-wrap: wrap; gap: 14px 18px; min-height: 56px; align-items: flex-end; }
+.lp { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: pop .5s ease; }
+.lp .av { --s: clamp(84px, 8vw, 130px); }
+.lp .lpn { font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); }
+.lp.off { opacity: .45; }
 @media (max-width: 800px) { #joined { justify-content: center; } }
 .pchip { background: var(--panel); border: 1px solid var(--gold); color: var(--ink); border-radius: 999px; padding: 10px 20px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600; animation: pop .45s ease; }
 .pchip.off { border-color: var(--line); color: var(--mute); }
@@ -20,28 +24,29 @@ button.big { font-size: 24px; min-height: 72px; padding: 12px 40px; align-self: 
 button:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Svarsrutan */
-#stage { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 36px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+#stage { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: clamp(14px, 2vw, 24px) clamp(16px, 2.5vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: clamp(14px, 2.5vw, 36px); flex-wrap: wrap; }
+.st-info { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1 1 320px; }
 #stage.live { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 20px 60px rgba(226, 194, 122, .18); }
 #stage .lbl { color: var(--mute); font-size: 14px; letter-spacing: .2em; text-transform: uppercase; }
-#stage .who { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(56px, 8vw, 130px); line-height: 1; color: var(--gold); }
+#stage .who { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(42px, 5.5vw, 92px); line-height: 1; color: var(--gold); }
 #stage .who.pop { animation: pop .45s ease; }
-#stage .msg { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(34px, 4.5vw, 64px); font-weight: 600; line-height: 1.1; }
+#stage .msg { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(30px, 3.6vw, 54px); font-weight: 600; line-height: 1.1; }
 #stage .msg b { color: var(--gold); }
 .pulse { animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
-.parts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.parts { display: flex; gap: 10px; flex-wrap: wrap; }
 .part { border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; color: var(--mute); font-size: 16px; }
 .part.done { border-color: var(--gold); color: var(--gold); }
 .part b { color: var(--ink); }
-.actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 1000px; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1 1 380px; max-width: 620px; }
 @media (max-width: 700px) { .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.actions button { min-height: 76px; font-size: 20px; font-weight: 700; }
+.actions button { min-height: 64px; font-size: 19px; font-weight: 700; }
 .actions small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
 .actions .two { background: var(--ink); color: #0E1424; border-color: var(--ink); }
 .actions .pass { border-color: var(--gold); }
 .queue { color: var(--mute); font-size: 18px; }
 #stage .time { color: var(--mute); font-size: clamp(16px, 1.6vw, 22px); margin-top: -6px; }
-.order { list-style: none; counter-reset: o; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.order { list-style: none; counter-reset: o; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .order li { counter-increment: o; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--mute); font-size: 16px; font-variant-numeric: tabular-nums; }
 .order li::before { content: counter(o) ". "; }
 .order li b { color: var(--ink); }

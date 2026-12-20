@@ -26,7 +26,9 @@
   gap: 20px;
   text-align: center;
 }
-.box h2 { font-size: clamp(34px, 5vw, 60px); }
+.box { position: relative; }
+.box.wide { max-width: 980px; }
+.box h2 { font-size: clamp(34px, 5vw, 60px); position: relative; }
 .box .sub { color: var(--mute); }
 .win { color: var(--gold); }
 

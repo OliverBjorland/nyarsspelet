@@ -1,14 +1,14 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20261220224418';
-import { $, esc } from './utils.js?v=20261220224418';
-import { renderLek } from './lek.js?v=20261220224418';
-import { renderQuiz, broadcast } from './quiz.js?v=20261220224418';
+import { state, save } from './state.js?v=20261220230031';
+import { $, esc } from './utils.js?v=20261220230031';
+import { renderLek } from './lek.js?v=20261220230031';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20261220230031';
 
 export function render() {
   const m = state.mode;
   $('menu').classList.toggle('hide', m !== 'menu');
   $('teams').classList.toggle('hide', m !== 'lek');
-  if (m !== 'quiz') ['lobby', 'stage', 'players', 'next'].forEach(id => $(id).classList.add('hide'));
+  if (m !== 'quiz') ['lobby', 'stage', 'chart', 'next'].forEach(id => $(id).classList.add('hide'));
   $('bar').classList.toggle('hide', m === 'menu');
   $('roundBox').classList.toggle('hide', m === 'menu');
   $('title').textContent = m === 'quiz' ? 'Musikquiz' : m === 'lek' ? 'Nyårsleken' : 'Nyårsafton';
@@ -22,6 +22,7 @@ export const overlay = () => $('ov');
 export const box = () => $('box');
 
 export function show(html) {
+  box().classList.remove('wide');
   box().innerHTML = html;
   overlay().classList.add('on');
   box().querySelector('button,input')?.focus();
@@ -31,7 +32,8 @@ export const isOpen = () => overlay().classList.contains('on');
 
 /* ---------- Slutskärm (båda lägena) ---------- */
 export function final() {
-  const quiz = state.mode === 'quiz';
+  if (state.mode === 'quiz') return finalQuiz();
+  const quiz = false;
   const list = quiz ? state.Q.p.map(p => ({ n: p.n, t: p.s })) : state.S.teams.map(t => ({ n: t.n, t: t.t }));
   const st = list.sort((a, b) => b.t - a.t);
   if (!st.length) { hide(); return; }

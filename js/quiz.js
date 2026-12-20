@@ -1,10 +1,13 @@
-// Musikquiz: spelarna går med via QR-kod och buzzar med en röd knapp i mobilen.
-// Tv-sidan är spelledarens skärm: ställning, vem som svarar och poängknappar.
-// Spelarkorten ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220224418';
-import { $, esc, crown, pop, leaderScore } from './utils.js?v=20261220224418';
-import { render, show, hide } from './ui.js?v=20261220224418';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220224418';
+// Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
+// Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
+// Staplarna ligger i fast ordning (den ordning man gick med i).
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220230031';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261220230031';
+import { render, show, hide } from './ui.js?v=20261220230031';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220230031';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261220230031';
+import { renderChart, clearChart } from './chart.js?v=20261220230031';
+import * as fx from './fx.js?v=20261220230031';
 
 const Q = () => state.Q;
 const player = id => Q().p.find(p => p.id === id);
@@ -12,21 +15,25 @@ const player = id => Q().p.find(p => p.id === id);
 /* ---------- Nätverk ---------- */
 export function initNetwork() {
   startHost({
-    onJoin(id, name) {
-      const p = player(id);
-      if (p) { if (name) p.n = name; }
-      else if (Q().p.length < MAX_PLAYERS) Q().p.push({ id, n: name || `Spelare ${Q().p.length + 1}`, s: 0 });
-      else { send(id, { t: 'full' }); return; }
+    onJoin(id, name, face) {
+      let p = player(id);
+      if (p) { if (name) p.n = name; p.face = face; }
+      else if (Q().p.length < MAX_PLAYERS) {
+        const cn = Q().cn = (Q().cn || 0) + 1;
+        p = { id, n: name || `Spelare ${Q().p.length + 1}`, s: 0, face, c: PALETTE[(cn - 1) % PALETTE.length] };
+        Q().p.push(p);
+      } else { send(id, { t: 'full' }); return; }
       render();
     },
     onBuzz(id) {
       const b = Q().b;
       if (Q().phase !== 'game' || b.done || b.queue.includes(id) || !player(id)) return;
+      const before = current();
       b.queue.push(id);
       b.times = b.times || {};
       b.times[id] = Date.now() - (b.start || Date.now());
       render();
-      if (current() === id) pop('who');
+      if (!before && current() === id) { pop('who'); fx.spotlight(id); }
     },
     onStatus() { if (state.mode === 'quiz') render(); else broadcast(); },
   });
@@ -54,17 +61,27 @@ function ranks() {
 }
 const place = r => r + (r <= 2 ? ':a' : ':e');
 
+// Vem leder ensam, och vilka delar ledningen
+function standings() {
+  const lead = leaderScore(Q().p.map(p => p.s));
+  const max = Math.max(0, ...Q().p.map(p => p.s));
+  return {
+    leader: lead != null ? Q().p.find(p => p.s === lead).id : null,
+    tied: max > 0 ? Q().p.filter(p => p.s === max).map(p => p.id) : [],
+  };
+}
+
 // Reaktionstid sedan låten startades, t.ex. "1,2 s"
 export const secs = ms => (ms == null ? '' : (ms / 1000).toFixed(1).replace('.', ',') + ' s');
 const timeOf = id => secs(Q().b.times?.[id]);
 
-/* ---------- Rita tv-skärmen ---------- */
+/* ---------- Rita spelledarens skärm ---------- */
 export function renderQuiz() {
   const q = Q();
   const lobby = q.phase !== 'game';
   $('lobby').classList.toggle('hide', !lobby);
   $('stage').classList.toggle('hide', lobby);
-  $('players').classList.toggle('hide', lobby);
+  $('chart').classList.toggle('hide', lobby);
   $('next').classList.toggle('hide', lobby);
   $('roundLbl').textContent = lobby ? 'Gå med' : 'Låt';
   $('catName').textContent = lobby ? `${q.p.length} spelare` : String(q.song);
@@ -74,7 +91,14 @@ export function renderQuiz() {
   $('hist').innerHTML = lobby ? '' : sorted.filter(p => p.s > 0).slice(0, 3)
     .map((p, k) => `<span class="chip">${['Etta', 'Tvåa', 'Trea'][k]}: <b>${esc(p.n)}</b> ${p.s} p</span>`).join('');
 
-  if (lobby) renderLobby(); else { renderStage(); renderCards(rank); }
+  if (lobby) renderLobby();
+  else {
+    renderStage();
+    renderChart({
+      players: q.p.map(p => ({ ...p, offline: !isOnline(p.id) })),
+      rank, place, current: current(), leaderId: standings().leader,
+    });
+  }
   broadcast();
 }
 
@@ -90,16 +114,32 @@ function statusText() {
   return { online: '', connecting: 'Ansluter till nätet…', offline: 'Ingen internetanslutning. Telefonerna kan inte gå med just nu.', off: '' }[netStatus()];
 }
 
+// Spelarna i väntrummet visas som vinkande avatarer. Befintliga ritas inte om, så att nya syns.
+const lobbyEls = new Map();
 function renderLobby() {
   const url = joinUrl();
   const qr = $('qr');
   if (qr.dataset.url !== url) { qr.innerHTML = qrSvg(url); qr.dataset.url = url; }
   $('joinUrl').textContent = url.replace(/^https?:\/\//, '');
   $('netStatus').textContent = statusText();
-  $('joined').innerHTML = Q().p.length
-    ? Q().p.map(p => `<span class="pchip${isOnline(p.id) ? '' : ' off'}">${esc(p.n)}</span>`).join('')
-    : '<span class="muted">Inga spelare ännu</span>';
-  $('start').disabled = !Q().p.length;
+  const box = $('joined');
+  const ps = Q().p;
+  box.querySelector('.muted')?.remove();
+  for (const [id, el] of lobbyEls) if (!ps.some(p => p.id === id) || !box.contains(el)) { el.remove(); lobbyEls.delete(id); }
+  ps.forEach((p, i) => {
+    let el = lobbyEls.get(p.id);
+    const sig = `${p.face ? p.face.length : 'x'}|${p.c}`;
+    if (!el) { el = document.createElement('div'); el.className = 'lp'; lobbyEls.set(p.id, el); }
+    if (el.dataset.sig !== sig) {
+      el.innerHTML = `${avatarHTML({ face: p.face, color: p.c, cls: 'idle wave' })}<span class="lpn"></span>`;
+      el.dataset.sig = sig;
+    }
+    el.querySelector('.lpn').textContent = p.n;
+    el.classList.toggle('off', !isOnline(p.id));
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+  });
+  if (!ps.length) box.innerHTML = '<span class="muted">Inga spelare ännu</span>';
+  $('start').disabled = !ps.length;
 }
 
 function renderStage() {
@@ -111,36 +151,26 @@ function renderStage() {
   const order = b.queue.filter(id => player(id));
   const queueHtml = order.length ? `<ol class="order">${order.map(id => `<li class="${id === cur ? 'cur' : b.answered.includes(id) ? 'used' : ''}"><b>${name(id)}</b> ${timeOf(id)}</li>`).join('')}</ol>` : '';
 
-  let html;
+  let info, actions = '';
   if (!q.p.length) {
-    html = `<div class="lbl">Inga spelare</div><div class="msg">Tryck på <b>Inställningar</b> och visa QR-koden.</div>`;
+    info = `<div class="lbl">Inga spelare</div><div class="msg">Tryck på <b>Inställningar</b> och visa QR-koden.</div>`;
   } else if (b.done) {
-    html = `<div class="lbl">Låt ${q.song}</div><div class="msg">Klart! Tryck på <b>Nästa låt</b>.</div>${parts}${queueHtml}`;
+    info = `<div class="lbl">Låt ${q.song}</div><div class="msg">Klart! Tryck på <b>Nästa låt</b>.</div>${parts}${queueHtml}`;
   } else if (cur) {
-    const p = player(cur);
     const claimedNow = b.title === cur || b.artist === cur;
-    html = `<div class="lbl">Svarar nu</div><div class="who" id="who">${esc(p.n)}</div><div class="time">tryckte efter ${timeOf(cur)}</div>${parts}
-      <div class="actions">
+    info = `<div class="lbl">Svarar nu</div><div class="who" id="who">${name(cur)}</div><div class="time">tryckte efter ${timeOf(cur)}</div>${parts}${queueHtml}`;
+    actions = `<div class="actions">
         <button class="gold" data-a="title"${b.title ? ' disabled' : ''}>Rätt titel<small>+${b.artist === cur ? 2 : 1}</small></button>
         <button class="gold" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
         <button class="two" data-a="both"${b.title || b.artist || claimedNow ? ' disabled' : ''}>Båda rätt<small>+3</small></button>
         <button class="pass" data-a="pass">Vidare till nästa →</button>
-      </div>${queueHtml}`;
+      </div>`;
   } else {
     const left = q.p.filter(p => !b.queue.includes(p.id)).length;
-    html = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}${queueHtml}`;
+    info = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}${queueHtml}`;
   }
-  $('stage').innerHTML = html;
+  $('stage').innerHTML = `<div class="st-info">${info}</div>${actions}`;
   $('stage').classList.toggle('live', !!cur);
-}
-
-function renderCards(rank) {
-  const q = Q(), cur = current();
-  const lead = leaderScore(q.p.map(p => p.s));
-  $('players').innerHTML = q.p.map(p => `<article class="team pl${p.s === lead ? ' lead' : ''}${p.id === cur ? ' now' : ''}${isOnline(p.id) ? '' : ' off'}">${crown}
-    <div class="rank">${p.s > 0 ? place(rank[p.id]) : ''}</div>
-    <h2>${esc(p.n)}</h2><div class="score" id="q-${esc(p.id)}">${p.s}</div>
-    <button class="minus-sm" data-minus="${esc(p.id)}" aria-label="Ta bort en poäng från ${esc(p.n)}">−1</button></article>`).join('');
 }
 
 /* ---------- Skicka läget till varje telefon ---------- */
@@ -156,7 +186,7 @@ export function broadcast() {
     else if (b.queue.includes(p.id)) st = 'queued';
     else st = 'open';
     send(p.id, {
-      t: 'state', st, song: q.song, name: p.n, score: p.s,
+      t: 'state', st, song: q.song, name: p.n, score: p.s, color: p.c,
       rank: p.s > 0 ? place(rank[p.id]) : '', pos: waiting().indexOf(p.id) + 1,
       order: b.queue.indexOf(p.id) + 1, time: timeOf(p.id),
       answering: cur ? player(cur).n : '',
@@ -170,18 +200,35 @@ function give(id, d, claims = []) {
   if (!p) return;
   p.s += d;
   Q().log.push({ id, d, claims });
-  if (d > 0) setTimeout(() => pop('q-' + id));
+}
+
+// Animationer efter att poäng delats ut
+function scoreFx(id, pts, before) {
+  if (pts >= 2) fx.flip(id); else if (pts === 1) fx.hop(id);
+  const after = standings();
+  if (after.leader && after.leader !== before.leader) {
+    if (before.leader) setTimeout(() => fx.bonk(after.leader, before.leader), 450);
+    else setTimeout(() => fx.crownDrop(after.leader), 300);
+  } else if (!after.leader && after.tied.length >= 2 && before.leader) {
+    setTimeout(() => fx.shove(after.tied[0], after.tied[1]), 450);
+  }
 }
 
 export function act(a) {
   const b = Q().b, cur = current();
   if (!cur) return;
-  if (a === 'title' && !b.title) { give(cur, b.artist === cur ? 2 : 1, ['title']); b.title = cur; }
-  else if (a === 'artist' && !b.artist) { give(cur, b.title === cur ? 2 : 1, ['artist']); b.artist = cur; }
-  else if (a === 'both' && !b.title && !b.artist) { give(cur, 3, ['title', 'artist']); b.title = b.artist = cur; }
-  else if (a === 'pass') b.answered.push(cur);
+  const before = standings();
+  let pts = 0;
+  if (a === 'title' && !b.title) { pts = b.artist === cur ? 2 : 1; give(cur, pts, ['title']); b.title = cur; }
+  else if (a === 'artist' && !b.artist) { pts = b.title === cur ? 2 : 1; give(cur, pts, ['artist']); b.artist = cur; }
+  else if (a === 'both' && !b.title && !b.artist) { pts = 3; give(cur, 3, ['title', 'artist']); b.title = b.artist = cur; }
+  else if (a === 'pass') { fx.rain(cur); b.answered.push(cur); }
   if (b.title && b.artist) b.done = true;
   render();
+  if (pts) scoreFx(cur, pts, before);
+  // Nästa i kön får strålkastaren
+  const next = current();
+  if (a === 'pass' && next) setTimeout(() => fx.spotlight(next), 300);
 }
 
 export function minus(id) {
@@ -205,6 +252,7 @@ export function startGame() {
   Q().phase = 'game';
   Q().b = freshBuzz();
   render();
+  setTimeout(fx.danceAll, 200);
 }
 
 export function nextSong() {
@@ -212,6 +260,28 @@ export function nextSong() {
   Q().b = freshBuzz();
   render();
   pop('catName');
+  fx.danceAll();
+  // Ibland rullar en ökenbuske förbi den som ligger ensam sist
+  const ps = Q().p;
+  if (ps.length >= 3 && Math.random() < 0.4) {
+    const min = Math.min(...ps.map(p => p.s)), max = Math.max(...ps.map(p => p.s));
+    const last = ps.filter(p => p.s === min);
+    if (last.length === 1 && max > min) setTimeout(() => fx.tumbleweed(last[0].id), 2700);
+  }
+}
+
+/* ---------- Slutskärm med prispall ---------- */
+export function finalQuiz() {
+  const st = [...Q().p].sort((a, b) => b.s - a.s);
+  if (!st.length) { hide(); return; }
+  const step = (p, cls, n) => p ? `<div class="step ${cls}">${avatarHTML({ face: p.face, color: p.c })}<div class="pname">${esc(p.n)}</div><div class="ppts">${p.s} poäng</div><div class="block">${n}</div></div>` : '';
+  show(`<div class="celebrate" id="celebrate"></div>
+  <div class="date">GOTT NYTT 2027</div><h2><span class="win">${esc(st[0].n)}</span> vinner musikquizet!</h2>
+  <div class="podium">${step(st[1], 'second', 2)}${step(st[0], 'first', 1)}${step(st[2], 'third', 3)}</div>
+  ${st.length > 3 ? `<div class="stand rest">${st.slice(3).map((p, i) => `<div><span>${i + 4}. ${esc(p.n)}</span><span>${p.s} poäng</span></div>`).join('')}</div>` : ''}
+  <div class="row"><button data-act="close">Tillbaka till tavlan</button><button data-act="reset">Nollställ och spela igen</button></div>`);
+  $('box').classList.add('wide');
+  fx.celebrate($('celebrate'));
 }
 
 /* ---------- Inställningar ---------- */
@@ -241,10 +311,11 @@ export function removePlayer(id) {
 
 export function backToLobby() { Q().phase = 'lobby'; hide(); render(); }
 
-// Nollställer allt: alla spelare tas bort och quizet går tillbaka till QR-skärmen.
-// Telefonerna som fortfarande är anslutna får skriva in sitt namn igen för att vara med.
+// Nollställer allt: alla spelare och deras bilder tas bort och quizet går tillbaka till QR-skärmen.
+// Telefonerna som fortfarande är anslutna får trycka Gå med igen för att vara med.
 export function resetQuiz() {
   Q().p.forEach(p => send(p.id, { t: 'reset' }));
   state.Q = freshQuiz();
+  clearChart();
   render(); hide();
 }
