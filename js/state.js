@@ -1,0 +1,49 @@
+// Speldata och sparande i webbläsaren (localStorage).
+// Nyårslekens nycklar är desamma som i den ursprungliga poängtavlan.
+
+export const CATS = ['Mat & dryck', 'Väder & natur', 'Siffror', 'Prylar & teknik', 'Färger', 'Djur'];
+export const MAX_TEAMS = 6;
+export const MIN_TEAMS = 2;
+export const MAX_PLAYERS = 30;
+
+const KEY = 'nyarsleken-poang-v1';
+const QKEY = 'nyarsspelet-quiz-v2';
+const MKEY = 'nyarsleken-mode-v1';
+
+// Nyårsleken: lag med totalpoäng (t) och poäng i aktuell omgång (r)
+export const freshLek = () => ({
+  teams: [{ n: 'Lag 1', t: 0, r: 0 }, { n: 'Lag 2', t: 0, r: 0 }, { n: 'Lag 3', t: 0, r: 0 }],
+  cat: null, round: 1, played: [], hist: [], log: [], started: false,
+});
+
+// Musikquiz: spelare med id, namn (n) och poäng (s).
+// phase = 'lobby' (QR-kod, spelare går med) eller 'game'
+export const freshQuiz = () => ({ p: [], song: 1, log: [], phase: 'lobby', b: freshBuzz() });
+
+// Läget för aktuell låt: kö av dem som tryckt, vilka som haft sin tur,
+// och vem som tagit titel respektive artist
+export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: null, done: false });
+
+// Ett gemensamt objekt så att alla moduler ser samma data.
+// S = Nyårsleken, Q = Musikquiz, mode = 'menu' | 'lek' | 'quiz'
+export const state = { S: null, Q: null, mode: 'menu' };
+
+export function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state.S));
+    localStorage.setItem(QKEY, JSON.stringify(state.Q));
+    localStorage.setItem(MKEY, state.mode);
+  } catch (e) { /* privat läge eller fullt minne: spelet fungerar ändå */ }
+}
+
+export function load() {
+  let S = null, Q = null, mode = null;
+  try {
+    S = JSON.parse(localStorage.getItem(KEY));
+    Q = JSON.parse(localStorage.getItem(QKEY));
+    mode = localStorage.getItem(MKEY);
+  } catch (e) { /* trasig data: börja om */ }
+  state.S = S && S.teams ? S : freshLek();
+  state.Q = Q && Q.p && Q.b ? Q : freshQuiz();
+  state.mode = ['menu', 'lek', 'quiz'].includes(mode) ? mode : 'menu';
+}

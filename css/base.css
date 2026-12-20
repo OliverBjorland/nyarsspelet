@@ -1,0 +1,60 @@
+/* Grund: färger, typsnitt, knappar och fält */
+:root {
+  color-scheme: dark;
+  --bg: #0E1424;
+  --panel: #161E33;
+  --line: rgba(226, 194, 122, .35);
+  --gold: #E2C27A;
+  --ink: #F4EEDF;
+  --mute: #B9B3A5;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -10%, #1d2747 0%, var(--bg) 60%) fixed, var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.05;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  min-height: 44px;
+  padding: 8px 16px;
+}
+button:hover { border-color: var(--gold); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.gold { background: var(--gold); color: #0E1424; border-color: var(--gold); font-weight: 700; }
+
+input {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  width: 100%;
+}
+
+.hide { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

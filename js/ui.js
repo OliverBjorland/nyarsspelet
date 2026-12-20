@@ -1,0 +1,41 @@
+// Ritar om skärmen och sköter dialogrutan och slutskärmen.
+import { state, save } from './state.js';
+import { $, esc } from './utils.js';
+import { renderLek } from './lek.js';
+import { renderQuiz, broadcast } from './quiz.js';
+
+export function render() {
+  const m = state.mode;
+  $('menu').classList.toggle('hide', m !== 'menu');
+  $('teams').classList.toggle('hide', m !== 'lek');
+  if (m !== 'quiz') ['lobby', 'stage', 'players', 'next'].forEach(id => $(id).classList.add('hide'));
+  $('bar').classList.toggle('hide', m === 'menu');
+  $('roundBox').classList.toggle('hide', m === 'menu');
+  $('title').textContent = m === 'quiz' ? 'Musikquiz' : m === 'lek' ? 'Nyårsleken' : 'Nyårsafton';
+  if (m === 'lek') renderLek();
+  if (m === 'quiz') renderQuiz(); else broadcast();
+  save();
+}
+
+/* ---------- Dialogruta ---------- */
+export const overlay = () => $('ov');
+export const box = () => $('box');
+
+export function show(html) {
+  box().innerHTML = html;
+  overlay().classList.add('on');
+  box().querySelector('button,input')?.focus();
+}
+export const hide = () => overlay().classList.remove('on');
+export const isOpen = () => overlay().classList.contains('on');
+
+/* ---------- Slutskärm (båda lägena) ---------- */
+export function final() {
+  const quiz = state.mode === 'quiz';
+  const list = quiz ? state.Q.p.map(p => ({ n: p.n, t: p.s })) : state.S.teams.map(t => ({ n: t.n, t: t.t }));
+  const st = list.sort((a, b) => b.t - a.t);
+  if (!st.length) { hide(); return; }
+  show(`<div class="date">GOTT NYTT 2027</div><h2><span class="win">${esc(st[0].n)}</span> vinner ${quiz ? 'musikquizet' : 'Nyårsleken'}!</h2>
+  <div class="stand">${st.map((t, i) => `<div><span>${i + 1}. ${esc(t.n)}</span><span>${t.t} poäng</span></div>`).join('')}</div>
+  <div class="row"><button data-act="close">Tillbaka till tavlan</button><button data-act="reset">Nollställ och spela igen</button></div>`);
+}

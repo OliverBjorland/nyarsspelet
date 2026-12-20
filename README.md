@@ -1,0 +1,57 @@
+# Nyårsspelet
+
+Poängtavla för nyårsafton, gjord för att visas på tv:n och styras från mobilen eller datorn.
+
+Två lägen:
+
+- **Nyårsleken** – lag mot lag (2–6 lag). Vinnaren av varje omgång väljer nästa kategori.
+- **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen.
+
+Allt sparas i webbläsaren, så inget försvinner om sidan laddas om. Även telefonerna ansluter igen av sig själva.
+
+## Så fungerar realtiden
+
+Telefonerna pratar direkt med spelledarens dator via WebRTC med biblioteket [PeerJS](https://peerjs.com). PeerJS gratis molntjänst används bara för att telefonerna ska hitta datorn, så inget konto eller egen server behövs. Spelledarens sida måste vara öppen under hela quizet, eftersom det är där all poäng hålls.
+
+## Filstruktur
+
+```
+index.html        Spelledarens skärm (skärmdelas till tv:n)
+play.html         Spelarens mobil (öppnas via QR-koden)
+favicon.svg       Ikon i fliken
+css/
+  base.css        Färger, typsnitt, knappar
+  layout.css      Sidhuvud, startskärm, verktygsrad
+  board.css       Poängkort för lag och spelare
+  dialogs.css     Dialogrutor och slutskärm
+  quiz.css        Musikquiz: QR-kod, svarsruta, spelarkort
+  play.css        Spelarens mobil
+js/
+  main.js         Startpunkt: knappar och tangentbord
+  state.js        Speldata och sparande
+  ui.js           Ritar om skärmen, dialogruta, slutskärm
+  lek.js          Nyårsleken
+  quiz.js         Musikquiz: turordning och poäng
+  host.js         Nätverk på spelledarens dator
+  play.js         Spelarens mobil
+  utils.js        Små hjälpfunktioner
+```
+
+Ingen byggprocess behövs. Det är vanlig HTML, CSS och JavaScript.
+
+## Köra lokalt
+
+JavaScript-filerna är moduler, så sidan måste öppnas via en webbserver och inte genom att dubbelklicka på filen:
+
+```bash
+python3 -m http.server 8000
+```
+
+Öppna sedan http://localhost:8000. QR-koden pekar då på localhost och fungerar bara på samma dator. Testa riktiga telefoner på den publicerade adressen.
+
+## Tangentbord (Nyårsleken)
+
+- `1`–`6`: +1 poäng till lag 1–6
+- `Shift` + siffra: −1 poäng
+- `U`: ångra
+- `Esc`: stäng dialogruta

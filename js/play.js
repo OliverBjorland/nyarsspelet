@@ -1,0 +1,123 @@
+// Spelarens mobil: skriv in namn, anslut till spelledaren och tryck på den röda knappen.
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const host = new URLSearchParams(location.search).get('h');
+const MEKEY = 'nyarsspelet-me';
+
+// Samma id efter omladdning, så att poängen följer med
+let me = null;
+try { me = JSON.parse(localStorage.getItem(MEKEY)); } catch (e) { /* börja om */ }
+if (!me || !me.id) me = { id: 'p' + Math.random().toString(36).slice(2, 10), name: '' };
+const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* ok */ } };
+
+let peer = null, conn = null, last = null, retry = null, joined = false;
+
+function screen(id) {
+  ['join', 'info', 'game'].forEach(s => $(s).classList.toggle('hide', s !== id));
+}
+function info(title, text, rename = false) {
+  $('infoTitle').textContent = title;
+  $('infoText').innerHTML = text;
+  $('rename').classList.toggle('hide', !rename);
+  screen('info');
+}
+
+/* ---------- Anslutning ---------- */
+function connect() {
+  clearTimeout(retry);
+  if (!window.Peer) { info('Ingen anslutning', 'Kontrollera att mobilen har internet och ladda om sidan.'); return; }
+  if (!peer || peer.destroyed) {
+    peer = new window.Peer();
+    peer.on('open', dial);
+    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+    peer.on('error', err => {
+      if (err.type === 'peer-unavailable') info('Hittar inte spelet', 'Spelledarens skärm verkar inte vara öppen. Försöker igen…');
+      else info('Ansluter…', 'Tappade kontakten. Försöker igen…');
+      later();
+    });
+    if (!joined) info('Ansluter…', 'Ett ögonblick.');
+    return;
+  }
+  if (peer.open) dial();
+}
+function later() { clearTimeout(retry); retry = setTimeout(connect, 2500); }
+
+function dial() {
+  if (conn) { try { conn.close(); } catch (e) { /* ok */ } }
+  const c = peer.connect(host, { reliable: true });
+  conn = c;
+  const timeout = setTimeout(() => { if (!c.open) later(); }, 8000);
+  c.on('open', () => { clearTimeout(timeout); c.send({ t: 'join', id: me.id, name: me.name }); });
+  c.on('data', onMessage);
+  c.on('close', () => {
+    if (conn !== c) return;
+    if (joined) info('Tappade kontakten', 'Försöker ansluta igen…');
+    later();
+  });
+}
+
+/* ---------- Meddelanden från spelledaren ---------- */
+function onMessage(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'removed') { joined = false; me.name = ''; saveMe(); conn?.close(); conn = null; showJoin(); info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
+  if (m.t === 'full') { info('Fullt', 'Quizet har redan max antal spelare.'); return; }
+  if (m.t !== 'state') return;
+  joined = true;
+  last = m;
+  $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.rank ? ` · ${m.rank} plats` : ''}`;
+
+  if (m.st === 'lobby') { info(`Hej ${esc(m.name)}!`, 'Du är med. Vänta tills spelledaren startar spelet.', true); return; }
+
+  screen('game');
+  $('song').textContent = `Låt ${m.song}`;
+  const btn = $('buzz'), txt = $('buzzText'), lbl = $('buzzLbl');
+  btn.classList.toggle('first', m.st === 'answer');
+  btn.disabled = m.st !== 'open';
+  lbl.textContent = m.st === 'answer' ? 'DIN TUR' : 'TRYCK';
+  txt.innerHTML = {
+    open: m.answering ? `<b>${esc(m.answering)}</b> svarar. Tryck för att stå på tur!` : 'Tryck först när du kan låten!',
+    answer: 'Du var först! Svara högt nu.',
+    queued: `Du står på tur som nummer <b>${m.pos}</b>.`,
+    used: 'Du har svarat på den här låten.',
+    done: 'Låten är klar. Vänta på nästa.',
+  }[m.st] || '';
+  if (m.st === 'answer' && navigator.vibrate) navigator.vibrate([80, 40, 80]);
+}
+
+/* ---------- Röda knappen ---------- */
+// pointerdown är snabbare än click på mobilen
+$('buzz').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const btn = $('buzz');
+  if (btn.disabled || !conn?.open) return;
+  conn.send({ t: 'buzz' });
+  btn.disabled = true;
+  $('buzzText').textContent = 'Skickat!';
+  if (navigator.vibrate) navigator.vibrate(40);
+});
+
+/* ---------- Namn ---------- */
+function showJoin() { $('name').value = me.name || ''; screen('join'); $('name').focus(); }
+$('join').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('name').value.trim().slice(0, 20);
+  if (!v) return;
+  me.name = v; saveMe();
+  keepAwake();
+  if (conn?.open) conn.send({ t: 'join', id: me.id, name: me.name });
+  else connect();
+});
+$('rename').onclick = showJoin;
+
+// Håll skärmen tänd medan man spelar
+async function keepAwake() { try { await navigator.wakeLock?.request('screen'); } catch (e) { /* stöds inte */ } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  keepAwake();
+  if (me.name && !conn?.open) connect();
+});
+
+/* ---------- Start ---------- */
+if (!host) info('Skanna QR-koden', 'Öppna den här sidan genom att skanna QR-koden på spelledarens skärm.');
+else if (me.name) { keepAwake(); connect(); }
+else showJoin();

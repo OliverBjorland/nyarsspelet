@@ -1,0 +1,48 @@
+/* Spelarens mobil: namn och stor röd knapp */
+html, body { height: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#phone {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  gap: 16px;
+}
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.date { color: var(--gold); font-size: 13px; letter-spacing: .2em; }
+.me { text-align: right; font-size: 15px; color: var(--mute); }
+.me b { color: var(--ink); font-size: 18px; }
+.me .pts { color: var(--gold); font-weight: 700; }
+.muted { color: var(--mute); }
+
+.screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.screen h1 { font-size: clamp(36px, 11vw, 56px); }
+.screen p { margin: 0; font-size: 18px; max-width: 320px; }
+#join input { font-size: 22px; text-align: center; min-height: 60px; max-width: 360px; }
+#join button { font-size: 22px; min-height: 60px; width: 100%; max-width: 360px; }
+button.link { background: none; border: none; color: var(--mute); text-decoration: underline; min-height: 44px; }
+
+.song { color: var(--mute); font-size: 15px; letter-spacing: .2em; text-transform: uppercase; }
+
+/* Den röda knappen */
+.buzz {
+  width: min(78vw, 52dvh, 380px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid #ff8a80;
+  background: radial-gradient(circle at 35% 30%, #ff6b5e 0%, #e0281b 55%, #a3140b 100%);
+  color: #fff;
+  font: 800 clamp(30px, 9vw, 46px)/1 Inter, system-ui, sans-serif;
+  letter-spacing: .08em;
+  box-shadow: 0 14px 0 #6e0c06, 0 24px 60px rgba(224, 40, 27, .45);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .06s, box-shadow .06s, filter .2s;
+}
+.buzz:hover { border-color: #ff8a80; }
+.buzz:active:not(:disabled) { transform: translateY(10px); box-shadow: 0 4px 0 #6e0c06, 0 10px 30px rgba(224, 40, 27, .45); }
+.buzz:disabled { filter: grayscale(1) brightness(.45); cursor: default; box-shadow: 0 14px 0 #222; }
+.buzz.first { filter: none; background: radial-gradient(circle at 35% 30%, #f6dfa6 0%, var(--gold) 55%, #a8893f 100%); border-color: #f6dfa6; color: #0E1424; box-shadow: 0 0 0 8px rgba(226, 194, 122, .3), 0 24px 60px rgba(226, 194, 122, .45); }
+.status { font-size: 20px; font-weight: 600; min-height: 2.6em; }
+.status b { color: var(--gold); }

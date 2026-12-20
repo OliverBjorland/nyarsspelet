@@ -1,0 +1,78 @@
+// Nätverk för tv-sidan (spelledaren). Telefonerna ansluter direkt hit via WebRTC (PeerJS).
+// Inget konto behövs: PeerJS gratis molntjänst används bara för att hitta varandra.
+
+const HKEY = 'nyarsspelet-host-id';
+let peer = null;
+let handlers = {};
+let status = 'off'; // off | connecting | online | offline
+const conns = new Map(); // spelar-id -> anslutning
+
+const rand = () => Math.random().toString(36).slice(2, 8);
+
+// Samma id varje gång, så att QR-koden fungerar även om tv-sidan laddas om
+export function hostId() {
+  let id = localStorage.getItem(HKEY);
+  if (!id) { id = 'nyarsspelet-' + rand() + rand(); localStorage.setItem(HKEY, id); }
+  return id;
+}
+
+export const joinUrl = () => new URL('play.html?h=' + encodeURIComponent(hostId()), location.href).href;
+export const netStatus = () => status;
+export const isOnline = pid => !!conns.get(pid)?.open;
+
+function setStatus(s) { status = s; handlers.onStatus?.(); }
+
+export function startHost(h) {
+  handlers = h;
+  if (peer) return;
+  if (!window.Peer) { setStatus('offline'); return; }
+  connect();
+}
+
+function connect() {
+  setStatus('connecting');
+  peer = new window.Peer(hostId());
+  peer.on('open', () => setStatus('online'));
+  peer.on('disconnected', () => {
+    setStatus('connecting');
+    setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 1500);
+  });
+  peer.on('error', err => {
+    // unavailable-id: förra sessionen hänger kvar en kort stund efter omladdning
+    if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+      setStatus('connecting');
+      peer.destroy(); peer = null;
+      setTimeout(connect, 3000);
+    }
+  });
+  peer.on('connection', conn => {
+    conn.on('data', msg => {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.t === 'join' && typeof msg.id === 'string') {
+        conn.pid = msg.id.slice(0, 40);
+        const old = conns.get(conn.pid);
+        if (old && old !== conn) old.close();
+        conns.set(conn.pid, conn);
+        handlers.onJoin?.(conn.pid, String(msg.name || '').trim().slice(0, 20));
+      } else if (msg.t === 'buzz' && conn.pid) {
+        handlers.onBuzz?.(conn.pid);
+      }
+    });
+    conn.on('close', () => {
+      if (conns.get(conn.pid) === conn) conns.delete(conn.pid);
+      handlers.onStatus?.();
+    });
+  });
+}
+
+export function send(pid, obj) {
+  const c = conns.get(pid);
+  if (c?.open) { try { c.send(obj); } catch (e) { /* anslutningen stängdes nyss */ } }
+}
+
+export function kick(pid) {
+  send(pid, { t: 'removed' });
+  const c = conns.get(pid);
+  conns.delete(pid);
+  setTimeout(() => c?.close(), 300);
+}

@@ -1,0 +1,45 @@
+/* Dialogrutor: kategorival, inställningar och slutskärm */
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 11, 22, .86);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+.ov.on { display: flex; }
+
+.box {
+  background: var(--bg);
+  border: 1px solid var(--gold);
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 48px);
+  max-width: 780px;
+  width: 100%;
+  max-height: 92vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: center;
+}
+.box h2 { font-size: clamp(34px, 5vw, 60px); }
+.box .sub { color: var(--mute); }
+.win { color: var(--gold); }
+
+.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.cats button { min-height: 72px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 600; }
+.cats button:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+
+.form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.form label { font-size: 14px; color: var(--mute); }
+.prow { display: flex; gap: 8px; }
+.prow button { flex: none; width: 48px; padding: 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.stand { display: flex; flex-direction: column; gap: 8px; }
+.stand div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: 20px; }
+.stand div:first-child { border-color: var(--gold); color: var(--gold); font-weight: 700; }
