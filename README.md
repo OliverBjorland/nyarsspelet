@@ -5,7 +5,7 @@ Poängtavla för nyårsafton, gjord för att visas på tv:n och styras från mob
 Två lägen:
 
 - **Nyårsleken** – lag mot lag (2–6 lag). Vinnaren av varje omgång väljer nästa kategori.
-- **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen.
+- **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen. Alla ser i vilken ordning de tryckte och efter hur många sekunder (räknat från att spelledaren tryckte Nästa låt).
 
 Allt sparas i webbläsaren, så inget försvinner om sidan laddas om. Även telefonerna ansluter igen av sig själva.
 

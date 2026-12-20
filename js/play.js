@@ -74,12 +74,15 @@ function onMessage(m) {
   btn.classList.toggle('first', m.st === 'answer');
   btn.disabled = m.st !== 'open';
   lbl.textContent = m.st === 'answer' ? 'DIN TUR' : 'TRYCK';
+  // Hur snabbt man tryckte: "Du tryckte näst först", "Du tryckte som nummer 3" …
+  const pressed = m.order === 1 ? 'Du tryckte först' : m.order === 2 ? 'Du tryckte näst först' : `Du tryckte som nummer <b>${m.order}</b>`;
+  const timed = m.order ? `${pressed}${m.time ? ` (${esc(m.time)})` : ''}.` : '';
   txt.innerHTML = {
     open: m.answering ? `<b>${esc(m.answering)}</b> svarar. Tryck för att stå på tur!` : 'Tryck först när du kan låten!',
-    answer: 'Du var först! Svara högt nu.',
-    queued: `Du står på tur som nummer <b>${m.pos}</b>.`,
-    used: 'Du har svarat på den här låten.',
-    done: 'Låten är klar. Vänta på nästa.',
+    answer: `Du var först${m.time ? ` (${esc(m.time)})` : ''}! Svara högt nu.`,
+    queued: `${timed}<br>${m.pos === 1 ? 'Du är näst på tur.' : `Du står på tur som nummer <b>${m.pos}</b>.`}`,
+    used: `${timed}<br>Du har svarat på den här låten.`,
+    done: `${timed ? timed + '<br>' : ''}Låten är klar. Vänta på nästa.`,
   }[m.st] || '';
   if (m.st === 'answer' && navigator.vibrate) navigator.vibrate([80, 40, 80]);
 }

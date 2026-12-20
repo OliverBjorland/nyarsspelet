@@ -21,8 +21,8 @@ export const freshLek = () => ({
 export const freshQuiz = () => ({ p: [], song: 1, log: [], phase: 'lobby', b: freshBuzz() });
 
 // Läget för aktuell låt: kö av dem som tryckt, vilka som haft sin tur,
-// och vem som tagit titel respektive artist
-export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: null, done: false });
+// vem som tagit titel respektive artist, när låten startade och hur snabbt var och en tryckte (ms)
+export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: null, done: false, start: Date.now(), times: {} });
 
 // Ett gemensamt objekt så att alla moduler ser samma data.
 // S = Nyårsleken, Q = Musikquiz, mode = 'menu' | 'lek' | 'quiz'

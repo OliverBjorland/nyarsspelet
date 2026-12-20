@@ -40,6 +40,13 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .actions .two { background: var(--ink); color: #0E1424; border-color: var(--ink); }
 .actions .pass { border-color: var(--gold); }
 .queue { color: var(--mute); font-size: 18px; }
+#stage .time { color: var(--mute); font-size: clamp(16px, 1.6vw, 22px); margin-top: -6px; }
+.order { list-style: none; counter-reset: o; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.order li { counter-increment: o; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--mute); font-size: 16px; font-variant-numeric: tabular-nums; }
+.order li::before { content: counter(o) ". "; }
+.order li b { color: var(--ink); }
+.order li.cur { border-color: var(--gold); color: var(--gold); }
+.order li.used { opacity: .5; }
 
 /* Spelarkort under svarsrutan */
 #players { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }

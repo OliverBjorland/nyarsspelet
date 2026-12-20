@@ -23,6 +23,8 @@ export function initNetwork() {
       const b = Q().b;
       if (Q().phase !== 'game' || b.done || b.queue.includes(id) || !player(id)) return;
       b.queue.push(id);
+      b.times = b.times || {};
+      b.times[id] = Date.now() - (b.start || Date.now());
       render();
       if (current() === id) pop('who');
     },
@@ -51,6 +53,10 @@ function ranks() {
   return { sorted, rank };
 }
 const place = r => r + (r <= 2 ? ':a' : ':e');
+
+// Reaktionstid sedan låten startades, t.ex. "1,2 s"
+export const secs = ms => (ms == null ? '' : (ms / 1000).toFixed(1).replace('.', ',') + ' s');
+const timeOf = id => secs(Q().b.times?.[id]);
 
 /* ---------- Rita tv-skärmen ---------- */
 export function renderQuiz() {
@@ -101,18 +107,19 @@ function renderStage() {
   const name = id => esc(player(id)?.n || '');
   const part = (label, by) => `<span class="part${by ? ' done' : ''}">${label}${by ? ` ✓ <b>${name(by)}</b>` : ''}</span>`;
   const parts = `<div class="parts">${part('Titel', b.title)}${part('Artist', b.artist)}</div>`;
-  const queue = waiting();
-  const queueHtml = queue.length ? `<div class="queue">På tur: ${queue.map(name).join(', ')}</div>` : '';
+  // Tryckordning för alla som tryckt på den här låten, med reaktionstid
+  const order = b.queue.filter(id => player(id));
+  const queueHtml = order.length ? `<ol class="order">${order.map(id => `<li class="${id === cur ? 'cur' : b.answered.includes(id) ? 'used' : ''}"><b>${name(id)}</b> ${timeOf(id)}</li>`).join('')}</ol>` : '';
 
   let html;
   if (!q.p.length) {
     html = `<div class="lbl">Inga spelare</div><div class="msg">Tryck på <b>Inställningar</b> och visa QR-koden.</div>`;
   } else if (b.done) {
-    html = `<div class="lbl">Låt ${q.song}</div><div class="msg">Klart! Tryck på <b>Nästa låt</b>.</div>${parts}`;
+    html = `<div class="lbl">Låt ${q.song}</div><div class="msg">Klart! Tryck på <b>Nästa låt</b>.</div>${parts}${queueHtml}`;
   } else if (cur) {
     const p = player(cur);
     const claimedNow = b.title === cur || b.artist === cur;
-    html = `<div class="lbl">Svarar nu</div><div class="who" id="who">${esc(p.n)}</div>${parts}
+    html = `<div class="lbl">Svarar nu</div><div class="who" id="who">${esc(p.n)}</div><div class="time">tryckte efter ${timeOf(cur)}</div>${parts}
       <div class="actions">
         <button class="gold" data-a="title"${b.title ? ' disabled' : ''}>Rätt titel<small>+${b.artist === cur ? 2 : 1}</small></button>
         <button class="gold" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
@@ -121,7 +128,7 @@ function renderStage() {
       </div>${queueHtml}`;
   } else {
     const left = q.p.filter(p => !b.queue.includes(p.id)).length;
-    html = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}`;
+    html = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}${queueHtml}`;
   }
   $('stage').innerHTML = html;
   $('stage').classList.toggle('live', !!cur);
@@ -151,6 +158,7 @@ export function broadcast() {
     send(p.id, {
       t: 'state', st, song: q.song, name: p.n, score: p.s,
       rank: p.s > 0 ? place(rank[p.id]) : '', pos: waiting().indexOf(p.id) + 1,
+      order: b.queue.indexOf(p.id) + 1, time: timeOf(p.id),
       answering: cur ? player(cur).n : '',
     });
   }
