@@ -7,7 +7,7 @@ Två lägen:
 - **Nyårsleken** – lag mot lag (2–6 lag). Vinnaren av varje omgång väljer nästa kategori.
 - **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen. Alla ser i vilken ordning de tryckte och efter hur många sekunder (räknat från att spelledaren tryckte Nästa låt).
 
-I musikquizet tar varje spelare en selfie när de går med. Ansiktet klipps ut i mobilen (Googles MediaPipe, körs lokalt i webbläsaren) och blir huvudet på en egenritad figur. Bilden skickas bara direkt till spelledarens dator, sparas aldrig på någon server och raderas vid Nollställ. Nekar man kameran får man en tecknad figur. Spelledarens skärm visar ett stapeldiagram där topp 3 står med sina figurer, med animationer: klubba vid omkörning, krona, hopp, volt med konfetti, strålkastare, regnmoln, knuffar vid delad ledning, dans vid ny låt, ökenbuske för den som ligger sist och prispall på slutet.
+I musikquizet tar varje spelare en selfie när de går med. Ansiktet klipps ut i mobilen (Googles MediaPipe, körs lokalt i webbläsaren) och blir huvudet på en egenritad figur. Bilden skickas bara direkt till spelledarens dator, sparas aldrig på någon server och raderas vid Nollställ. Nekar man kameran får man en tecknad figur. Spelledarens skärm visar ett stapeldiagram där topp 3 står med sina figurer, med animationer. Den som kommer ikapp eller går om ledaren ger sig på ledaren med en slumpad attack (gummiarm med klubba, atombomb, bulldozer, rivningskula, städ, UFO, blixt, jättefinger, kanon, bananskal eller gräddtårta), och den som får poäng firar med en slumpad vinnaranimation (skutt, volt, dab, muskler, solglasögon, tornado, diskokula, gitarrsolo, raketryggsäck, breakdance, champagne eller fyrverkeri). Dessutom: krona, strålkastare, regnmoln, knuffar vid delad ledning, dans vid ny låt, ökenbuske för den som ligger sist och prispall på slutet.
 
 Allt sparas i webbläsaren, så inget försvinner om sidan laddas om. Även telefonerna ansluter igen av sig själva.
 
@@ -29,6 +29,7 @@ css/
   quiz.css        Musikquiz: QR-kod, svarsruta
   avatar.css      Avatarfiguren
   chart.css       Stapeldiagram och animationer
+  show.css        Rekvisita och poser till attacker och vinnaranimationer
   play.css        Spelarens mobil
 js/
   main.js         Startpunkt: knappar och tangentbord
@@ -40,6 +41,8 @@ js/
   avatar.js       Avatarfiguren (selfie + egenritad kropp)
   chart.js        Stapeldiagrammet
   fx.js           Animationerna
+  show.js         Slumpade attacker och vinnaranimationer
+  props.js        Egenritad rekvisita (SVG)
   selfie.js       Kamera och ansiktsutklipp i mobilen
   play.js         Spelarens mobil
   utils.js        Små hjälpfunktioner

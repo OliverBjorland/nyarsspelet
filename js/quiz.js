@@ -1,13 +1,14 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220232348';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261220232348';
-import { render, show, hide } from './ui.js?v=20261220232348';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220232348';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261220232348';
-import { renderChart, clearChart } from './chart.js?v=20261220232348';
-import * as fx from './fx.js?v=20261220232348';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220234534';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261220234534';
+import { render, show, hide } from './ui.js?v=20261220234534';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220234534';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261220234534';
+import { renderChart, clearChart } from './chart.js?v=20261220234534';
+import * as fx from './fx.js?v=20261220234534';
+import { attack, winFx } from './show.js?v=20261220234534';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -207,10 +208,10 @@ function give(id, d, claims = []) {
 
 // Animationer efter att poäng delats ut
 function scoreFx(id, pts, before) {
-  if (pts >= 2) fx.flip(id); else if (pts === 1) fx.hop(id);
+  if (pts) winFx(id, pts);
   const after = standings();
   if (after.leader && after.leader !== before.leader) {
-    if (before.leader) setTimeout(() => fx.bonk(after.leader, before.leader), 450);
+    if (before.leader) setTimeout(() => attack(after.leader, before.leader), 450);
     else setTimeout(() => fx.crownDrop(after.leader), 300);
   } else if (!after.leader && after.tied.length >= 2 && before.leader) {
     setTimeout(() => fx.shove(after.tied[0], after.tied[1]), 450);
@@ -232,7 +233,7 @@ export function act(a) {
   if (victim) { hold[cur] = player(cur).s - pts; holdLeader = victim; }
   render();
   if (victim) {
-    fx.bonk(cur, victim, { onImpact: () => { delete hold[cur]; holdLeader = null; render(); } });
+    attack(cur, victim, () => { delete hold[cur]; holdLeader = null; render(); });
   } else if (pts) scoreFx(cur, pts, before);
   // Nästa i kön får strålkastaren
   const next = current();

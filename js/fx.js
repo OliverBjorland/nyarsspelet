@@ -1,27 +1,27 @@
 // Tokiga animationer på spelledarens skärm.
 // Allt är CSS-animationer på avatarerna plus små tillfälliga element i #fx-lagret.
-import { HAMMER, CROWN } from './avatar.js?v=20261220232348';
-import { avEl, colEl, allAvatars } from './chart.js?v=20261220232348';
+import { HAMMER, CROWN } from './avatar.js?v=20261220234534';
+import { avEl, colEl, allAvatars } from './chart.js?v=20261220234534';
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const layer = () => document.getElementById('fx');
-const rand = (a, b) => a + Math.random() * (b - a);
+export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const layer = () => document.getElementById('fx');
+export const rand = (a, b) => a + Math.random() * (b - a);
 const COLORS = ['#E2C27A', '#F4EEDF', '#E85D75', '#4FB3BF', '#7A6FF0', '#5CC97B', '#F2A541'];
 
 // Position relativt diagrammet
-function rel(el) {
+export function rel(el) {
   const r = el.getBoundingClientRect(), c = layer().getBoundingClientRect();
   return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
 }
 // Spelar en CSS-klass en gång
-function once(el, cls, ms) {
+export function once(el, cls, ms) {
   if (!el) return;
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
   setTimeout(() => el.classList.remove(cls), ms);
 }
-function spawn(html, cls, x, y, ms, parent = layer()) {
+export function spawn(html, cls, x, y, ms, parent = layer()) {
   const d = document.createElement('div');
   d.className = 'fx ' + cls;
   d.innerHTML = html;
@@ -31,7 +31,7 @@ function spawn(html, cls, x, y, ms, parent = layer()) {
   setTimeout(() => d.remove(), ms);
   return d;
 }
-const headOf = id => avEl(id)?.querySelector('.av-head') || avEl(id);
+export const headOf = id => avEl(id)?.querySelector('.av-head') || avEl(id);
 
 /* ---------- +1: hopp ---------- */
 export function hop(id) { if (!reduced()) once(avEl(id), 'fx-hop', 800); }

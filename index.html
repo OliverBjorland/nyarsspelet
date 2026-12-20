@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart'];
+  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
