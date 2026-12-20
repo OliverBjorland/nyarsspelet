@@ -1,15 +1,18 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220230031';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261220230031';
-import { render, show, hide } from './ui.js?v=20261220230031';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220230031';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261220230031';
-import { renderChart, clearChart } from './chart.js?v=20261220230031';
-import * as fx from './fx.js?v=20261220230031';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220231405';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261220231405';
+import { render, show, hide } from './ui.js?v=20261220231405';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220231405';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261220231405';
+import { renderChart, clearChart } from './chart.js?v=20261220231405';
+import * as fx from './fx.js?v=20261220231405';
 
 const Q = () => state.Q;
+// Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
+const hold = {};
+let holdLeader = null;
 const player = id => Q().p.find(p => p.id === id);
 
 /* ---------- Nätverk ---------- */
@@ -96,7 +99,7 @@ export function renderQuiz() {
     renderStage();
     renderChart({
       players: q.p.map(p => ({ ...p, offline: !isOnline(p.id) })),
-      rank, place, current: current(), leaderId: standings().leader,
+      rank, place, current: current(), leaderId: holdLeader || standings().leader, hold,
     });
   }
   broadcast();
@@ -224,8 +227,13 @@ export function act(a) {
   else if (a === 'both' && !b.title && !b.artist) { pts = 3; give(cur, 3, ['title', 'artist']); b.title = b.artist = cur; }
   else if (a === 'pass') { fx.rain(cur); b.answered.push(cur); }
   if (b.title && b.artist) b.done = true;
+  // Kommer man ikapp eller går om den som ledde ensam blir det gummiarm och klubba
+  const victim = pts && before.leader && before.leader !== cur && player(cur).s >= player(before.leader).s ? before.leader : null;
+  if (victim) { hold[cur] = player(cur).s - pts; holdLeader = victim; }
   render();
-  if (pts) scoreFx(cur, pts, before);
+  if (victim) {
+    fx.bonk(cur, victim, { onImpact: () => { delete hold[cur]; holdLeader = null; render(); } });
+  } else if (pts) scoreFx(cur, pts, before);
   // Nästa i kön får strålkastaren
   const next = current();
   if (a === 'pass' && next) setTimeout(() => fx.spotlight(next), 300);

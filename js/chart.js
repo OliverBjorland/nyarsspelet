@@ -1,7 +1,7 @@
 // Stapeldiagrammet på spelledarens skärm. En stapel per spelare i fast ordning.
 // De tre som leder står med hela sin figur ovanpå stapeln, övriga visas med bara huvudet.
 // Elementen återanvänds mellan omritningar så att animationer inte avbryts.
-import { avatarHTML, CROWN } from './avatar.js?v=20261220230031';
+import { avatarHTML, CROWN } from './avatar.js?v=20261220231405';
 
 const els = new Map(); // spelar-id -> element
 const $cols = () => document.getElementById('cols');
@@ -30,7 +30,8 @@ function create(p) {
 }
 
 // players: i fast ordning. rank: id -> placering. place: funktion som gör "1:a" osv.
-export function renderChart({ players, rank, place, current, leaderId }) {
+// hold: id -> poäng att visa tills vidare (anfallarens stapel stiger först när klubban slår)
+export function renderChart({ players, rank, place, current, leaderId, hold = {} }) {
   const root = $cols();
   for (const [id, e] of els) if (!players.some(p => p.id === id)) { e.col.remove(); els.delete(id); }
 
@@ -40,7 +41,8 @@ export function renderChart({ players, rank, place, current, leaderId }) {
   const avs = Math.round(Math.max(56, Math.min(150, colW * 0.8, H * 0.3)));
   root.style.setProperty('--avs', avs + 'px');
   const barMax = Math.max(60, H - avs * 1.55 - 64);
-  const max = Math.max(5, ...players.map(p => p.s));
+  const shown = p => (hold[p.id] ?? p.s);
+  const max = Math.max(5, ...players.map(shown));
 
   players.forEach((p, i) => {
     let e = els.get(p.id);
@@ -55,9 +57,9 @@ export function renderChart({ players, rank, place, current, leaderId }) {
       if (grew) e.avwrap.querySelector('.av').classList.add('fx-grow');
       e.sig = sig;
     }
-    e.bar.style.height = Math.round(44 + (p.s / max) * (barMax - 44)) + 'px';
+    e.bar.style.height = Math.round(44 + (shown(p) / max) * (barMax - 44)) + 'px';
     e.bar.style.setProperty('--c', p.c);
-    e.score.textContent = p.s;
+    e.score.textContent = shown(p);
     e.rank.textContent = p.s > 0 ? place(rank[p.id]) : '';
     e.name.textContent = p.n;
     e.minus.dataset.minus = p.id;

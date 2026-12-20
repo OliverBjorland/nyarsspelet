@@ -1,7 +1,7 @@
 // Tokiga animationer på spelledarens skärm.
 // Allt är CSS-animationer på avatarerna plus små tillfälliga element i #fx-lagret.
-import { HAMMER, CROWN } from './avatar.js?v=20261220230031';
-import { avEl, colEl, allAvatars } from './chart.js?v=20261220230031';
+import { HAMMER, CROWN } from './avatar.js?v=20261220231405';
+import { avEl, colEl, allAvatars } from './chart.js?v=20261220231405';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const layer = () => document.getElementById('fx');
@@ -115,29 +115,176 @@ export function tumbleweed(id) {
   setTimeout(() => once(avEl(id), 'fx-shrug', 1600), 900);
 }
 
-/* ---------- Omkörning: klubban ---------- */
-export function bonk(attacker, victim) {
+/* ---------- Omkörning: gummiarm med klubba ----------
+   Den som kommer ikapp eller går om ledaren får en jättelång gummiarm som sträcker sig
+   i en båge över diagrammet, oavsett hur långt bort ledaren står, och bankar ledaren i huvudet.
+   Ledaren blir platt som en pannkaka, trillar av stapeln och reser sig med ett plåster.
+   onImpact anropas i smällögonblicket (då får anfallarens stapel stiga). */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const WORDS = ['BONK!', 'PANG!', 'SMACK!', 'KA-BOOM!', 'BOING!', 'KLONK!'];
+const ease = {
+  outBack: t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2),
+  inOut: t => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
+  in: t => t * t * t,
+};
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+// Del av en kvadratisk Bézierkurva från start till parameter t
+function partial(S, C, E, t) {
+  const c1 = lerp(S, C, t), c2 = lerp(C, E, t), end = lerp(c1, c2, t);
+  return { c: c1, end };
+}
+const PLASTER = `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(-30 30 30)"><rect x="4" y="22" width="52" height="16" rx="8" fill="#f3d3b0" stroke="#b88b5e" stroke-width="2"/><rect x="22" y="22" width="16" height="16" fill="#e8bf94"/></g><g transform="rotate(40 30 30)"><rect x="4" y="22" width="52" height="16" rx="8" fill="#f3d3b0" stroke="#b88b5e" stroke-width="2"/><rect x="22" y="22" width="16" height="16" fill="#e8bf94"/></g></svg>`;
+
+export function bonk(attacker, victim, { onImpact } = {}) {
   const A = avEl(attacker), V = avEl(victim), VH = headOf(victim);
-  if (!A || !V || !VH || reduced()) { crownDrop(attacker); return; }
-  const a = rel(A), v = rel(VH);
-  const size = Math.max(70, v.w * 1.1);
-  const x = v.x + v.w * 0.5 - size * 0.15, y = v.y - size * 0.95;
-  const hm = spawn(HAMMER, 'hammer', x, y, 1500);
-  hm.style.width = size + 'px';
-  hm.style.setProperty('--fx', (a.x + a.w * 0.75 - x) + 'px');
-  hm.style.setProperty('--fy', (a.y + a.h * 0.35 - y) + 'px');
-  once(A, 'fx-windup', 1300);
-  setTimeout(() => {
-    once(V, 'fx-bonked', 1900);
-    const p = spawn('BONK!', 'pow', v.x + v.w * 0.5, v.y - 10, 1100);
-    p.style.fontSize = Math.max(22, v.w * 0.32) + 'px';
-    for (let i = 0; i < 5; i++) {
-      const st = spawn('★', 'star', v.x + v.w * 0.5, v.y + v.h * 0.1, 1500);
-      st.style.setProperty('--a', (i * 72) + 'deg');
-      st.style.setProperty('--rad', Math.max(30, v.w * 0.5) + 'px');
+  const done = () => { onImpact?.(); onImpact = null; };
+  if (!A || !V || !VH || reduced()) { done(); crownDrop(attacker); return; }
+
+  const L = layer();
+  const chart = document.getElementById('chart');
+  const a = rel(A), vh = rel(VH);
+  const dir = vh.x + vh.w / 2 >= a.x + a.w / 2 ? 1 : -1; // åt vilket håll ledaren står
+  const color = getComputedStyle(A).getPropertyValue('--c').trim() || '#E2C27A';
+  const len = Math.max(90, Math.min(190, vh.w * 1.5)); // klubbans längd
+  const thick = Math.max(10, a.w * 0.12);
+
+  // Axeln på anfallaren och handens mål snett ovanför ledarens huvud
+  const S = { x: a.x + a.w * (dir > 0 ? 0.72 : 0.28), y: a.y + a.h * 0.56 };
+  const head = { x: vh.x + vh.w / 2, y: vh.y + vh.h * 0.3 };
+  const H = { x: head.x - dir * len * 0.75, y: head.y - len * 0.55 };
+  const dist = Math.hypot(H.x - S.x, H.y - S.y);
+  const C = { x: (S.x + H.x) / 2, y: Math.min(S.y, H.y) - Math.max(140, dist * 0.45) };
+
+  // Armen ritas som SVG över hela diagrammet
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.classList.add('fx', 'arm');
+  svg.setAttribute('width', L.clientWidth);
+  svg.setAttribute('height', L.clientHeight);
+  svg.style.left = '0px'; svg.style.top = '0px';
+  const outline = document.createElementNS(SVGNS, 'path');
+  const fill = document.createElementNS(SVGNS, 'path');
+  const sleeve = document.createElementNS(SVGNS, 'circle');
+  const hand = document.createElementNS(SVGNS, 'circle');
+  outline.setAttribute('stroke', 'rgba(0,0,0,.45)'); outline.setAttribute('stroke-width', thick + 5);
+  fill.setAttribute('stroke', color); fill.setAttribute('stroke-width', thick);
+  [outline, fill].forEach(p => { p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); });
+  sleeve.setAttribute('r', thick * 0.9); sleeve.setAttribute('fill', color);
+  hand.setAttribute('r', thick * 0.85); hand.setAttribute('fill', '#F2C9A0'); hand.setAttribute('stroke', 'rgba(0,0,0,.35)'); hand.setAttribute('stroke-width', 2);
+  sleeve.setAttribute('cx', S.x); sleeve.setAttribute('cy', S.y);
+  svg.append(outline, fill, sleeve);
+  L.append(svg);
+
+  const hm = document.createElement('div');
+  hm.className = 'fx hammer2';
+  hm.innerHTML = HAMMER;
+  hm.style.width = hm.style.height = len + 'px';
+  L.append(hm);
+  svg.append(hand);
+
+  const raised = -dir * 25, back = -dir * 70, smash = dir * 126;
+  const place = (p, angle, wob = 0) => {
+    hm.style.left = (p.x - len / 2) + 'px';
+    hm.style.top = (p.y - len * 0.967) + 'px';
+    hm.style.transform = `rotate(${angle + wob}deg)`;
+    hand.setAttribute('cx', p.x); hand.setAttribute('cy', p.y);
+  };
+  const drawArm = (t, wobble = 0) => {
+    const Cw = { x: C.x + Math.sin(wobble) * 30, y: C.y + Math.cos(wobble * 1.3) * 22 };
+    const { c, end } = partial(S, Cw, H, Math.max(0.001, t));
+    const d = `M${S.x},${S.y} Q${c.x},${c.y} ${end.x},${end.y}`;
+    outline.setAttribute('d', d); fill.setAttribute('d', d);
+    return end;
+  };
+
+  const stretchCls = dir > 0 ? 'fx-stretch-r' : 'fx-stretch-l';
+  A.classList.add(stretchCls);
+  once(A, 'fx-windup2', 900);
+  const ex = spawn('!', 'exclaim', a.x + a.w / 2, a.y - 10, 900);
+  ex.style.fontSize = Math.max(28, a.w * 0.45) + 'px';
+  const v0 = rel(V);
+  const bar = colEl(victim)?.querySelector('.sbar');
+  V.style.setProperty('--fall', ((bar?.offsetHeight || 80) + 6) + 'px');
+  // Ledaren trillar in mot mitten av diagrammet, så att ingen ramlar ut över kanten
+  const fdir = v0.x + v0.w / 2 > L.clientWidth / 2 ? -1 : 1;
+  V.style.setProperty('--dir', fdir);
+
+  const T = { windup: 350, stretch: 700, aim: 160, smash: 110, hold: 420, retract: 520 };
+  const t0 = performance.now();
+  let impacted = false;
+  const frame = now => {
+    const t = now - t0;
+    let p;
+    if (t < T.windup) {
+      // Armen kryper ut lite och darrar
+      p = drawArm(0.04 + 0.03 * Math.sin(t / 30));
+      place(p, raised);
+    } else if (t < T.windup + T.stretch) {
+      const k = (t - T.windup) / T.stretch;
+      p = drawArm(ease.outBack(k), k * 9);
+      place(p, raised, Math.sin(k * 20) * 18 * (1 - k));
+    } else if (t < T.windup + T.stretch + T.aim) {
+      const k = (t - T.windup - T.stretch) / T.aim;
+      p = drawArm(1);
+      place(p, raised + (back - raised) * ease.inOut(k));
+    } else if (t < T.windup + T.stretch + T.aim + T.smash) {
+      const k = (t - T.windup - T.stretch - T.aim) / T.smash;
+      p = drawArm(1);
+      place(p, back + (smash - back) * ease.in(k));
+    } else if (t < T.windup + T.stretch + T.aim + T.smash + T.hold) {
+      if (!impacted) { impacted = true; impact(); }
+      const k = (t - T.windup - T.stretch - T.aim - T.smash) / T.hold;
+      p = drawArm(1, Math.sin(k * 30) * 0.15);
+      place(p, smash - dir * Math.abs(Math.sin(k * 14)) * 14 * (1 - k));
+    } else if (t < T.windup + T.stretch + T.aim + T.smash + T.hold + T.retract) {
+      const k = (t - T.windup - T.stretch - T.aim - T.smash - T.hold) / T.retract;
+      // Armen åker tillbaka som ett gummiband
+      p = drawArm(1 - ease.in(k), k * 6);
+      place(p, smash + (raised - smash) * k);
+      hm.style.opacity = String(1 - k * 0.6);
+    } else {
+      svg.remove(); hm.remove();
+      A.classList.remove(stretchCls);
+      once(A, 'fx-cheer', 1400);
+      crownDrop(attacker);
+      return;
     }
-  }, 820);
-  setTimeout(() => { once(A, 'fx-cheer', 1400); crownDrop(attacker); }, 1300);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  function impact() {
+    done();
+    once(chart, 'fx-shake', 600);
+    const fl = spawn('', 'flash', 0, 0, 300);
+    fl.style.width = L.clientWidth + 'px'; fl.style.height = L.clientHeight + 'px';
+    const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const p = spawn(`<span>${w}</span>`, 'pow2', head.x, vh.y, 1400);
+    p.style.fontSize = Math.max(34, Math.min(80, vh.w * 0.6)) + 'px';
+    for (let i = 0; i < 7; i++) {
+      const st = spawn('★', 'star', head.x, vh.y + vh.h * 0.2, 2200);
+      st.style.setProperty('--a', (i * 51) + 'deg');
+      st.style.setProperty('--rad', Math.max(34, vh.w * 0.6) + 'px');
+      st.style.animationDuration = '2.2s';
+    }
+    // Pannkaka, sedan trillar ledaren av stapeln, ligger kvar en stund och reser sig
+    once(V, 'fx-pancake', 520);
+    setTimeout(() => {
+      once(V, 'fx-ko', 2700);
+      setTimeout(() => {
+        const ko = spawn('K.O.', 'ko', v0.x + v0.w / 2 + fdir * v0.w * 0.4, v0.y + (bar?.offsetHeight || 80) - 10, 1500);
+        ko.style.fontSize = Math.max(18, v0.w * 0.25) + 'px';
+      }, 700);
+    }, 500);
+    setTimeout(() => {
+      const av = avEl(victim);
+      if (!av) return;
+      const pl = document.createElement('div');
+      pl.className = 'plaster';
+      pl.innerHTML = PLASTER;
+      av.append(pl);
+      setTimeout(() => pl.remove(), 9000);
+    }, 3000);
+  }
 }
 
 /* ---------- Prispall: fyrverkeri i slutet ---------- */
