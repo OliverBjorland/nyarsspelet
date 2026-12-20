@@ -238,3 +238,7 @@
 .plaster { position: absolute; left: 38%; top: 12%; width: 34%; z-index: 4; pointer-events: none; animation: fx-grow .4s cubic-bezier(.3, 1.6, .5, 1); }
 .plaster svg { width: 100%; display: block; }
 .av.head-only .plaster { top: 0; left: 30%; width: 44%; }
+
+/* Plats 4 och nedåt i två kolumner, så att prispallen får plats på skärmen även med många spelare */
+.stand.rest { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.stand.rest div { padding: 7px 14px; font-size: 17px; }
