@@ -1,7 +1,7 @@
 // Nyårsleken: lag mot lag, vinnaren av omgången väljer nästa kategori.
-import { state, CATS, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js';
-import { $, esc, crown, pop, leaderScore } from './utils.js';
-import { render, show, hide, final } from './ui.js';
+import { state, CATS, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20261220224418';
+import { $, esc, crown, pop, leaderScore } from './utils.js?v=20261220224418';
+import { render, show, hide, final } from './ui.js?v=20261220224418';
 
 export function renderLek() {
   const S = state.S;

@@ -1,12 +1,12 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js';
-import { $ } from './utils.js';
-import { render, hide, isOpen, final, box } from './ui.js';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js';
+import { state, load } from './state.js?v=20261220224418';
+import { $ } from './utils.js?v=20261220224418';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261220224418';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261220224418';
 import {
   initNetwork, act, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js';
+} from './quiz.js?v=20261220224418';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {

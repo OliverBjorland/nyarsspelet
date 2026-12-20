@@ -8,6 +8,8 @@ const MEKEY = 'nyarsspelet-me';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(MEKEY)); } catch (e) { /* börja om */ }
 if (!me || !me.id) me = { id: 'p' + Math.random().toString(36).slice(2, 10), name: '' };
+// auto = spelaren har tryckt Gå med och ska anslutas igen av sig själv efter omladdning eller tappad kontakt
+if (me.host !== host) me.auto = false;
 const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* ok */ } };
 
 let peer = null, conn = null, last = null, retry = null, joined = false;
@@ -47,7 +49,11 @@ function dial() {
   const c = peer.connect(host, { reliable: true });
   conn = c;
   const timeout = setTimeout(() => { if (!c.open) later(); }, 8000);
-  c.on('open', () => { clearTimeout(timeout); c.send({ t: 'join', id: me.id, name: me.name }); });
+  c.on('open', () => {
+    clearTimeout(timeout);
+    if (me.auto) c.send({ t: 'join', id: me.id, name: me.name });
+    else showJoin();
+  });
   c.on('data', onMessage);
   c.on('close', () => {
     if (conn !== c) return;
@@ -59,8 +65,8 @@ function dial() {
 /* ---------- Meddelanden från spelledaren ---------- */
 function onMessage(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'removed') { joined = false; me.name = ''; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
-  if (m.t === 'reset') { joined = false; showJoin('Nytt spel!', 'Tryck på Gå med för att vara med igen.'); return; }
+  if (m.t === 'removed') { joined = false; me.auto = false; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
+  if (m.t === 'reset') { joined = false; me.auto = false; saveMe(); showJoin('Nytt spel!', 'Tryck på Gå med för att vara med igen.'); return; }
   if (m.t === 'full') { info('Fullt', 'Quizet har redan max antal spelare.'); return; }
   if (m.t !== 'state') return;
   joined = true;
@@ -113,7 +119,7 @@ $('join').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('name').value.trim().slice(0, 20);
   if (!v) return;
-  me.name = v; saveMe();
+  me.name = v; me.auto = true; me.host = host; saveMe();
   keepAwake();
   if (conn?.open) conn.send({ t: 'join', id: me.id, name: me.name });
   else connect();
@@ -125,10 +131,10 @@ async function keepAwake() { try { await navigator.wakeLock?.request('screen'); 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   keepAwake();
-  if (me.name && !conn?.open) connect();
+  if (me.auto && !conn?.open) connect();
 });
 
 /* ---------- Start ---------- */
 if (!host) info('Skanna QR-koden', 'Öppna den här sidan genom att skanna QR-koden på spelledarens skärm.');
-else if (me.name) { keepAwake(); connect(); }
+else if (me.auto) { keepAwake(); connect(); }
 else showJoin();

@@ -55,3 +55,13 @@ python3 -m http.server 8000
 - `Shift` + siffra: −1 poäng
 - `U`: ångra
 - `Esc`: stäng dialogruta
+
+## Publicera en ändring
+
+Sidan publiceras automatiskt med GitHub Pages när ändringar pushas till `main`. Kör först
+
+```bash
+./bump-version.sh
+```
+
+så får alla filer ett nytt versionsnummer och webbläsarna hämtar den nya koden direkt i stället för en sparad kopia.

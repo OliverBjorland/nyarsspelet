@@ -1,10 +1,10 @@
 // Musikquiz: spelarna går med via QR-kod och buzzar med en röd knapp i mobilen.
 // Tv-sidan är spelledarens skärm: ställning, vem som svarar och poängknappar.
 // Spelarkorten ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js';
-import { $, esc, crown, pop, leaderScore } from './utils.js';
-import { render, show, hide } from './ui.js';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220224418';
+import { $, esc, crown, pop, leaderScore } from './utils.js?v=20261220224418';
+import { render, show, hide } from './ui.js?v=20261220224418';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220224418';
 
 const Q = () => state.Q;
 const player = id => Q().p.find(p => p.id === id);

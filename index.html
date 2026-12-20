@@ -10,15 +10,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/board.css">
-<link rel="stylesheet" href="css/dialogs.css">
-<link rel="stylesheet" href="css/quiz.css">
 <!-- PeerJS: realtid mellan telefonerna och spelledarens skärm. qrcode-generator: QR-koden. -->
 <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="js/main.js"></script>
+<style>body{opacity:0;transition:opacity .2s}</style>
+<script>
+// Hämtar alltid senaste versionen av appen. GitHub Pages låter webbläsaren
+// spara filer i 10 minuter, så utan detta kan en gammal version ligga kvar.
+(async () => {
+  let v = String(Date.now());
+  try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
+  const css = ['base', 'layout', 'board', 'dialogs', 'quiz'];
+  await Promise.all(css.map(n => new Promise(ok => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
+    l.onload = l.onerror = ok;
+    document.head.append(l);
+  })));
+  document.body.style.opacity = 1;
+  if (document.readyState === 'loading') await new Promise(ok => addEventListener('DOMContentLoaded', ok));
+  import(`./js/main.js?v=${v}`);
+})();
+setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
+</script>
 </head>
 <body>
 <div id="app">
