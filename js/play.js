@@ -1,6 +1,6 @@
 // Spelarens mobil: skriv in namn, ta en selfie, anslut till spelledaren och tryck på den röda knappen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20261220234534';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20261220234534';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261221113038';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20261221113038';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

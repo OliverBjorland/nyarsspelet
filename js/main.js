@@ -1,12 +1,12 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261220234534';
-import { $ } from './utils.js?v=20261220234534';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261220234534';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261220234534';
+import { state, load } from './state.js?v=20261221113038';
+import { $ } from './utils.js?v=20261221113038';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261221113038';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261221113038';
 import {
-  initNetwork, act, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
+  initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261220234534';
+} from './quiz.js?v=20261221113038';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -15,6 +15,7 @@ box().addEventListener('click', e => {
   if (b.dataset.cat) return pickCat(b.dataset.cat);
   if (b.dataset.win) return roundWon(b.dataset.win);
   if (b.dataset.rm) return removePlayer(b.dataset.rm);
+  if (b.dataset.fq) return followUp(b.dataset.fq);
   switch (b.dataset.act) {
     case 'close': return hide();
     case 'final': return final();

@@ -2,9 +2,9 @@
 // attack(): den som kommer ikapp eller går om ledaren ger sig på ledaren (11 varianter).
 // winFx(): den som får poäng firar (12 varianter).
 // Allt räknas från var avatarerna står just nu, så det fungerar oavsett avstånd och placering.
-import * as P from './props.js?v=20261220234534';
-import { avEl, colEl } from './chart.js?v=20261220234534';
-import * as fx from './fx.js?v=20261220234534';
+import * as P from './props.js?v=20261221113038';
+import { avEl, colEl } from './chart.js?v=20261221113038';
+import * as fx from './fx.js?v=20261221113038';
 
 const { rel, once, spawn, layer, headOf, reduced, rand } = fx;
 const wait = ms => new Promise(r => setTimeout(r, ms));

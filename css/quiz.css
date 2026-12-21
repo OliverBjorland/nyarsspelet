@@ -67,3 +67,14 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 /* QR-kod i inställningar */
 .qrsmall { background: #fff; border-radius: 16px; padding: 10px; width: 180px; align-self: center; }
 .qrsmall svg { width: 100%; height: auto; display: block; }
+
+/* Följdfråga: +1 till valfri spelare, hur många gånger som helst under låten */
+.actions .follow { grid-column: 1 / -1; min-height: 52px; font-size: 17px; border-color: #5CC97B; color: #CFF5D9; background: rgba(92, 201, 123, .12); }
+.actions .follow small { display: inline; margin-left: 8px; }
+.actions.one { flex: 0 1 380px; }
+.fq { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 18px 0; }
+.fq button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; min-height: 0; }
+.fq button .av { --s: 72px; }
+.fq button span { font-weight: 700; font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fq button small { font-size: 13px; opacity: .7; }
+.fq button.likely { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }

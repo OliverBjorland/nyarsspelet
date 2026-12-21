@@ -1,14 +1,14 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261220234534';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261220234534';
-import { render, show, hide } from './ui.js?v=20261220234534';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261220234534';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261220234534';
-import { renderChart, clearChart } from './chart.js?v=20261220234534';
-import * as fx from './fx.js?v=20261220234534';
-import { attack, winFx } from './show.js?v=20261220234534';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261221113038';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261221113038';
+import { render, show, hide, box } from './ui.js?v=20261221113038';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261221113038';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261221113038';
+import { renderChart, clearChart } from './chart.js?v=20261221113038';
+import * as fx from './fx.js?v=20261221113038';
+import { attack, winFx } from './show.js?v=20261221113038';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -155,6 +155,8 @@ function renderStage() {
   const order = b.queue.filter(id => player(id));
   const queueHtml = order.length ? `<ol class="order">${order.map(id => `<li class="${id === cur ? 'cur' : b.answered.includes(id) ? 'used' : ''}"><b>${name(id)}</b> ${timeOf(id)}</li>`).join('')}</ol>` : '';
 
+  // Följdfråga: spelledaren kan ge +1 hur många gånger som helst under låten
+  const followBtn = `<button class="follow" data-a="follow">Rätt på följdfråga<small>+1 · välj vem</small></button>`;
   let info, actions = '';
   if (!q.p.length) {
     info = `<div class="lbl">Inga spelare</div><div class="msg">Tryck på <b>Inställningar</b> och visa QR-koden.</div>`;
@@ -168,11 +170,13 @@ function renderStage() {
         <button class="gold" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
         <button class="two" data-a="both"${b.title || b.artist || claimedNow ? ' disabled' : ''}>Båda rätt<small>+3</small></button>
         <button class="pass" data-a="pass">Vidare till nästa →</button>
+        ${followBtn}
       </div>`;
   } else {
     const left = q.p.filter(p => !b.queue.includes(p.id)).length;
     info = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}${queueHtml}`;
   }
+  if (q.p.length && !actions) actions = `<div class="actions one">${followBtn}</div>`;
   $('stage').innerHTML = `<div class="st-info">${info}</div>${actions}`;
   $('stage').classList.toggle('live', !!cur);
 }
@@ -218,7 +222,39 @@ function scoreFx(id, pts, before) {
   }
 }
 
+// Poäng med animation: kommer man ikapp eller går om den som ledde ensam blir det en attack
+function award(id, pts, before, apply) {
+  const victim = pts && before.leader && before.leader !== id && player(id).s >= player(before.leader).s ? before.leader : null;
+  if (victim) { hold[id] = player(id).s - pts; holdLeader = victim; }
+  apply?.();
+  render();
+  if (victim) attack(id, victim, () => { delete hold[id]; holdLeader = null; render(); });
+  else if (pts) scoreFx(id, pts, before);
+}
+
+// Följdfråga: välj vem som svarade rätt. Den som svarar nu (eller tog poäng senast) står först.
+function followPicker() {
+  const b = Q().b, cur = current();
+  const lastLog = [...Q().log].reverse().find(l => l.d > 0);
+  const likely = cur || b.artist || b.title || lastLog?.id || null;
+  const ps = [...Q().p].sort((x, y) => (y.id === likely) - (x.id === likely));
+  show(`<h2>Rätt på följdfråga</h2><div class="sub">Vem svarade rätt? Klicka på personen så får den <b>+1 poäng</b>. Du kan ge följdfrågepoäng hur många gånger som helst innan nästa låt.</div>
+  <div class="fq">${ps.map(p => `<button data-fq="${esc(p.id)}" class="${p.id === likely ? 'likely' : ''}">${avatarHTML({ face: p.face, color: p.c, cls: 'idle' })}<span>${esc(p.n)}</span><small>${p.s} p</small></button>`).join('')}</div>
+  <div class="row"><button data-act="close">Avbryt</button></div>`);
+  box().classList.add('wide');
+}
+
+export function followUp(id) {
+  const p = player(id);
+  if (!p) return;
+  hide();
+  const before = standings();
+  give(id, 1, []);
+  award(id, 1, before);
+}
+
 export function act(a) {
+  if (a === 'follow') { if (Q().p.length) followPicker(); return; }
   const b = Q().b, cur = current();
   if (!cur) return;
   const before = standings();
@@ -228,13 +264,7 @@ export function act(a) {
   else if (a === 'both' && !b.title && !b.artist) { pts = 3; give(cur, 3, ['title', 'artist']); b.title = b.artist = cur; }
   else if (a === 'pass') { fx.rain(cur); b.answered.push(cur); }
   if (b.title && b.artist) b.done = true;
-  // Kommer man ikapp eller går om den som ledde ensam blir det gummiarm och klubba
-  const victim = pts && before.leader && before.leader !== cur && player(cur).s >= player(before.leader).s ? before.leader : null;
-  if (victim) { hold[cur] = player(cur).s - pts; holdLeader = victim; }
-  render();
-  if (victim) {
-    attack(cur, victim, () => { delete hold[cur]; holdLeader = null; render(); });
-  } else if (pts) scoreFx(cur, pts, before);
+  award(cur, pts, before);
   // Nästa i kön får strålkastaren
   const next = current();
   if (a === 'pass' && next) setTimeout(() => fx.spotlight(next), 300);
