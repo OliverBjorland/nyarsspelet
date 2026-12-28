@@ -1,18 +1,18 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228025203';
-import { $ } from './utils.js?v=20261228025203';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228025203';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025203';
+import { state, load } from './state.js?v=20261228025348';
+import { $ } from './utils.js?v=20261228025348';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261228025348';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025348';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228025203';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025203';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025203';
+} from './quiz.js?v=20261228025348';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025348';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025348';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy,
-} from './jeopardy.js?v=20261228025203';
+} from './jeopardy.js?v=20261228025348';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {

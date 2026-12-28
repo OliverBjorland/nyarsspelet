@@ -1,10 +1,10 @@
 // Randomizer: ett lyckohjul med alla svenska bokstäver.
 // Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
 // och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
-import { state, LETTERS, freshWheel } from './state.js?v=20261228025203';
-import { $, randomInt } from './utils.js?v=20261228025203';
-import { render, show, hide } from './ui.js?v=20261228025203';
-import { confetti, reduced } from './fx.js?v=20261228025203';
+import { state, LETTERS, freshWheel } from './state.js?v=20261228025348';
+import { $, randomInt } from './utils.js?v=20261228025348';
+import { render, show, hide } from './ui.js?v=20261228025348';
+import { confetti, reduced } from './fx.js?v=20261228025348';
 
 const N = LETTERS.length;
 const SLICE = 360 / N;
