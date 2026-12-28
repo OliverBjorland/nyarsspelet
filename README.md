@@ -2,12 +2,13 @@
 
 Poängtavla för nyårsafton, gjord för att visas på tv:n och styras från mobilen eller datorn.
 
-Fyra lägen:
+Fem lägen:
 
 - **Nyårsleken** – lag mot lag (2–6 lag). Vinnaren av varje omgång väljer nästa kategori.
 - **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen. Knappen **Rätt på följdfråga** ger +1 till den spelare man väljer, hur många gånger som helst innan nästa låt (för extrafrågor om låten). Alla ser i vilken ordning de tryckte och efter hur många sekunder (räknat från att spelledaren tryckte Nästa låt).
 - **Randomizer** – ett lyckohjul med alla 29 svenska bokstäver. Tryck på Starta i mitten, sedan Snurra. Bokstäverna göms medan hjulet snurrar, och bokstaven visas först efter nedräkningen 3, 2, 1. Samma bokstav kommer aldrig två gånger i samma spel. Man kan välja en timer innan man snurrar. Den startar 1 sekund efter att bokstaven visats, och skärmen blinkar rött när tiden är slut. **Avsluta spelet** nollställer bokstäverna.
 - **Hur många i rummet** – en kortlek med påståenden. Lagen gissar hur många i rummet påståendet stämmer in på, och sedan räcker de det gäller upp handen. Spelledaren bläddrar med **Nästa** och **Föregående** eller med piltangenterna. Leken blandas för varje nytt spel, och varje kort kommer en gång. **Börja om** blandar om leken. Korten ligger i `js/cards.js`, ett per rad.
+- **Jeopardy** – sex kategorier om året 2026 med fem rutor var, 100–500 poäng, för 2–6 lag. Lagen skannar en QR-kod och får en röd knapp i mobilen. Klicka på en ruta för att visa ledtråden. Laget som trycker först svarar. **Rätt** ger laget poängen och visar svaret, **Fel** drar av poängen och de andra lagen får försöka. Laget som svarade rätt väljer nästa ruta. En ruta som öppnats av misstag går att stänga och spela senare. Frågorna ligger i `js/clues.js`. Spelledaren öppnar `facit.html` i sin egen mobil för att se alla svar.
 
 I musikquizet tar varje spelare en selfie när de går med. Ansiktet klipps ut i mobilen (Googles MediaPipe, körs lokalt i webbläsaren) och blir huvudet på en egenritad figur. Bilden skickas bara direkt till spelledarens dator, sparas aldrig på någon server och raderas vid Nollställ. Nekar man kameran får man en tecknad figur. Spelledarens skärm visar ett stapeldiagram där topp 3 står med sina figurer, med animationer. Den som kommer ikapp eller går om ledaren ger sig på ledaren med en slumpad attack (gummiarm med klubba, atombomb, bulldozer, rivningskula, städ, UFO, blixt, jättefinger, kanon, bananskal eller gräddtårta), och den som får poäng firar med en slumpad vinnaranimation (skutt, volt, dab, muskler, solglasögon, tornado, diskokula, gitarrsolo, raketryggsäck, breakdance, champagne eller fyrverkeri). Dessutom: krona, strålkastare, regnmoln, knuffar vid delad ledning, dans vid ny låt, ökenbuske för den som ligger sist och prispall på slutet.
 
@@ -22,6 +23,8 @@ Telefonerna pratar direkt med spelledarens dator via WebRTC med biblioteket [Pee
 ```
 index.html        Spelledarens skärm (skärmdelas till tv:n)
 play.html         Spelarens mobil (öppnas via QR-koden)
+buzzer.html       Lagens mobil i Jeopardy (öppnas via QR-koden)
+facit.html        Spelledarens facit till Jeopardy (öppnas i den egna mobilen)
 favicon.svg       Ikon i fliken
 css/
   base.css        Färger, typsnitt, knappar
@@ -35,6 +38,9 @@ css/
   show.css        Rekvisita och poser till attacker och vinnaranimationer
   wheel.css       Randomizer: hjul, nedräkning och bokstav
   deck.css        Hur många i rummet: kortleken
+  jeopardy.css    Jeopardy: spelplan, ledtråd och poäng
+  buzzer.css      Lagens mobil i Jeopardy
+  facit.css       Facit till Jeopardy
   play.css        Spelarens mobil
 js/
   main.js         Startpunkt: knappar och tangentbord
@@ -45,6 +51,10 @@ js/
   wheel.js        Randomizer: bokstavshjulet
   deck.js         Hur många i rummet: bläddra i kortleken
   cards.js        Hur många i rummet: texterna på korten
+  jeopardy.js     Jeopardy: rutor, svar och poäng
+  clues.js        Jeopardy: kategorierna och frågorna
+  buzzer.js       Jeopardy: lagens röda knapp i mobilen
+  facit.js        Jeopardy: spelledarens facit
   host.js         Nätverk på spelledarens dator
   avatar.js       Avatarfiguren (selfie + egenritad kropp)
   chart.js        Stapeldiagrammet
@@ -79,6 +89,13 @@ python3 -m http.server 8000
 
 - `→` eller `Page Down`: nästa kort
 - `←` eller `Page Up`: föregående kort
+
+## Tangentbord (Jeopardy)
+
+- `1`–`6`: rätt svar från lag 1–6
+- `Shift` + siffra: fel svar
+- `U`: ångra
+- `Esc`: tillbaka till spelplanen
 
 ## Publicera en ändring
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nyårsleken – poängtavla</title>
-<meta name="description" content="Poängtavla för nyårsafton med fyra lägen: Nyårsleken (lag mot lag), Musikquiz (var och en för sig), Randomizer (bokstavshjul) och Hur många i rummet (kortlek).">
+<meta name="description" content="Poängtavla för nyårsafton med fem lägen: Nyårsleken (lag mot lag), Musikquiz (var och en för sig), Randomizer (bokstavshjul), Hur många i rummet (kortlek) och Jeopardy (frågor om 2026).">
 <meta name="theme-color" content="#0E1424">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck'];
+  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck', 'jeopardy'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -100,6 +100,17 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
         </svg>
         <strong>Hur många i rummet</strong>
       </button>
+      <button class="mode m-jeopardy" id="goJeopardy">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="#1A2656"><rect x="16" y="22" width="84" height="80" rx="9"/><rect x="108" y="22" width="84" height="80" rx="9"/><rect x="200" y="22" width="84" height="80" rx="9"/><rect x="16" y="110" width="84" height="80" rx="9"/><rect x="200" y="110" width="84" height="80" rx="9"/><rect x="16" y="198" width="84" height="80" rx="9"/><rect x="108" y="198" width="84" height="80" rx="9"/><rect x="200" y="198" width="84" height="80" rx="9"/></g>
+          <g fill="#E2C27A" font-family="'Cormorant Garamond', Georgia, serif" font-size="42" font-weight="700" text-anchor="middle" style="font-variant-numeric:lining-nums"><text x="58" y="76">100</text><text x="150" y="76">100</text><text x="242" y="76">100</text><text x="58" y="164">200</text><text x="242" y="164">200</text><text x="58" y="252">300</text><text x="150" y="252">300</text><text x="242" y="252">300</text></g>
+          <g transform="translate(150 150)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" text-anchor="middle" style="font-variant-numeric:lining-nums">
+            <g class="tile-f"><rect x="-42" y="-40" width="84" height="80" rx="9" fill="#1A2656"/><text y="14" font-size="42" fill="#E2C27A">200</text></g>
+            <g class="tile-b"><rect x="-42" y="-40" width="84" height="80" rx="9" fill="#F7F0E0"/><text y="22" font-size="66" fill="#0E1424">?</text></g>
+          </g>
+        </svg>
+        <strong>Jeopardy</strong>
+      </button>
     </div>
   </section>
 
@@ -137,6 +148,18 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
   <section id="deck" class="hide" aria-label="Kortlek">
     <div id="pile"><div class="under"></div><div class="under"></div><div class="under"></div><div class="under"></div><div class="card" id="card" aria-live="polite"></div></div>
     <div class="flip"><button id="prevCard">← Föregående</button><button id="nextCard" class="gold">Nästa →</button></div>
+  </section>
+
+  <!-- Jeopardy: spelplan eller öppen ledtråd, och lagens poäng -->
+  <section id="jeopardy" class="hide" aria-label="Jeopardy">
+    <div id="jBoard"></div>
+    <div id="jClue" class="hide">
+      <p id="jText" aria-live="polite"></p>
+      <p id="jWho" aria-live="assertive"></p>
+      <p id="jAnswer" aria-live="polite"></p>
+      <div class="row"><button id="jShow" class="gold">Visa svaret</button><button id="jBack">Till spelplanen</button></div>
+    </div>
+    <div id="jTeams"></div>
   </section>
 
   <!-- Verktygsrad -->
