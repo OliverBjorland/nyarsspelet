@@ -33,8 +33,9 @@ export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: 
 // och hur många sekunder timern går efter varje bokstav (0 = av)
 export const freshWheel = () => ({ active: false, used: [], timer: 0 });
 
-// Hur många i rummet: vilket kort som ligger överst (0 = första)
-export const freshDeck = () => ({ i: 0 });
+// Hur många i rummet: den blandade ordningen (nummer i CARDS) och vilken plats i den
+// som ligger överst (0 = första). Tom ordning betyder att leken ska blandas.
+export const freshDeck = () => ({ order: [], i: 0 });
 
 // Ett gemensamt objekt så att alla moduler ser samma data.
 // S = Nyårsleken, Q = Musikquiz, W = Randomizer, K = Hur många i rummet,
@@ -63,6 +64,6 @@ export function load() {
   state.S = S && S.teams ? S : freshLek();
   state.Q = Q && Q.p && Q.b ? Q : freshQuiz();
   state.W = W && Array.isArray(W.used) ? W : freshWheel();
-  state.K = K && Number.isInteger(K.i) && K.i >= 0 ? K : freshDeck();
+  state.K = K && Array.isArray(K.order) && Number.isInteger(K.i) && K.i >= 0 ? K : freshDeck();
   state.mode = ['menu', 'lek', 'quiz', 'wheel', 'deck'].includes(mode) ? mode : 'menu';
 }

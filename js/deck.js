@@ -1,16 +1,29 @@
 // Hur många i rummet: en kortlek med påståenden som spelledaren bläddrar i.
-import { state } from './state.js?v=20261228020946';
-import { $, esc } from './utils.js?v=20261228020946';
-import { render, show, hide } from './ui.js?v=20261228020946';
-import { reduced } from './fx.js?v=20261228020946';
-import { CARDS } from './cards.js?v=20261228020946';
+// Leken blandas för varje nytt spel, och varje kort kommer en gång.
+import { state, freshDeck } from './state.js?v=20261228021135';
+import { $, esc, randomInt } from './utils.js?v=20261228021135';
+import { render, show, hide } from './ui.js?v=20261228021135';
+import { reduced } from './fx.js?v=20261228021135';
+import { CARDS } from './cards.js?v=20261228021135';
 
 const LAST = CARDS.length - 1;
 
-const face = i => `<div class="kicker">Hur många i rummet</div><p>${esc(CARDS[i])}</p><div class="num">${i + 1}</div>`;
+// Fisher–Yates: alla ordningar är lika troliga
+function shuffled() {
+  const a = CARDS.map((_, n) => n);
+  for (let n = a.length - 1; n > 0; n--) {
+    const k = randomInt(n + 1);
+    [a[n], a[k]] = [a[k], a[n]];
+  }
+  return a;
+}
+
+const face = i => `<div class="kicker">Hur många i rummet</div><p>${esc(CARDS[state.K.order[i]])}</p><div class="num">${i + 1}</div>`;
 
 export function renderDeck() {
-  const i = state.K.i = Math.min(state.K.i, LAST);
+  // Ny lek, eller så har antalet kort ändrats sedan sist
+  if (state.K.order.length !== CARDS.length) state.K = { ...freshDeck(), order: shuffled() };
+  const i = state.K.i;
   $('card').innerHTML = face(i);
   // Leken blir tunnare mot slutet
   $('pile').querySelectorAll('.under').forEach((el, n) => el.classList.toggle('hide', n >= LAST - i));
@@ -51,11 +64,11 @@ export function flip(step) {
 }
 
 export function askRestartDeck() {
-  show(`<h2>Börja om?</h2><div class="sub">Då hamnar ni på kort 1 igen.</div>
+  show(`<h2>Börja om?</h2><div class="sub">Då blandas leken om och ni börjar på kort 1.</div>
   <div class="row"><button data-act="close">Fortsätt spela</button><button class="gold" data-act="restartDeck">Börja om</button></div>`);
 }
 
 export function restartDeck() {
-  state.K.i = 0;
+  state.K = freshDeck();
   hide(); render();
 }

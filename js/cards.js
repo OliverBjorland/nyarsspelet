@@ -1,5 +1,6 @@
 // Korten i Hur många i rummet. Varje rad är ett kort och fortsätter meningen
-// "Hur många i rummet …". Lägg till, ta bort eller flytta rader fritt.
+// "Hur många i rummet …". Lägg till eller ta bort rader fritt.
+// Ordningen här spelar ingen roll, leken blandas i spelet.
 export const CARDS = [
   'har skickat en skärmdump på en chatt – till exakt den person chatten handlade om?',
   'har råkat säga ”jag älskar dig” eller ”puss” när de lagt på ett samtal med en chef, lärare eller främling?',
@@ -61,4 +62,5 @@ export const CARDS = [
   'har plockat upp något ur smutstvätten och haft det på en dejt?',
   'har legat med en kompis syskon eller ett syskons kompis?',
   'har varit på en strippklubb eller sexklubb?',
+  'har haft sex i sina föräldrars säng?',
 ];
