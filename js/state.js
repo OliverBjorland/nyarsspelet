@@ -28,8 +28,9 @@ export const freshQuiz = () => ({ p: [], song: 1, log: [], phase: 'lobby', b: fr
 // vem som tagit titel respektive artist, när låten startade och hur snabbt var och en tryckte (ms)
 export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: null, done: false, start: Date.now(), times: {} });
 
-// Randomizer: om ett spel är igång och vilka bokstäver som redan kommit i det spelet
-export const freshWheel = () => ({ active: false, used: [] });
+// Randomizer: om ett spel är igång, vilka bokstäver som redan kommit i det spelet
+// och hur många sekunder timern går efter varje bokstav (0 = av)
+export const freshWheel = () => ({ active: false, used: [], timer: 0 });
 
 // Ett gemensamt objekt så att alla moduler ser samma data.
 // S = Nyårsleken, Q = Musikquiz, W = Randomizer, mode = 'menu' | 'lek' | 'quiz' | 'wheel'

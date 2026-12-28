@@ -1,13 +1,13 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228023009';
-import { $ } from './utils.js?v=20261228023009';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228023009';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228023009';
+import { state, load } from './state.js?v=20261228024706';
+import { $ } from './utils.js?v=20261228024706';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261228024706';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228024706';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228023009';
-import { pressHub, closeReveal, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228023009';
+} from './quiz.js?v=20261228024706';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228024706';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -51,7 +51,10 @@ $('start').onclick = startGame;
 
 // Randomizer: mitten av hjulet, och klick var som helst för att stänga bokstaven
 $('hub').onclick = pressHub;
-$('reveal').onclick = closeReveal;
+$('reveal').onclick = clickReveal;
+$('revealClose').onclick = closeReveal;
+$('timerPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTimer(+b.dataset.t); });
+$('timerOwn').onchange = e => setTimer(+e.target.value);
 
 // Startskärm och verktygsrad
 $('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !state.S.hist.length) setupLek(); };

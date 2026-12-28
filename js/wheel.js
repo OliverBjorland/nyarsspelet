@@ -1,10 +1,10 @@
 // Randomizer: ett lyckohjul med alla svenska bokstäver.
 // Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
 // och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
-import { state, LETTERS, freshWheel } from './state.js?v=20261228023009';
-import { $ } from './utils.js?v=20261228023009';
-import { render, show, hide } from './ui.js?v=20261228023009';
-import { confetti, reduced } from './fx.js?v=20261228023009';
+import { state, LETTERS, freshWheel } from './state.js?v=20261228024706';
+import { $ } from './utils.js?v=20261228024706';
+import { render, show, hide } from './ui.js?v=20261228024706';
+import { confetti, reduced } from './fx.js?v=20261228024706';
 
 const N = LETTERS.length;
 const SLICE = 360 / N;
@@ -13,6 +13,7 @@ const COLORS = ['#2B3A6B', '#7A2E45', '#1F5F66', '#86662A'];
 // idle = redo, spin = snurrar, count = räknar ner, shown = bokstaven visas
 let phase = 'idle';
 let angle = 0;
+let clock = null; // timern som går medan bokstaven visas
 let run = 0; // höjs när ett snurr avbryts, så att gamla timers inte gör något
 
 const busy = () => phase === 'spin' || phase === 'count';
@@ -67,13 +68,18 @@ export function renderWheel() {
   $('end').textContent = 'Avsluta spelet';
   $('end').classList.toggle('hide', !W.active);
   $('end').disabled = busy();
+
+  const picks = [...$('timerPick').querySelectorAll('button')];
+  picks.forEach(b => { b.setAttribute('aria-pressed', +b.dataset.t === timer()); b.disabled = busy(); });
+  $('timerOwn').value = picks.some(b => +b.dataset.t === timer()) ? '' : timer();
+  $('timerOwn').disabled = busy();
 }
 
 /* ---------- Snurra ---------- */
 export function pressHub() {
   if (busy() || phase === 'shown') return;
   if (!state.W.active) {
-    state.W = { ...freshWheel(), active: true };
+    state.W = { ...freshWheel(), active: true, timer: timer() };
     render();
     $('hub').focus();
     return;
@@ -105,10 +111,47 @@ async function spin() {
   phase = 'shown';
   state.W.used.push(letter);
   render();
-  $('reveal').className = 'on done';
+  $('reveal').className = timer() ? 'on done timed' : 'on done';
   $('revealBox').innerHTML = `<div class="letter">${letter}</div>`;
   puff();
   $('revealClose').focus();
+  if (timer()) startTimer(timer(), me);
+}
+
+/* ---------- Timer ---------- */
+const timer = () => state.W.timer || 0;
+const clockText = s => (s < 60 ? String(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+
+export function setTimer(s) {
+  if (busy()) return;
+  state.W.timer = Math.min(600, Math.max(0, Math.round(s) || 0));
+  render();
+}
+
+// Tiden visas direkt men börjar gå först 1 sekund efter att bokstaven blivit synlig
+async function startTimer(seconds, me) {
+  $('countdown').textContent = clockText(seconds);
+  await wait(1000);
+  if (me !== run) return;
+  const end = performance.now() + seconds * 1000;
+  clock = setInterval(() => {
+    const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+    $('countdown').textContent = left ? clockText(left) : 'Tiden är slut!';
+    $('countdown').classList.toggle('last', left > 0 && left <= 5);
+    if (left) return;
+    clearInterval(clock);
+    $('reveal').className = 'on done timed timeup';
+  }, 50);
+}
+
+function clearReveal() {
+  run++;
+  clearInterval(clock);
+  phase = 'idle';
+  $('reveal').className = '';
+  $('revealBox').innerHTML = '';
+  $('countdown').textContent = '';
+  $('countdown').className = '';
 }
 
 // Snurrar tills bokstaven med nummer i står under pilen, någonstans inom sitt fält
@@ -152,19 +195,20 @@ function puff() {
 
 export function closeReveal() {
   if (phase !== 'shown') return;
-  phase = 'idle';
-  $('reveal').className = '';
-  $('revealBox').innerHTML = '';
+  clearReveal();
   render();
   $('hub').focus();
 }
 
+// Klick var som helst stänger bokstaven, men inte medan timern går (då gäller bara knappen)
+export function clickReveal(e) {
+  const running = $('reveal').classList.contains('timed') && !$('reveal').classList.contains('timeup');
+  if (e.target !== $('revealClose') && !running) closeReveal();
+}
+
 // När man lämnar hjulet mitt i ett snurr räknas inte den bokstaven, eftersom ingen har sett den
 export function stopWheel() {
-  run++;
-  phase = 'idle';
-  $('reveal').className = '';
-  $('revealBox').innerHTML = '';
+  clearReveal();
 }
 
 /* ---------- Avsluta spelet ---------- */
@@ -175,7 +219,7 @@ export function askEndWheel() {
 
 export function endWheel() {
   stopWheel();
-  state.W = freshWheel();
+  state.W = { ...freshWheel(), timer: timer() };
   hide(); render();
   $('hub').focus();
 }
