@@ -1,11 +1,11 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20261228024342';
-import { $, esc } from './utils.js?v=20261228024342';
-import { renderLek } from './lek.js?v=20261228024342';
-import { renderWheel } from './wheel.js?v=20261228024342';
-import { renderDeck } from './deck.js?v=20261228024342';
-import { renderJeopardy, finalJeopardy } from './jeopardy.js?v=20261228024342';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20261228024342';
+import { state, save } from './state.js?v=20261228024846';
+import { $, esc } from './utils.js?v=20261228024846';
+import { renderLek } from './lek.js?v=20261228024846';
+import { renderWheel } from './wheel.js?v=20261228024846';
+import { renderDeck } from './deck.js?v=20261228024846';
+import { renderJeopardy, finalJeopardy } from './jeopardy.js?v=20261228024846';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20261228024846';
 
 export function render() {
   const m = state.mode;

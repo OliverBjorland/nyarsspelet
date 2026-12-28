@@ -38,9 +38,9 @@ export const CLUES = [
   ] },
   { name: 'Kändisdrama', rows: [
     ['Kim Kardashian blev tillsammans med den här Formel 1-föraren.', 'Vem är Lewis Hamilton?'],
-    ['Han stoppades från att resa in i Storbritannien, och då ställdes hela festivalen in.', 'Vem är Kanye West?'],
+    ['Han gav ut boken ”När allt faller” om sin skilsmässa och tiden borta från rampljuset.', 'Vem är Måns Zelmerlöw?'],
     ['Han fick kritik för att han spelade Youtube-klipp från en laptop när han var huvudakt på Coachella.', 'Vem är Justin Bieber?'],
-    ['Hon och Justin Baldoni gjorde upp i maj, två veckor innan rättegången skulle börja.', 'Vem är Blake Lively?'],
-    ['Artisten som knuffades ner från scenen på Brit Awards, vilket visade sig vara planerat.', 'Vem är Sombr?'],
+    ['Tv-profilen som sprang ifrån Aftonbladets reporter i Wales.', 'Vem är Dermot Clemenger?'],
+    ['Den tidigare höjdhopparen som bad om ursäkt efter ett bråk på Bokmässan.', 'Vem är Stefan Holm?'],
   ] },
 ];
