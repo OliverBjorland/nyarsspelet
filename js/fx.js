@@ -1,7 +1,7 @@
 // Tokiga animationer på spelledarens skärm.
 // Allt är CSS-animationer på avatarerna plus små tillfälliga element i #fx-lagret.
-import { HAMMER, CROWN } from './avatar.js?v=20261228021135';
-import { avEl, colEl, allAvatars } from './chart.js?v=20261228021135';
+import { HAMMER, CROWN } from './avatar.js?v=20261228022052';
+import { avEl, colEl, allAvatars } from './chart.js?v=20261228022052';
 
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const layer = () => document.getElementById('fx');

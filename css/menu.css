@@ -1,0 +1,55 @@
+/* Startskärm: ett affischkort per spel */
+#menu { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
+#menu p { color: var(--mute); margin: 0; font-size: 18px; }
+.modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(14px, 2vw, 28px);
+  width: 100%;
+  /* Korten är 3:4, så bredden begränsas av höjden för att alla ska synas utan att skrolla */
+  max-width: max(860px, min(1520px, calc((100vh - 290px) * 3)));
+}
+@media (max-width: 900px) { .modes { grid-template-columns: repeat(2, 1fr); max-width: 640px; } }
+
+.mode {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 22px;
+  border: 0;
+  background: var(--card);
+  transition: transform .25s ease-out;
+}
+.mode::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; opacity: 0; transition: opacity .25s; }
+.m-lek { --card: #2B3A6B; }
+.m-quiz { --card: #7A2E45; }
+.m-wheel { --card: #1F5F66; }
+.m-deck { --card: #86662A; }
+.mode svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mode strong {
+  position: absolute;
+  left: 7cqw; right: 7cqw; bottom: 7cqw;
+  font: 700 15.5cqw/.9 'Cormorant Garamond', Georgia, serif;
+  text-align: left;
+}
+
+/* Kortet lyfts och bilden rör sig när man pekar på det */
+.mode svg g { transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.mode .spin { transition-duration: 1.4s; }
+.fan-l { transform: rotate(-13deg); }
+.fan-r { transform: rotate(12deg); }
+.fan-m { transform: rotate(-2deg); }
+.glass-l { transform: rotate(-5deg); }
+.glass-r { transform: rotate(5deg); }
+.clink { opacity: 0; transition: opacity .2s .15s; }
+.push { transition: transform .15s; }
+.mode:is(:hover, :focus-visible) { transform: translateY(-8px); }
+.mode:is(:hover, :focus-visible)::after { opacity: 1; }
+.mode:is(:hover, :focus-visible) :is(.glass-l, .glass-r) { transform: none; }
+.mode:is(:hover, :focus-visible) .clink { opacity: 1; }
+.mode:is(:hover, :focus-visible) .spin { transform: rotate(210deg); }
+.mode:is(:hover, :focus-visible) .push { transform: translateY(6px); }
+.mode:is(:hover, :focus-visible) .fan-l { transform: rotate(-22deg); }
+.mode:is(:hover, :focus-visible) .fan-r { transform: rotate(20deg); }

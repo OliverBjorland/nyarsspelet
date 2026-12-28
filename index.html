@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck'];
+  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -45,21 +45,60 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
   <section id="menu">
     <p>Vad ska vi spela?</p>
     <div class="modes">
-      <button class="mode" id="goLek">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <strong>Nyårsleken</strong><span>Lag mot lag. Vinnaren av varje omgång väljer nästa kategori.</span>
+      <button class="mode m-lek" id="goLek">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <clipPath id="flute"><path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/></clipPath>
+          <g fill="none" stroke="#F4EEDF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(91 188) rotate(16)"><g class="glass-l">
+            <path d="M0 0V84M-28 86H28"/>
+            <g clip-path="url(#flute)" stroke="none"><path d="M-27-124H27V4H-27z" fill="#F4EEDF" opacity=".14"/><path d="M-60-78H60V40H-60z" fill="#E2C27A" transform="rotate(-16)"/></g>
+            <path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/>
+          </g></g>
+          <g transform="translate(209 188) rotate(-16)"><g class="glass-r">
+            <path d="M0 0V84M-28 86H28"/>
+            <g clip-path="url(#flute)" stroke="none"><path d="M-27-124H27V4H-27z" fill="#F4EEDF" opacity=".14"/><path d="M-60-78H60V40H-60z" fill="#E58A92" transform="rotate(16)"/></g>
+            <path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/>
+          </g></g>
+          </g>
+          <path class="clink" d="M150 48V22M128 53 114 31M172 53 186 31" fill="none" stroke="#E2C27A" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <strong>Nyårsleken</strong>
       </button>
-      <button class="mode" id="goQuiz">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <strong>Musikquiz</strong><span>Var och en för sig med mobilen som röd knapp. 1 poäng för titeln, 1 för artisten, 3 för båda.</span>
+      <button class="mode m-quiz" id="goQuiz">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g transform="translate(176 142)">
+            <g class="spin"><circle r="158" fill="#0B0F1C"/>
+              <g fill="none" stroke="#F4EEDF" stroke-opacity=".16" stroke-width="1.5"><circle r="146"/><circle r="133"/><circle r="120"/><circle r="107"/><circle r="94"/><circle r="81"/></g>
+              <path d="M0 0-150-50A158 158 0 0 1-118-105zM0 0 150 50A158 158 0 0 1 118 105z" fill="#F4EEDF" opacity=".13"/>
+            </g>
+            <circle r="64" fill="#E2C27A"/><circle r="50" cy="5" fill="#8E1220"/><circle class="push" r="50" cy="-3" fill="#E0323F"/>
+          </g>
+        </svg>
+        <strong>Musikquiz</strong>
       </button>
-      <button class="mode" id="goWheel">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="13" r="9"/><circle cx="12" cy="13" r="2.5"/><path d="M12 10.5V4M12 22v-6.5M9.5 13H3M21 13h-6.5M10.2 11.2 5.6 6.6M18.4 19.4l-4.6-4.6M13.8 11.2l4.6-4.6M5.6 19.4l4.6-4.6"/><path d="M10.5 1h3L12 4z" fill="currentColor"/></svg>
-        <strong>Randomizer</strong><span>Snurra hjulet och få en slumpad bokstav. Samma bokstav kommer aldrig två gånger i samma spel.</span>
+      <button class="mode m-wheel" id="goWheel">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g transform="translate(150 160)">
+            <g class="spin"><circle r="56" pathLength="12" stroke="#2B3A6B" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="0" fill="none"/><circle r="56" pathLength="12" stroke="#7A2E45" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-1" fill="none"/><circle r="56" pathLength="12" stroke="#1F5F66" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-2" fill="none"/><circle r="56" pathLength="12" stroke="#86662A" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-3" fill="none"/>
+              <g stroke="#E2C27A" stroke-width="1.5"><path d="M0 0V-112" transform="rotate(0)"/><path d="M0 0V-112" transform="rotate(30)"/><path d="M0 0V-112" transform="rotate(60)"/><path d="M0 0V-112" transform="rotate(90)"/><path d="M0 0V-112" transform="rotate(120)"/><path d="M0 0V-112" transform="rotate(150)"/><path d="M0 0V-112" transform="rotate(180)"/><path d="M0 0V-112" transform="rotate(210)"/><path d="M0 0V-112" transform="rotate(240)"/><path d="M0 0V-112" transform="rotate(270)"/><path d="M0 0V-112" transform="rotate(300)"/><path d="M0 0V-112" transform="rotate(330)"/></g>
+              <g fill="#F4EEDF" font-family="Inter, system-ui, sans-serif" font-size="25" font-weight="700" text-anchor="middle"><text y="-82" transform="rotate(15)">A</text><text y="-82" transform="rotate(45)">B</text><text y="-82" transform="rotate(75)">D</text><text y="-82" transform="rotate(105)">E</text><text y="-82" transform="rotate(135)">G</text><text y="-82" transform="rotate(165)">H</text><text y="-82" transform="rotate(195)">K</text><text y="-82" transform="rotate(225)">M</text><text y="-82" transform="rotate(255)">R</text><text y="-82" transform="rotate(285)">S</text><text y="-82" transform="rotate(315)">T</text><text y="-82" transform="rotate(345)">Ö</text></g>
+            </g>
+            <circle r="114" fill="none" stroke="#E2C27A" stroke-width="7"/><circle r="30" fill="#E2C27A"/>
+            <path d="M-17-134H17L0-100z" fill="#F4EEDF"/>
+          </g>
+        </svg>
+        <strong>Randomizer</strong>
       </button>
-      <button class="mode" id="goDeck">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="5" width="12" height="16" rx="2"/><path d="M5 18.5V4a2 2 0 0 1 2-2h9.5"/><path d="M12 11a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5M14 17.2v.1"/></svg>
-        <strong>Hur många i rummet</strong><span>En kortlek med påståenden. Lagen gissar hur många det stämmer in på.</span>
+      <button class="mode m-deck" id="goDeck">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g transform="translate(150 250)">
+            <g class="fan-l"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#D2C3A3"/></g>
+            <g class="fan-r"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#E6DAC0"/></g>
+            <g class="fan-m"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#F7F0E0"/><rect x="-59" y="-187" width="118" height="178" rx="7" fill="none" stroke="#B8934A" stroke-width="1.5"/>
+              <text y="-48" fill="#0E1424" font-family="'Cormorant Garamond', Georgia, serif" font-size="150" font-weight="700" text-anchor="middle">?</text></g>
+          </g>
+        </svg>
+        <strong>Hur många i rummet</strong>
       </button>
     </div>
   </section>
