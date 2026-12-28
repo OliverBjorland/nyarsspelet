@@ -1,23 +1,26 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20261228024706';
-import { $, esc } from './utils.js?v=20261228024706';
-import { renderLek } from './lek.js?v=20261228024706';
-import { renderWheel } from './wheel.js?v=20261228024706';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20261228024706';
+import { state, save } from './state.js?v=20261228020446';
+import { $, esc } from './utils.js?v=20261228020446';
+import { renderLek } from './lek.js?v=20261228020446';
+import { renderWheel } from './wheel.js?v=20261228020446';
+import { renderDeck } from './deck.js?v=20261228020446';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20261228020446';
 
 export function render() {
   const m = state.mode;
   $('menu').classList.toggle('hide', m !== 'menu');
   $('teams').classList.toggle('hide', m !== 'lek');
   $('wheel').classList.toggle('hide', m !== 'wheel');
-  ['undo', 'setup'].forEach(id => $(id).classList.toggle('hide', m === 'wheel'));
+  $('deck').classList.toggle('hide', m !== 'deck');
+  ['undo', 'setup'].forEach(id => $(id).classList.toggle('hide', m === 'wheel' || m === 'deck'));
   if (m !== 'wheel') { $('end').classList.remove('hide'); $('end').disabled = false; }
   if (m !== 'quiz') ['lobby', 'stage', 'chart', 'next'].forEach(id => $(id).classList.add('hide'));
   $('bar').classList.toggle('hide', m === 'menu');
   $('roundBox').classList.toggle('hide', m === 'menu');
-  $('title').textContent = m === 'quiz' ? 'Musikquiz' : m === 'lek' ? 'Nyårsleken' : m === 'wheel' ? 'Randomizer' : 'Nyårsafton';
+  $('title').textContent = m === 'quiz' ? 'Musikquiz' : m === 'lek' ? 'Nyårsleken' : m === 'wheel' ? 'Randomizer' : m === 'deck' ? 'Hur många i rummet' : 'Nyårsafton';
   if (m === 'lek') renderLek();
   if (m === 'wheel') renderWheel();
+  if (m === 'deck') renderDeck();
   if (m === 'quiz') renderQuiz(); else broadcast();
   save();
 }
