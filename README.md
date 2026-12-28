@@ -25,7 +25,8 @@ play.html         Spelarens mobil (öppnas via QR-koden)
 favicon.svg       Ikon i fliken
 css/
   base.css        Färger, typsnitt, knappar
-  layout.css      Sidhuvud, startskärm, verktygsrad
+  layout.css      Sidhuvud, verktygsrad
+  menu.css        Startskärm: spelkorten
   board.css       Poängkort för lag och spelare
   dialogs.css     Dialogrutor och slutskärm
   quiz.css        Musikquiz: QR-kod, svarsruta
