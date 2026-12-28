@@ -1,14 +1,14 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261228021135';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261228021135';
-import { render, show, hide, box } from './ui.js?v=20261228021135';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261228021135';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261228021135';
-import { renderChart, clearChart } from './chart.js?v=20261228021135';
-import * as fx from './fx.js?v=20261228021135';
-import { attack, winFx } from './show.js?v=20261228021135';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261228022052';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261228022052';
+import { render, show, hide, box } from './ui.js?v=20261228022052';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261228022052';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261228022052';
+import { renderChart, clearChart } from './chart.js?v=20261228022052';
+import * as fx from './fx.js?v=20261228022052';
+import { attack, winFx } from './show.js?v=20261228022052';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår

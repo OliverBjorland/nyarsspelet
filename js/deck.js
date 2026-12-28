@@ -1,10 +1,10 @@
 // Hur många i rummet: en kortlek med påståenden som spelledaren bläddrar i.
 // Leken blandas för varje nytt spel, och varje kort kommer en gång.
-import { state, freshDeck } from './state.js?v=20261228021135';
-import { $, esc, randomInt } from './utils.js?v=20261228021135';
-import { render, show, hide } from './ui.js?v=20261228021135';
-import { reduced } from './fx.js?v=20261228021135';
-import { CARDS } from './cards.js?v=20261228021135';
+import { state, freshDeck } from './state.js?v=20261228022052';
+import { $, esc, randomInt } from './utils.js?v=20261228022052';
+import { render, show, hide } from './ui.js?v=20261228022052';
+import { reduced } from './fx.js?v=20261228022052';
+import { CARDS } from './cards.js?v=20261228022052';
 
 const LAST = CARDS.length - 1;
 
