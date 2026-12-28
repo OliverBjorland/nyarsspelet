@@ -22,3 +22,11 @@ export function leaderScore(scores) {
   const max = Math.max(0, ...scores);
   return max > 0 && scores.filter(s => s === max).length === 1 ? max : null;
 }
+
+// Slumptal 0 till n−1 där alla är lika troliga
+export function randomInt(n) {
+  const limit = Math.floor(2 ** 32 / n) * n;
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= limit);
+  return a[0] % n;
+}

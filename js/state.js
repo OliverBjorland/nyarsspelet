@@ -12,6 +12,7 @@ export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'];
 const KEY = 'nyarsleken-poang-v1';
 const QKEY = 'nyarsspelet-quiz-v2';
 const WKEY = 'nyarsspelet-hjul-v1';
+const KKEY = 'nyarsspelet-kort-v1';
 const MKEY = 'nyarsleken-mode-v1';
 
 // Nyårsleken: lag med totalpoäng (t) och poäng i aktuell omgång (r)
@@ -32,29 +33,37 @@ export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: 
 // och hur många sekunder timern går efter varje bokstav (0 = av)
 export const freshWheel = () => ({ active: false, used: [], timer: 0 });
 
+// Hur många i rummet: den blandade ordningen (nummer i CARDS) och vilken plats i den
+// som ligger överst (0 = första). Tom ordning betyder att leken ska blandas.
+export const freshDeck = () => ({ order: [], i: 0 });
+
 // Ett gemensamt objekt så att alla moduler ser samma data.
-// S = Nyårsleken, Q = Musikquiz, W = Randomizer, mode = 'menu' | 'lek' | 'quiz' | 'wheel'
-export const state = { S: null, Q: null, W: null, mode: 'menu' };
+// S = Nyårsleken, Q = Musikquiz, W = Randomizer, K = Hur många i rummet,
+// mode = 'menu' | 'lek' | 'quiz' | 'wheel' | 'deck'
+export const state = { S: null, Q: null, W: null, K: null, mode: 'menu' };
 
 export function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state.S));
     localStorage.setItem(QKEY, JSON.stringify(state.Q));
     localStorage.setItem(WKEY, JSON.stringify(state.W));
+    localStorage.setItem(KKEY, JSON.stringify(state.K));
     localStorage.setItem(MKEY, state.mode);
   } catch (e) { /* privat läge eller fullt minne: spelet fungerar ändå */ }
 }
 
 export function load() {
-  let S = null, Q = null, W = null, mode = null;
+  let S = null, Q = null, W = null, K = null, mode = null;
   try {
     S = JSON.parse(localStorage.getItem(KEY));
     Q = JSON.parse(localStorage.getItem(QKEY));
     W = JSON.parse(localStorage.getItem(WKEY));
+    K = JSON.parse(localStorage.getItem(KKEY));
     mode = localStorage.getItem(MKEY);
   } catch (e) { /* trasig data: börja om */ }
   state.S = S && S.teams ? S : freshLek();
   state.Q = Q && Q.p && Q.b ? Q : freshQuiz();
   state.W = W && Array.isArray(W.used) ? W : freshWheel();
-  state.mode = ['menu', 'lek', 'quiz', 'wheel'].includes(mode) ? mode : 'menu';
+  state.K = K && Array.isArray(K.order) && Number.isInteger(K.i) && K.i >= 0 ? K : freshDeck();
+  state.mode = ['menu', 'lek', 'quiz', 'wheel', 'deck'].includes(mode) ? mode : 'menu';
 }

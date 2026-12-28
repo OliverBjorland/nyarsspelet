@@ -1,13 +1,14 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228024706';
-import { $ } from './utils.js?v=20261228024706';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228024706';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228024706';
+import { state, load } from './state.js?v=20261228021135';
+import { $ } from './utils.js?v=20261228021135';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261228021135';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228021135';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228024706';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228024706';
+} from './quiz.js?v=20261228021135';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228021135';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228021135';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -25,6 +26,7 @@ box().addEventListener('click', e => {
     case 'saveQuiz': namesQuiz(); hide(); return render();
     case 'lobby': namesQuiz(); return backToLobby();
     case 'endWheel': return endWheel();
+    case 'restartDeck': return restartDeck();
     case 'reset':
       // Kräver två klick så att ingen nollställer av misstag
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Säker? Klicka igen'; return; }
@@ -56,16 +58,22 @@ $('revealClose').onclick = closeReveal;
 $('timerPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTimer(+b.dataset.t); });
 $('timerOwn').onchange = e => setTimer(+e.target.value);
 
+// Hur många i rummet: bläddra i kortleken
+$('prevCard').onclick = () => flip(-1);
+$('nextCard').onclick = () => flip(1);
+
 // Startskärm och verktygsrad
 $('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !state.S.hist.length) setupLek(); };
 $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
 $('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
+$('goDeck').onclick = () => { state.mode = 'deck'; render(); };
 $('back').onclick = () => { stopWheel(); state.mode = 'menu'; render(); };
 $('undo').onclick = () => { state.mode === 'lek' ? undoLek() : undoQuiz(); render(); };
 $('setup').onclick = () => state.mode === 'quiz' ? setupQuiz() : setupLek();
 $('end').onclick = () => {
   if (state.mode === 'lek') return endRound();
   if (state.mode === 'wheel') return askEndWheel();
+  if (state.mode === 'deck') return askRestartDeck();
   return state.Q.phase === 'game' ? final() : startGame();
 };
 $('next').onclick = nextSong;
@@ -77,9 +85,15 @@ $('fs').onclick = () => {
   } catch (e) { /* vissa webbläsare saknar helskärm */ }
 };
 
-// Tangentbord i Nyårsleken: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar
+// Tangentbord. Nyårsleken: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar.
+// Hur många i rummet: pilarna (eller en presentationskontroll) bläddrar.
 addEventListener('keydown', e => {
   if (isOpen()) { if (e.key === 'Escape') hide(); return; }
+  if (state.mode === 'deck') {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flip(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip(-1); }
+    return;
+  }
   if (e.target.matches('input') || state.mode !== 'lek') return;
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= state.S.teams.length) { addLek(n - 1, e.shiftKey || e.altKey ? -1 : 1); return; }
