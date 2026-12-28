@@ -6,8 +6,12 @@ export const MAX_TEAMS = 6;
 export const MIN_TEAMS = 2;
 export const MAX_PLAYERS = 30;
 
+// Alla bokstäver på hjulet i Randomizer
+export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'];
+
 const KEY = 'nyarsleken-poang-v1';
 const QKEY = 'nyarsspelet-quiz-v2';
+const WKEY = 'nyarsspelet-hjul-v1';
 const MKEY = 'nyarsleken-mode-v1';
 
 // Nyårsleken: lag med totalpoäng (t) och poäng i aktuell omgång (r)
@@ -24,26 +28,32 @@ export const freshQuiz = () => ({ p: [], song: 1, log: [], phase: 'lobby', b: fr
 // vem som tagit titel respektive artist, när låten startade och hur snabbt var och en tryckte (ms)
 export const freshBuzz = () => ({ queue: [], answered: [], title: null, artist: null, done: false, start: Date.now(), times: {} });
 
+// Randomizer: om ett spel är igång och vilka bokstäver som redan kommit i det spelet
+export const freshWheel = () => ({ active: false, used: [] });
+
 // Ett gemensamt objekt så att alla moduler ser samma data.
-// S = Nyårsleken, Q = Musikquiz, mode = 'menu' | 'lek' | 'quiz'
-export const state = { S: null, Q: null, mode: 'menu' };
+// S = Nyårsleken, Q = Musikquiz, W = Randomizer, mode = 'menu' | 'lek' | 'quiz' | 'wheel'
+export const state = { S: null, Q: null, W: null, mode: 'menu' };
 
 export function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state.S));
     localStorage.setItem(QKEY, JSON.stringify(state.Q));
+    localStorage.setItem(WKEY, JSON.stringify(state.W));
     localStorage.setItem(MKEY, state.mode);
   } catch (e) { /* privat läge eller fullt minne: spelet fungerar ändå */ }
 }
 
 export function load() {
-  let S = null, Q = null, mode = null;
+  let S = null, Q = null, W = null, mode = null;
   try {
     S = JSON.parse(localStorage.getItem(KEY));
     Q = JSON.parse(localStorage.getItem(QKEY));
+    W = JSON.parse(localStorage.getItem(WKEY));
     mode = localStorage.getItem(MKEY);
   } catch (e) { /* trasig data: börja om */ }
   state.S = S && S.teams ? S : freshLek();
   state.Q = Q && Q.p && Q.b ? Q : freshQuiz();
-  state.mode = ['menu', 'lek', 'quiz'].includes(mode) ? mode : 'menu';
+  state.W = W && Array.isArray(W.used) ? W : freshWheel();
+  state.mode = ['menu', 'lek', 'quiz', 'wheel'].includes(mode) ? mode : 'menu';
 }
