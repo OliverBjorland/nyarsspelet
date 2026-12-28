@@ -20,7 +20,6 @@
   border-radius: 22px;
   border: 0;
   background: var(--card);
-  transition: transform .25s ease-out;
 }
 .mode::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--gold); border-radius: inherit; opacity: 0; transition: opacity .25s; }
 .m-lek { --card: #2B3A6B; }
@@ -35,21 +34,43 @@
   text-align: left;
 }
 
-/* Kortet lyfts och bilden rör sig när man pekar på det */
-.mode svg g { transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
-.mode .spin { transition-duration: 1.4s; }
-.fan-l { transform: rotate(-13deg); }
-.fan-r { transform: rotate(12deg); }
-.fan-m { transform: rotate(-2deg); }
-.glass-l { transform: rotate(-5deg); }
-.glass-r { transform: rotate(5deg); }
-.clink { opacity: 0; transition: opacity .2s .15s; }
-.push { transition: transform .15s; }
-.mode:is(:hover, :focus-visible) { transform: translateY(-8px); }
+/* Varje bild har en egen rörelse. Den går av sig själv var 8:e sekund, ett kort i taget
+   från vänster, och även när man pekar på kortet.
+   --loop är den upprepade rörelsen och --point är pekningen, båda från 0 (vila) till 1. */
+@property --loop { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --point { syntax: '<number>'; inherits: true; initial-value: 0; }
+.mode {
+  --move: max(var(--loop), var(--point));
+  transition: transform .25s ease-out, --point .4s ease-out;
+}
+.mode:is(:hover, :focus-visible) { --point: 1; transform: translateY(-8px); }
 .mode:is(:hover, :focus-visible)::after { opacity: 1; }
-.mode:is(:hover, :focus-visible) :is(.glass-l, .glass-r) { transform: none; }
-.mode:is(:hover, :focus-visible) .clink { opacity: 1; }
+
+/* Nyårsleken: glasen skålar */
+.m-lek { animation: menu-clink 8s 1s ease-in-out infinite; }
+.glass-l { transform: rotate(calc(-5deg * (1 - var(--move)))); }
+.glass-r { transform: rotate(calc(5deg * (1 - var(--move)))); }
+.clink { opacity: calc((var(--move) - .8) * 5); }
+@keyframes menu-clink { 0%, 20%, 100% { --loop: 0; } 5%, 13% { --loop: 1; } }
+
+/* Musikquiz: skivan snurrar ett varv och knappen trycks in två gånger */
+.m-quiz { animation: menu-press 8s 3s ease-in-out infinite; }
+.m-quiz .spin { animation: menu-record 8s 3s infinite; }
+.push { transform: translateY(calc(6px * var(--move))); }
+@keyframes menu-press { 0%, 5%, 10%, 15%, 100% { --loop: 0; } 7.5%, 12.5% { --loop: 1; } }
+@keyframes menu-record { 0% { rotate: 0deg; animation-timing-function: ease-in-out; } 25%, 100% { rotate: 360deg; } }
+
+/* Randomizer: hjulet snurrar tre varv och bromsar in */
+.m-wheel .spin { animation: menu-wheel 8s 5s infinite; }
+@keyframes menu-wheel { 0% { rotate: 0deg; animation-timing-function: cubic-bezier(.3, .1, .15, 1); } 32%, 100% { rotate: 1080deg; } }
+
+/* Skivan och hjulet vrids även när man pekar */
+.spin { transition: transform 1.4s cubic-bezier(.2, .8, .3, 1); }
 .mode:is(:hover, :focus-visible) .spin { transform: rotate(210deg); }
-.mode:is(:hover, :focus-visible) .push { transform: translateY(6px); }
-.mode:is(:hover, :focus-visible) .fan-l { transform: rotate(-22deg); }
-.mode:is(:hover, :focus-visible) .fan-r { transform: rotate(20deg); }
+
+/* Hur många i rummet: korten breds ut som en solfjäder */
+.m-deck { animation: menu-fan 8s 7s ease-in-out infinite; }
+.fan-l { transform: rotate(calc(-13deg - 9deg * var(--move))); }
+.fan-r { transform: rotate(calc(12deg + 8deg * var(--move))); }
+.fan-m { transform: rotate(-2deg) translateY(calc(-8px * var(--move))); }
+@keyframes menu-fan { 0%, 24%, 100% { --loop: 0; } 7%, 16% { --loop: 1; } }
