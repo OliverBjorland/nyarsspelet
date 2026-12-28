@@ -1,8 +1,8 @@
 // Jeopardy: lagen väljer rutor på spelplanen, svarar och får plus- eller minuspoäng.
-import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20261228024846';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261228024846';
-import { render, show, hide } from './ui.js?v=20261228024846';
-import { CLUES } from './clues.js?v=20261228024846';
+import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20261228025019';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261228025019';
+import { render, show, hide } from './ui.js?v=20261228025019';
+import { CLUES } from './clues.js?v=20261228025019';
 
 const TOTAL = CLUES.reduce((n, c) => n + c.rows.length, 0);
 const points = r => (r + 1) * 100;
