@@ -1,9 +1,9 @@
 // Hur många i rummet: en kortlek med påståenden som spelledaren bläddrar i.
-import { state } from './state.js?v=20261228020446';
-import { $, esc } from './utils.js?v=20261228020446';
-import { render, show, hide } from './ui.js?v=20261228020446';
-import { reduced } from './fx.js?v=20261228020446';
-import { CARDS } from './cards.js?v=20261228020446';
+import { state } from './state.js?v=20261228020946';
+import { $, esc } from './utils.js?v=20261228020946';
+import { render, show, hide } from './ui.js?v=20261228020946';
+import { reduced } from './fx.js?v=20261228020946';
+import { CARDS } from './cards.js?v=20261228020946';
 
 const LAST = CARDS.length - 1;
 
