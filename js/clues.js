@@ -41,6 +41,6 @@ export const CLUES = [
     ['Han gav ut boken ”När allt faller” om sin skilsmässa och tiden borta från rampljuset.', 'Vem är Måns Zelmerlöw?'],
     ['Han fick kritik för att han spelade Youtube-klipp från en laptop när han var huvudakt på Coachella.', 'Vem är Justin Bieber?'],
     ['Tv-profilen som sprang ifrån Aftonbladets reporter i Wales.', 'Vem är Dermot Clemenger?'],
-    ['Han tappade humöret i Förrädarna när Robin ”Mos” Andersson pekade ut sina medförrädare.', 'Vem är Lasse Kronér?'],
+    ['Influencern som retade upp halva Sverige i Skavlan genom att säga att det är en ick när killar har matlåda.', 'Vem är Hanna Friberg?'],
   ] },
 ];
