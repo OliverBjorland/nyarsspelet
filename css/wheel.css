@@ -1,0 +1,52 @@
+/* Randomizer: lyckohjulet, nedräkningen och bokstaven */
+#wheel { flex: 1; display: flex; align-items: center; justify-content: center; }
+.wheelbox { position: relative; width: max(280px, min(100vh - 300px, 88vw)); aspect-ratio: 1; }
+#wheelSvg { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px var(--gold), 0 30px 90px rgba(226, 194, 122, .22); }
+#wheelSvg path { stroke: var(--gold); stroke-width: .5; }
+#wheelSvg circle { fill: none; stroke: var(--gold); stroke-width: 1; }
+#wheelLetters { transition: opacity .15s; }
+#wheelLetters path { fill: transparent; stroke: none; }
+#wheelLetters text { fill: var(--ink); font: 700 12px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; user-select: none; }
+#wheelLetters .used path { fill: rgba(10, 14, 27, .82); }
+#wheelLetters .used text { opacity: .28; }
+/* Inga bokstäver syns medan hjulet snurrar och räknar ner */
+#wheel.blank #wheelLetters { opacity: 0; }
+
+.pointer { position: absolute; top: -20px; left: 50%; width: 38px; height: 38px; margin-left: -19px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 1; }
+#hub {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  padding: 0;
+  border: 4px solid var(--bg);
+  box-shadow: 0 0 0 4px var(--gold), 0 10px 40px rgba(0, 0, 0, .5);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(20px, min(5vh, 7vw), 56px);
+  line-height: 1;
+}
+#hub:hover:enabled { filter: brightness(1.08); }
+#hub:active:enabled { transform: scale(.96); }
+#hub:disabled { opacity: 1; cursor: default; }
+
+/* Nedräkning och bokstav över hela skärmen */
+#reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: rgba(8, 11, 22, .9); overflow: hidden; }
+#reveal.on { display: flex; }
+#reveal.done { cursor: pointer; }
+#revealBox { position: relative; display: grid; place-items: center; width: 80vmin; height: 74vmin; }
+#revealClose { visibility: hidden; }
+#reveal.done #revealClose { visibility: visible; }
+.count, .letter { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
+.count { font-size: 46vmin; color: var(--ink); animation: wheel-count 1s ease-out both; }
+.letter { font-size: 70vmin; color: var(--gold); position: relative; z-index: 1; animation: wheel-letter .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes wheel-count {
+  0% { transform: scale(1.7); opacity: 0; }
+  25% { transform: scale(1); opacity: 1; }
+  80% { transform: scale(.95); opacity: 1; }
+  100% { transform: scale(.7); opacity: 0; }
+}
+@keyframes wheel-letter { 0% { transform: scale(.1) rotate(-12deg); opacity: 0; } }
+.smoke { position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; margin: -17vmin; border-radius: 50%; background: radial-gradient(circle, rgba(244, 238, 223, .85), rgba(244, 238, 223, 0) 68%); z-index: 2; pointer-events: none; animation: wheel-smoke 1.2s ease-out forwards; }
+@keyframes wheel-smoke {
+  0% { transform: rotate(var(--a)) translateX(0) scale(.4); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(1.5); opacity: 0; }
+}

@@ -1,7 +1,7 @@
 // Stapeldiagrammet på spelledarens skärm. En stapel per spelare i fast ordning.
 // De tre som leder står med hela sin figur ovanpå stapeln, övriga visas med bara huvudet.
 // Elementen återanvänds mellan omritningar så att animationer inte avbryts.
-import { avatarHTML, CROWN } from './avatar.js?v=20261221113038';
+import { avatarHTML, CROWN } from './avatar.js?v=20261228023009';
 
 const els = new Map(); // spelar-id -> element
 const $cols = () => document.getElementById('cols');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nyårsleken – poängtavla</title>
-<meta name="description" content="Poängtavla för nyårsafton med två lägen: Nyårsleken (lag mot lag) och Musikquiz (var och en för sig).">
+<meta name="description" content="Poängtavla för nyårsafton med tre lägen: Nyårsleken (lag mot lag), Musikquiz (var och en för sig) och Randomizer (bokstavshjul).">
 <meta name="theme-color" content="#0E1424">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show'];
+  const css = ['base', 'layout', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -53,6 +53,10 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <strong>Musikquiz</strong><span>Var och en för sig med mobilen som röd knapp. 1 poäng för titeln, 1 för artisten, 3 för båda.</span>
       </button>
+      <button class="mode" id="goWheel">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="13" r="9"/><circle cx="12" cy="13" r="2.5"/><path d="M12 10.5V4M12 22v-6.5M9.5 13H3M21 13h-6.5M10.2 11.2 5.6 6.6M18.4 19.4l-4.6-4.6M13.8 11.2l4.6-4.6M5.6 19.4l4.6-4.6"/><path d="M10.5 1h3L12 4z" fill="currentColor"/></svg>
+        <strong>Randomizer</strong><span>Snurra hjulet och få en slumpad bokstav. Samma bokstav kommer aldrig två gånger i samma spel.</span>
+      </button>
     </div>
   </section>
 
@@ -75,6 +79,11 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
   <section id="stage" class="hide" aria-live="polite"></section>
   <section id="chart" class="hide" aria-label="Ställning"><div id="cols"></div><div id="fx" aria-hidden="true"></div></section>
 
+  <!-- Randomizer: bokstavshjulet -->
+  <section id="wheel" class="hide" aria-label="Bokstavshjul">
+    <div class="wheelbox"><div class="pointer"></div><svg id="wheelSvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><button id="hub" class="gold"></button></div>
+  </section>
+
   <!-- Verktygsrad -->
   <section class="bar hide" id="bar">
     <div id="hist"></div>
@@ -88,6 +97,9 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     </div>
   </section>
 </div>
+
+<!-- Randomizer: nedräkning och bokstav över hela skärmen -->
+<div id="reveal"><div id="revealBox" aria-live="assertive"></div><button id="revealClose">Tillbaka till hjulet</button></div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 </body>

@@ -1,0 +1,181 @@
+// Randomizer: ett lyckohjul med alla svenska bokstäver.
+// Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
+// och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
+import { state, LETTERS, freshWheel } from './state.js?v=20261228023009';
+import { $ } from './utils.js?v=20261228023009';
+import { render, show, hide } from './ui.js?v=20261228023009';
+import { confetti, reduced } from './fx.js?v=20261228023009';
+
+const N = LETTERS.length;
+const SLICE = 360 / N;
+const COLORS = ['#2B3A6B', '#7A2E45', '#1F5F66', '#86662A'];
+
+// idle = redo, spin = snurrar, count = räknar ner, shown = bokstaven visas
+let phase = 'idle';
+let angle = 0;
+let run = 0; // höjs när ett snurr avbryts, så att gamla timers inte gör något
+
+const busy = () => phase === 'spin' || phase === 'count';
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+
+// Slumptal 0 till n−1 där alla är lika troliga
+function randomInt(n) {
+  const limit = Math.floor(2 ** 32 / n) * n;
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= limit);
+  return a[0] % n;
+}
+
+/* ---------- Rita hjulet ---------- */
+const point = (deg, r) => {
+  const a = (deg - 90) * Math.PI / 180;
+  return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+};
+const slicePath = i =>
+  `M0 0 L${point((i - .5) * SLICE, 96)} A96 96 0 0 1 ${point((i + .5) * SLICE, 96)}Z`;
+// Sista fältet får en egen färg i ordningen så att det inte blir likadant som det första bredvid
+const color = i => COLORS[i === N - 1 ? 1 : i % COLORS.length];
+
+function draw() {
+  if ($('wheelSvg').childElementCount) return;
+  $('wheelSvg').innerHTML = `
+    <g id="wheelColors">${LETTERS.map((_, i) => `<path d="${slicePath(i)}" fill="${color(i)}"/>`).join('')}</g>
+    <g id="wheelLetters">${LETTERS.map((l, i) => `<g data-l="${l}"><path d="${slicePath(i)}"/><text transform="rotate(${i * SLICE}) translate(0 -78)">${l}</text></g>`).join('')}</g>
+    <circle r="96"/>`;
+}
+
+function turn(deg) {
+  angle = deg;
+  $('wheelSvg').style.transform = `rotate(${deg}deg)`;
+}
+
+export function renderWheel() {
+  draw();
+  const W = state.W, last = W.used.at(-1), full = W.used.length === N;
+  $('wheel').classList.toggle('blank', busy());
+  $('wheelLetters').querySelectorAll('g').forEach(g => g.classList.toggle('used', W.used.includes(g.dataset.l)));
+
+  $('hub').textContent = !W.active ? 'Starta' : busy() ? '' : full ? 'Slut' : 'Snurra';
+  $('hub').setAttribute('aria-label', !W.active ? 'Starta spelet' : busy() ? 'Hjulet snurrar' : full ? 'Alla bokstäver är dragna' : 'Snurra hjulet');
+  $('hub').disabled = busy() || full;
+
+  $('roundLbl').textContent = !W.active ? 'Nytt spel' : busy() ? `Bokstav ${W.used.length + 1} av ${N}` : W.used.length ? `Bokstav ${W.used.length} av ${N}` : 'Spelet är igång';
+  $('catName').textContent = !W.active ? `${N} bokstäver` : busy() ? '?' : last || 'Snurra hjulet';
+  $('hist').innerHTML = !W.active ? '<span class="muted">Tryck på Starta i mitten av hjulet.</span>'
+    : full ? '<span class="muted">Alla bokstäver är dragna. Avsluta spelet för att börja om.</span>'
+      : W.used.map(l => `<span class="chip"><b>${l}</b></span>`).join('');
+  $('end').textContent = 'Avsluta spelet';
+  $('end').classList.toggle('hide', !W.active);
+  $('end').disabled = busy();
+}
+
+/* ---------- Snurra ---------- */
+export function pressHub() {
+  if (busy() || phase === 'shown') return;
+  if (!state.W.active) {
+    state.W = { ...freshWheel(), active: true };
+    render();
+    $('hub').focus();
+    return;
+  }
+  spin();
+}
+
+async function spin() {
+  const left = LETTERS.filter(l => !state.W.used.includes(l));
+  if (!left.length) return;
+  const letter = left[randomInt(left.length)];
+  const me = ++run;
+  phase = 'spin';
+  render();
+
+  await rotateTo(LETTERS.indexOf(letter), me);
+  if (me !== run) return;
+  await wait(600);
+  if (me !== run) return;
+
+  phase = 'count';
+  $('reveal').className = 'on';
+  for (const n of [3, 2, 1]) {
+    $('revealBox').innerHTML = `<div class="count">${n}</div>`;
+    await wait(1000);
+    if (me !== run) return;
+  }
+
+  phase = 'shown';
+  state.W.used.push(letter);
+  render();
+  $('reveal').className = 'on done';
+  $('revealBox').innerHTML = `<div class="letter">${letter}</div>`;
+  puff();
+  $('revealClose').focus();
+}
+
+// Snurrar tills bokstaven med nummer i står under pilen, någonstans inom sitt fält
+function rotateTo(i, me) {
+  const from = angle % 360;
+  const stop = -i * SLICE + (Math.random() - .5) * SLICE * .7;
+  const turns = reduced() ? 2 : 7 + randomInt(3);
+  const to = from + turns * 360 + (((stop - from) % 360) + 360) % 360;
+  const ms = reduced() ? 2500 : 5500 + Math.random() * 1500;
+  const start = performance.now();
+  let shifted = false;
+  return new Promise(ok => {
+    const step = now => {
+      if (me !== run) return ok();
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
+      turn(from + (to - from) * (1 - (1 - t) ** 3.2));
+      // Färgerna byter plats i farten, så att ingen kan räkna ut bokstaven från färgerna
+      if (!shifted && t > .1) {
+        shifted = true;
+        $('wheelColors').setAttribute('transform', `rotate(${randomInt(N) * SLICE})`);
+      }
+      if (t < 1) requestAnimationFrame(step); else ok();
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function puff() {
+  if (reduced()) return;
+  const box = $('revealBox');
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('div');
+    d.className = 'smoke';
+    d.style.setProperty('--a', `${i * 22.5}deg`);
+    d.style.setProperty('--d', `${22 + Math.random() * 16}vmin`);
+    box.append(d);
+    setTimeout(() => d.remove(), 1300);
+  }
+  confetti(box.clientWidth / 2, box.clientHeight / 2, 60, box);
+}
+
+export function closeReveal() {
+  if (phase !== 'shown') return;
+  phase = 'idle';
+  $('reveal').className = '';
+  $('revealBox').innerHTML = '';
+  render();
+  $('hub').focus();
+}
+
+// När man lämnar hjulet mitt i ett snurr räknas inte den bokstaven, eftersom ingen har sett den
+export function stopWheel() {
+  run++;
+  phase = 'idle';
+  $('reveal').className = '';
+  $('revealBox').innerHTML = '';
+}
+
+/* ---------- Avsluta spelet ---------- */
+export function askEndWheel() {
+  show(`<h2>Avsluta spelet?</h2><div class="sub">Då nollställs bokstäverna, och alla ${N} kan komma igen i nästa spel.</div>
+  <div class="row"><button data-act="close">Fortsätt spela</button><button class="gold" data-act="endWheel">Avsluta spelet</button></div>`);
+}
+
+export function endWheel() {
+  stopWheel();
+  state.W = freshWheel();
+  hide(); render();
+  $('hub').focus();
+}

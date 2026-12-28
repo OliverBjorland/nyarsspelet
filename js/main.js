@@ -1,12 +1,13 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261221113038';
-import { $ } from './utils.js?v=20261221113038';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261221113038';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261221113038';
+import { state, load } from './state.js?v=20261228023009';
+import { $ } from './utils.js?v=20261228023009';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261228023009';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228023009';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261221113038';
+} from './quiz.js?v=20261228023009';
+import { pressHub, closeReveal, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228023009';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -23,6 +24,7 @@ box().addEventListener('click', e => {
     case 'rmTeam': return removeTeam();
     case 'saveQuiz': namesQuiz(); hide(); return render();
     case 'lobby': namesQuiz(); return backToLobby();
+    case 'endWheel': return endWheel();
     case 'reset':
       // Kräver två klick så att ingen nollställer av misstag
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Säker? Klicka igen'; return; }
@@ -47,14 +49,20 @@ let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state.mode === 'quiz') render(); }, 150); });
 $('start').onclick = startGame;
 
+// Randomizer: mitten av hjulet, och klick var som helst för att stänga bokstaven
+$('hub').onclick = pressHub;
+$('reveal').onclick = closeReveal;
+
 // Startskärm och verktygsrad
 $('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !state.S.hist.length) setupLek(); };
 $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
-$('back').onclick = () => { state.mode = 'menu'; render(); };
+$('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
+$('back').onclick = () => { stopWheel(); state.mode = 'menu'; render(); };
 $('undo').onclick = () => { state.mode === 'lek' ? undoLek() : undoQuiz(); render(); };
 $('setup').onclick = () => state.mode === 'quiz' ? setupQuiz() : setupLek();
 $('end').onclick = () => {
   if (state.mode === 'lek') return endRound();
+  if (state.mode === 'wheel') return askEndWheel();
   return state.Q.phase === 'game' ? final() : startGame();
 };
 $('next').onclick = nextSong;
