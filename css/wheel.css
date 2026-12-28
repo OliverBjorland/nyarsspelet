@@ -1,6 +1,6 @@
 /* Randomizer: lyckohjulet, nedräkningen och bokstaven */
-#wheel { flex: 1; display: flex; align-items: center; justify-content: center; }
-.wheelbox { position: relative; width: max(280px, min(100vh - 300px, 88vw)); aspect-ratio: 1; }
+#wheel { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
+.wheelbox { container-type: inline-size; position: relative; width: max(280px, min(100vh - 300px, 88vw)); aspect-ratio: 1; }
 #wheelSvg { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px var(--gold), 0 30px 90px rgba(226, 194, 122, .22); }
 #wheelSvg path { stroke: var(--gold); stroke-width: .5; }
 #wheelSvg circle { fill: none; stroke: var(--gold); stroke-width: 1; }
@@ -21,23 +21,47 @@
   border: 4px solid var(--bg);
   box-shadow: 0 0 0 4px var(--gold), 0 10px 40px rgba(0, 0, 0, .5);
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(20px, min(5vh, 7vw), 56px);
+  font-size: 9cqw;
   line-height: 1;
 }
 #hub:hover:enabled { filter: brightness(1.08); }
 #hub:active:enabled { transform: scale(.96); }
 #hub:disabled { opacity: 1; cursor: default; }
 
+/* Val av timer: bredvid hjulet på breda skärmar, annars under */
+#timerPick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(230px, 20vw); display: flex; flex-direction: column; gap: 10px; }
+#timerPick h2 { font-size: 34px; }
+#timerPick label { color: var(--mute); font-size: 14px; margin-top: 6px; }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.times button { padding: 8px 4px; }
+.times [aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #0E1424; font-weight: 700; }
+@media (max-aspect-ratio: 1/1) {
+  #wheel { flex-direction: column; gap: 28px; }
+  .wheelbox { width: max(260px, min(100vh - 560px, 88vw)); }
+  #timerPick { position: static; transform: none; width: min(100%, 420px); }
+}
+
 /* Nedräkning och bokstav över hela skärmen */
 #reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: rgba(8, 11, 22, .9); overflow: hidden; }
 #reveal.on { display: flex; }
 #reveal.done { cursor: pointer; }
+#reveal.timed:not(.timeup) { cursor: default; }
 #revealBox { position: relative; display: grid; place-items: center; width: 80vmin; height: 74vmin; }
 #revealClose { visibility: hidden; }
 #reveal.done #revealClose { visibility: visible; }
 .count, .letter { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
 .count { font-size: 46vmin; color: var(--ink); animation: wheel-count 1s ease-out both; }
 .letter { font-size: 70vmin; color: var(--gold); position: relative; z-index: 1; animation: wheel-letter .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* Timern under bokstaven. När tiden är slut blinkar hela skärmen rött och stannar på rött. */
+#countdown { display: none; font: 700 13vmin/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); text-align: center; }
+#reveal.timed #countdown { display: block; }
+#reveal.timed #revealBox { height: 56vmin; }
+#reveal.timed .letter { font-size: 54vmin; }
+#countdown.last { color: #FF6B7D; }
+#reveal.timeup { background: #C8102E; animation: wheel-timeup .6s steps(1) 7; }
+#reveal.timeup .letter, #reveal.timeup #countdown { color: #fff; }
+#reveal.timeup #countdown { font-size: 10vmin; }
+@keyframes wheel-timeup { 0% { background: #C8102E; } 50% { background: #0E1424; } }
 @keyframes wheel-count {
   0% { transform: scale(1.7); opacity: 0; }
   25% { transform: scale(1); opacity: 1; }
