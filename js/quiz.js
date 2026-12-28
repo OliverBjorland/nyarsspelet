@@ -1,14 +1,14 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261228025348';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261228025348';
-import { render, show, hide, box } from './ui.js?v=20261228025348';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261228025348';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261228025348';
-import { renderChart, clearChart } from './chart.js?v=20261228025348';
-import * as fx from './fx.js?v=20261228025348';
-import { attack, winFx } from './show.js?v=20261228025348';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261228025817';
+import { $, esc, pop, leaderScore } from './utils.js?v=20261228025817';
+import { render, show, hide, box } from './ui.js?v=20261228025817';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261228025817';
+import { avatarHTML, PALETTE } from './avatar.js?v=20261228025817';
+import { renderChart, clearChart } from './chart.js?v=20261228025817';
+import * as fx from './fx.js?v=20261228025817';
+import { attack, winFx } from './show.js?v=20261228025817';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -39,7 +39,7 @@ export function initNetwork() {
       render();
       if (!before && current() === id) { pop('who'); fx.spotlight(id); }
     },
-    onStatus() { if (state.mode === 'quiz') render(); else broadcast(); },
+    onStatus() { if (state.mode === 'quiz' || state.mode === 'jeopardy') render(); else broadcast(); },
   });
 }
 
@@ -106,7 +106,7 @@ export function renderQuiz() {
   broadcast();
 }
 
-function qrSvg(text) {
+export function qrSvg(text) {
   if (!window.qrcode) return '';
   const qr = window.qrcode(0, 'M');
   qr.addData(text);

@@ -4,6 +4,7 @@
 const HKEY = 'nyarsspelet-host-id';
 let peer = null;
 let handlers = {};
+let buzzers = {}; // Jeopardys egna: onJoin och onBuzz
 let status = 'off'; // off | connecting | online | offline
 const conns = new Map(); // spelar-id -> anslutning
 
@@ -17,6 +18,9 @@ export function hostId() {
 }
 
 export const joinUrl = () => new URL('play.html?h=' + encodeURIComponent(hostId()), location.href).href;
+export const buzzerUrl = () => new URL('buzzer.html?h=' + encodeURIComponent(hostId()), location.href).href;
+export const onBuzzers = h => { buzzers = h; };
+export const buzzerConns = () => [...conns.values()].filter(c => c.jeopardy && c.open);
 export const netStatus = () => status;
 export const isOnline = pid => !!conns.get(pid)?.open;
 
@@ -56,7 +60,18 @@ function connect() {
         // Selfien: en liten JPEG som data-URL, eller null för tecknad figur
         const face = typeof msg.face === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(msg.face) && msg.face.length < 120000 ? msg.face : null;
         handlers.onJoin?.(conn.pid, String(msg.name || '').trim().slice(0, 20), face);
-      } else if (msg.t === 'buzz' && conn.pid) {
+      } else if (msg.t === 'jeopardy-join' && typeof msg.id === 'string') {
+        // Lagens mobiler i Jeopardy (buzzer.html)
+        conn.pid = 'jeopardy-' + msg.id.slice(0, 40);
+        const old = conns.get(conn.pid);
+        if (old && old !== conn) old.close();
+        conns.set(conn.pid, conn);
+        conn.jeopardy = true;
+        conn.team = Number.isInteger(msg.team) ? msg.team : null;
+        buzzers.onJoin?.();
+      } else if (msg.t === 'jeopardy-buzz' && conn.jeopardy) {
+        buzzers.onBuzz?.(conn.team);
+      } else if (msg.t === 'buzz' && conn.pid && !conn.jeopardy) {
         handlers.onBuzz?.(conn.pid);
       }
     });

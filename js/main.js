@@ -1,18 +1,18 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228025348';
-import { $ } from './utils.js?v=20261228025348';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228025348';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025348';
+import { state, load } from './state.js?v=20261228025817';
+import { $ } from './utils.js?v=20261228025817';
+import { render, hide, isOpen, final, box } from './ui.js?v=20261228025817';
+import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025817';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228025348';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025348';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025348';
+} from './quiz.js?v=20261228025817';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025817';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025817';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
-  addJeopardyTeam, removeJeopardyTeam, resetJeopardy,
-} from './jeopardy.js?v=20261228025348';
+  addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
+} from './jeopardy.js?v=20261228025817';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -30,6 +30,7 @@ box().addEventListener('click', e => {
     case 'saveQuiz': namesQuiz(); hide(); return render();
     case 'lobby': namesQuiz(); return backToLobby();
     case 'endWheel': return endWheel();
+    case 'buzzerCode': return showBuzzerCode();
     case 'restartDeck': return restartDeck();
     case 'reset':
       // Kräver två klick så att ingen nollställer av misstag
@@ -81,7 +82,7 @@ $('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !
 $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
 $('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
 $('goDeck').onclick = () => { state.mode = 'deck'; render(); };
-$('goJeopardy').onclick = () => { state.mode = 'jeopardy'; render(); if (!state.J.used.length && !state.J.open) setupJeopardy(); };
+$('goJeopardy').onclick = () => { state.mode = 'jeopardy'; initNetwork(); render(); if (!state.J.used.length && !state.J.open) setupJeopardy(); };
 $('back').onclick = () => { stopWheel(); state.mode = 'menu'; render(); };
 $('undo').onclick = () => { state.mode === 'lek' ? undoLek() : state.mode === 'jeopardy' ? undoJeopardy() : undoQuiz(); render(); };
 $('setup').onclick = () => state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : setupLek();
@@ -126,5 +127,5 @@ addEventListener('keydown', e => {
 });
 
 load();
-if (state.mode === 'quiz' || state.Q.p.length) initNetwork();
+if (state.mode === 'quiz' || state.mode === 'jeopardy' || state.Q.p.length) initNetwork();
 render();

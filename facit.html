@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facit – Jeopardy</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1424">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+// Hämtar alltid senaste versionen, precis som index.html
+(async () => {
+  let v = String(Date.now());
+  try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
+  for (const n of ['base', 'facit']) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
+    document.head.append(l);
+  }
+  if (document.readyState === 'loading') await new Promise(ok => addEventListener('DOMContentLoaded', ok));
+  import(`./js/facit.js?v=${v}`);
+})();
+</script>
+</head>
+<body>
+<header><h1>Facit</h1><p>Öppna på din egen mobil, inte på den delade skärmen.</p></header>
+<nav id="nav" aria-label="Kategorier"></nav>
+<main id="list"></main>
+</body>
+</html>
