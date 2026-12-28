@@ -3,13 +3,16 @@
 #menu p { color: var(--mute); margin: 0; font-size: 18px; }
 .modes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: clamp(14px, 2vw, 28px);
   width: 100%;
   /* Korten är 3:4, så bredden begränsas av höjden för att alla ska synas utan att skrolla */
-  max-width: max(860px, min(1520px, calc((100vh - 290px) * 3)));
+  max-width: max(860px, min(1520px, calc((100vh - 290px) * 3.75)));
 }
-@media (max-width: 900px) { .modes { grid-template-columns: repeat(2, 1fr); max-width: 640px; } }
+@media (max-width: 900px) {
+  .modes { display: flex; flex-wrap: wrap; justify-content: center; max-width: 640px; }
+  .mode { width: calc(50% - 14px); }
+}
 
 .mode {
   container-type: inline-size;
@@ -26,6 +29,7 @@
 .m-quiz { --card: #7A2E45; }
 .m-wheel { --card: #1F5F66; }
 .m-deck { --card: #86662A; }
+.m-jeopardy { --card: #3F6238; }
 .mode svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mode strong {
   position: absolute;
@@ -34,7 +38,7 @@
   text-align: left;
 }
 
-/* Varje bild har en egen rörelse. Den går av sig själv var 8:e sekund, ett kort i taget
+/* Varje bild har en egen rörelse. Den går av sig själv var 10:e sekund, ett kort i taget
    från vänster, och även när man pekar på kortet.
    --loop är den upprepade rörelsen och --point är pekningen, båda från 0 (vila) till 1. */
 @property --loop { syntax: '<number>'; inherits: true; initial-value: 0; }
@@ -47,30 +51,36 @@
 .mode:is(:hover, :focus-visible)::after { opacity: 1; }
 
 /* Nyårsleken: glasen skålar */
-.m-lek { animation: menu-clink 8s 1s ease-in-out infinite; }
+.m-lek { animation: menu-clink 10s 1s ease-in-out infinite; }
 .glass-l { transform: rotate(calc(-5deg * (1 - var(--move)))); }
 .glass-r { transform: rotate(calc(5deg * (1 - var(--move)))); }
 .clink { opacity: calc((var(--move) - .8) * 5); }
-@keyframes menu-clink { 0%, 20%, 100% { --loop: 0; } 5%, 13% { --loop: 1; } }
+@keyframes menu-clink { 0%, 16%, 100% { --loop: 0; } 4%, 10.4% { --loop: 1; } }
 
 /* Musikquiz: skivan snurrar ett varv och knappen trycks in två gånger */
-.m-quiz { animation: menu-press 8s 3s ease-in-out infinite; }
-.m-quiz .spin { animation: menu-record 8s 3s infinite; }
+.m-quiz { animation: menu-press 10s 3s ease-in-out infinite; }
+.m-quiz .spin { animation: menu-record 10s 3s infinite; }
 .push { transform: translateY(calc(6px * var(--move))); }
-@keyframes menu-press { 0%, 5%, 10%, 15%, 100% { --loop: 0; } 7.5%, 12.5% { --loop: 1; } }
-@keyframes menu-record { 0% { rotate: 0deg; animation-timing-function: ease-in-out; } 25%, 100% { rotate: 360deg; } }
+@keyframes menu-press { 0%, 4%, 8%, 12%, 100% { --loop: 0; } 6%, 10% { --loop: 1; } }
+@keyframes menu-record { 0% { rotate: 0deg; animation-timing-function: ease-in-out; } 20%, 100% { rotate: 360deg; } }
 
 /* Randomizer: hjulet snurrar tre varv och bromsar in */
-.m-wheel .spin { animation: menu-wheel 8s 5s infinite; }
-@keyframes menu-wheel { 0% { rotate: 0deg; animation-timing-function: cubic-bezier(.3, .1, .15, 1); } 32%, 100% { rotate: 1080deg; } }
+.m-wheel .spin { animation: menu-wheel 10s 5s infinite; }
+@keyframes menu-wheel { 0% { rotate: 0deg; animation-timing-function: cubic-bezier(.3, .1, .15, 1); } 25.6%, 100% { rotate: 1080deg; } }
 
 /* Skivan och hjulet vrids även när man pekar */
 .spin { transition: transform 1.4s cubic-bezier(.2, .8, .3, 1); }
 .mode:is(:hover, :focus-visible) .spin { transform: rotate(210deg); }
 
 /* Hur många i rummet: korten breds ut som en solfjäder */
-.m-deck { animation: menu-fan 8s 7s ease-in-out infinite; }
+.m-deck { animation: menu-fan 10s 7s ease-in-out infinite; }
 .fan-l { transform: rotate(calc(-13deg - 9deg * var(--move))); }
 .fan-r { transform: rotate(calc(12deg + 8deg * var(--move))); }
 .fan-m { transform: rotate(-2deg) translateY(calc(-8px * var(--move))); }
-@keyframes menu-fan { 0%, 24%, 100% { --loop: 0; } 7%, 16% { --loop: 1; } }
+@keyframes menu-fan { 0%, 19.2%, 100% { --loop: 0; } 5.6%, 12.8% { --loop: 1; } }
+
+/* Jeopardy: rutan i mitten vänds och visar ett frågetecken */
+.m-jeopardy { animation: menu-tile 10s 9s ease-in-out infinite; }
+.tile-f { transform: scaleX(clamp(0, 1 - 2 * var(--move), 1)); }
+.tile-b { transform: scaleX(clamp(0, 2 * var(--move) - 1, 1)); }
+@keyframes menu-tile { 0%, 19%, 100% { --loop: 0; } 5%, 14% { --loop: 1; } }

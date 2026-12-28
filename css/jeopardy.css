@@ -1,0 +1,66 @@
+/* Jeopardy: spelplan, ledtråd och lagens poäng */
+#jeopardy { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 2vw, 24px); }
+
+#jBoard {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(104px, 1fr));
+  grid-template-rows: auto repeat(5, minmax(44px, 1fr));
+  gap: clamp(5px, .7vw, 10px);
+  overflow-x: auto;
+  padding: 3px;
+}
+#jBoard h2 { align-self: center; text-align: center; font-size: clamp(19px, 2vw, 34px); padding: 6px 2px 10px; text-wrap: balance; }
+#jBoard button {
+  background: #22316B;
+  border-color: transparent;
+  color: var(--gold);
+  font: 700 clamp(28px, min(3.6vw, 6vh), 60px)/1 'Cormorant Garamond', Georgia, serif;
+  font-variant-numeric: lining-nums;
+  padding: 0;
+}
+#jBoard button:hover { background: #2D4088; border-color: var(--gold); }
+#jBoard button:disabled { background: #151D35; border-color: transparent; cursor: default; }
+
+#jClue {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 34px);
+  min-height: 240px;
+  padding: clamp(16px, 3vh, 48px) clamp(20px, 4vw, 56px);
+  background: #22316B;
+  border-radius: 22px;
+  text-align: center;
+  animation: j-open .3s ease-out;
+}
+@keyframes j-open { from { transform: scale(.86); opacity: 0; } }
+#jText { margin: 0; max-width: 24em; font: 600 clamp(28px, min(4.2vw, 6.6vh), 70px)/1.1 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; text-wrap: balance; }
+#jAnswer { margin: 0; color: var(--gold); font: 700 clamp(28px, min(4.2vw, 6.6vh), 70px)/1.1 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; text-wrap: balance; }
+#jAnswer:empty { display: none; }
+#jClue .row button { min-height: 56px; font-size: 18px; padding-inline: 26px; }
+
+#jTeams { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: clamp(8px, 1vw, 16px); }
+.jteam { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-align: center; }
+.jteam.lead { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.jteam h2 { font-size: clamp(20px, 1.9vw, 30px); overflow-wrap: anywhere; }
+.jscore { font: 700 clamp(34px, 3.6vw, 58px)/1 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+.jscore.pop { animation: pop .45s ease; }
+.jnote { color: var(--gold); font-size: 14px; min-height: 1.5em; }
+.jbtns { display: flex; gap: 8px; margin-top: 4px; }
+.jbtns button { flex: 1; font-weight: 700; padding-inline: 6px; }
+.jbtns button:disabled { opacity: .3; cursor: default; }
+#undo:disabled { opacity: .35; cursor: default; }
+
+/* Låga fönster: tätare, så att spelplan, lag och knappar syns utan att skrolla */
+@media (max-height: 740px) and (min-width: 901px) {
+  #app:has(#jeopardy:not(.hide)) { padding-block: 14px; gap: 12px; }
+  #jeopardy { gap: 10px; }
+  #jBoard h2 { padding-block: 2px 4px; }
+  #jClue { min-height: 200px; gap: 12px; }
+  .jteam { padding-block: 6px 8px; }
+  .jteam h2 { font-size: 20px; }
+  .jscore { font-size: 34px; }
+}
