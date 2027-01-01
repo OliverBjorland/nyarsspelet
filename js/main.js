@@ -1,21 +1,21 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20270101220656';
-import { $, icon } from './utils.js?v=20270101220656';
-import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101220656';
-import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101220656';
+import { state, load } from './state.js?v=20270101222105';
+import { $, icon } from './utils.js?v=20270101222105';
+import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101222105';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101222105';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20270101220656';
-import { openSettings } from './settings.js?v=20270101220656';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101220656';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101220656';
+} from './quiz.js?v=20270101222105';
+import { openSettings } from './settings.js?v=20270101222105';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101222105';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101222105';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20270101220656';
+} from './jeopardy.js?v=20270101222105';
 
-import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101220656';
+import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101222105';
 
 // Farliga knappar kräver två klick så att ingen nollställer av misstag
 function sure(b) {

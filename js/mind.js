@@ -1,15 +1,15 @@
 // Snillen spekulerar: alla får samma tema och skriver i mobilen det de tror att flest andra skriver.
 // Vid avslöjandet samlas de som tänkt lika under samma tankebubbla.
 // Spelarna är desamma som i Musikquiz (state.Q.p), så ingen behöver gå med två gånger.
-import { state, freshMind } from './state.js?v=20270101220656';
-import { $, esc, randomInt, pop, setHTML } from './utils.js?v=20270101220656';
-import { render, renderSoon, show, hide } from './ui.js?v=20270101220656';
-import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101220656';
-import { avatarHTML } from './avatar.js?v=20270101220656';
-import { renderLobby, qrSvg } from './quiz.js?v=20270101220656';
-import { boardFits, addToBoard } from './lek.js?v=20270101220656';
-import * as fx from './fx.js?v=20270101220656';
-import { PACKS } from './themes.js?v=20270101220656';
+import { state, freshMind } from './state.js?v=20270101222105';
+import { $, esc, randomInt, pop, setHTML } from './utils.js?v=20270101222105';
+import { render, renderSoon, show, hide } from './ui.js?v=20270101222105';
+import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101222105';
+import { avatarHTML } from './avatar.js?v=20270101222105';
+import { renderLobby, qrSvg } from './quiz.js?v=20270101222105';
+import { boardFits, addToBoard } from './lek.js?v=20270101222105';
+import * as fx from './fx.js?v=20270101222105';
+import { PACKS } from './themes.js?v=20270101222105';
 
 const MIN_PLAYERS = 2;
 const MAX_ANSWER = 40, MAX_WISH = 70, MAX_WISHES = 5; // väntande önsketeman per spelare

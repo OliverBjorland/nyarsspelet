@@ -1,6 +1,6 @@
 // Snillen spekulerar i mobilen: skriv svaret, se vilka som tänkte lika och önska teman.
-import { avatarHTML } from './avatar.js?v=20270101220656';
-import { $ } from './utils.js?v=20270101220656';
+import { avatarHTML } from './avatar.js?v=20270101222105';
+import { $ } from './utils.js?v=20270101222105';
 
 const clean = s => s.replace(/\s+/g, ' ').trim();
 let screen, send; // från play.js

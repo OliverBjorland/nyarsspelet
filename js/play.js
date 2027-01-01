@@ -1,12 +1,12 @@
 // Spelarens mobil, samma sida i alla spel. Spelledarens skärm talar om vilket spel som är igång.
 // Musikquiz och Snillen spekulerar: namn och selfie. Jeopardy: välj lag. Sedan följer mobilen med mellan spelen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101220656';
-import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101220656';
-import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101220656';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20270101220656';
-import { startLink, resume, send, linked, session } from './link.js?v=20270101220656';
-import { RELAY } from './relay.js?v=20270101220656';
-import { $, esc, faceKey, setHTML } from './utils.js?v=20270101220656';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101222105';
+import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101222105';
+import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101222105';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20270101222105';
+import { startLink, resume, send, linked, session } from './link.js?v=20270101222105';
+import { RELAY } from './relay.js?v=20270101222105';
+import { $, esc, faceKey, setHTML } from './utils.js?v=20270101222105';
 
 const params = new URLSearchParams(location.search);
 const host = params.get('h');

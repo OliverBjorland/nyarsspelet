@@ -1,10 +1,10 @@
 // Kugghjulet: allt som inte behövs medan man spelar ligger i den här panelen.
 // Varje rad har ett data-act som main.js tar hand om.
-import { state } from './state.js?v=20270101220656';
-import { show } from './ui.js?v=20270101220656';
-import { icon } from './utils.js?v=20270101220656';
-import { mindSettings } from './mind.js?v=20270101220656';
-import { timerPicker, wheelStarted } from './wheel.js?v=20270101220656';
+import { state } from './state.js?v=20270101222105';
+import { show } from './ui.js?v=20270101222105';
+import { icon } from './utils.js?v=20270101222105';
+import { mindSettings } from './mind.js?v=20270101222105';
+import { timerPicker, wheelStarted } from './wheel.js?v=20270101222105';
 
 const row = (act, ic, label, { off = false, cls = '' } = {}) =>
   `<button data-act="${act}" class="${cls}"${off ? ' disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;

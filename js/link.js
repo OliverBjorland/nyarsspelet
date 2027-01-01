@@ -1,6 +1,6 @@
 // Mobilens kontakt med spelledarens skärm. Håller koll på att kontakten lever och ansluter igen av sig själv.
 // Två vägar provas: den egna förmedlingsservern (om RELAY är satt) och direkt till datorn med WebRTC.
-import { RELAY, ICE } from './relay.js?v=20270101220656';
+import { RELAY, ICE } from './relay.js?v=20270101222105';
 
 const BEAT = 1500; // så ofta hör mobilen av sig
 const QUIET = 4500; // inget svar så länge = kontakten är borta
