@@ -1,12 +1,14 @@
 // Spelarens mobil, samma sida i alla spel. Spelledarens skärm talar om vilket spel som är igång.
-// Musikquiz och Snillen spekulerar: namn och selfie. Jeopardy: välj lag. Sedan följer mobilen med mellan spelen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101222105';
-import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101222105';
-import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101222105';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20270101222105';
-import { startLink, resume, send, linked, session } from './link.js?v=20270101222105';
-import { RELAY } from './relay.js?v=20270101222105';
-import { $, esc, faceKey, setHTML } from './utils.js?v=20270101222105';
+// Musikquiz, Snillen spekulerar och Solo: namn och selfie. Jeopardy: välj lag. Sedan följer mobilen med mellan spelen.
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101224353';
+import { initMind, drawMind, lobbyMind, backMind } from './playmind.js?v=20270101224353';
+import { initSolo, drawSolo, backSolo, gotSolo } from './playsolo.js?v=20270101224353';
+import { initWish, setWish, wishBar, wished } from './playwish.js?v=20270101224353';
+import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101224353';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20270101224353';
+import { startLink, resume, send, linked, session } from './link.js?v=20270101224353';
+import { RELAY } from './relay.js?v=20270101224353';
+import { $, esc, faceKey, setHTML } from './utils.js?v=20270101224353';
 
 const params = new URLSearchParams(location.search);
 const host = params.get('h');
@@ -22,17 +24,18 @@ const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } 
 
 let joined = false; // med som spelare
 let shown = '';
-const SCREENS = ['join', 'cam', 'preview', 'info', 'game', 'mind', 'wish', 'pick'];
+const SCREENS = ['join', 'cam', 'preview', 'info', 'game', 'mind', 'solo', 'soloTeam', 'wish', 'pick'];
 // Mitt i namnet eller selfien: avbryt inte för att någon annan går med
 const busy = () => ['join', 'cam', 'preview'].includes(shown);
 
 function screen(id) {
   shown = id;
   SCREENS.forEach(s => $(s).classList.toggle('hide', s !== id));
-  $('wishBar').classList.toggle('hide', !(joined && game === 'mind' && ['info', 'mind', 'wish'].includes(id)));
+  $('wishBar').classList.toggle('hide', !(joined && (game === 'mind' || game === 'solo') && ['info', 'mind', 'solo', 'wish'].includes(id)));
+  $('teamBtn').classList.toggle('hide', !(joined && game === 'solo' && id === 'info'));
   if (id !== 'cam') stopCamera();
 }
-const GAMES = { menu: 'Spelhubben', quiz: 'Musikquiz', mind: 'Snillen spekulerar', jeopardy: 'Jeopardy' };
+const GAMES = { menu: 'Spelhubben', quiz: 'Musikquiz', mind: 'Snillen spekulerar', solo: 'Udda fågel', jeopardy: 'Jeopardy' };
 let game = '';
 function setGame(g) {
   if (g === game || !GAMES[g]) return;
@@ -40,6 +43,7 @@ function setGame(g) {
   document.body.dataset.mode = g;
   $('gameName').textContent = GAMES[g];
   document.title = GAMES[g];
+  setWish(g, g === 'solo' ? backSolo : backMind);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--game').trim();
 }
 let myColor = PALETTE[0];
@@ -86,18 +90,20 @@ function onMessage(m) {
     showJoin(m.t === 'reset' ? 'Nytt spel!' : 'Du är inte med längre', 'Tryck på Nästa för att gå med igen.');
     return;
   }
-  if (m.t === 'mind-wished') { wished(m); return; }
+  if (m.t === 'solo-got') { gotSolo(m); return; }
+  if (m.t === 'wished') { wished(m); return; }
   if (m.t === 'jeopardy') {
     setGame('jeopardy');
     drawJeopardy(m);
     return;
   }
   if (m.t === 'who') return who(m);
-  if (m.t !== 'state' && m.t !== 'mind') return;
+  if (!['state', 'mind', 'solo'].includes(m.t)) return;
   joined = true;
-  setGame(m.t === 'mind' ? 'mind' : m.g);
+  setGame(m.t === 'state' ? m.g : m.t);
   if (m.color) myColor = m.color;
-  $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.t === 'state' && m.rank ? ` · ${m.rank} plats` : ''}`;
+  $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.tn ? esc(m.tn) + ', ' : ''}${m.score} p</span>${m.t === 'state' && m.rank ? ` · ${m.rank} plats` : ''}`;
+  if (m.t === 'solo') { drawSolo(m, myColor, me.face); return; }
   if (m.st === 'lobby') {
     lobbyMind();
     if (busy() || (m.t === 'mind' && shown === 'wish')) return;
@@ -247,6 +253,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const first = params.get('g') || 'quiz';
 setGame(first);
 initMind({ screen, send });
+initWish({ screen, send });
+initSolo({
+  screen, send, busy,
+  lobby(m) { info(`Hej ${m.name}!`, `Du är med i ${m.tn}. Spelet startar på tv:n.`, { rename: true, avatar: true }); screen('info'); wishBar(); },
+});
 initJeopardy({
   screen, send, session, pressOnWay,
   team: () => me.team,

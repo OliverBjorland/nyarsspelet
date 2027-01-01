@@ -1,15 +1,15 @@
 // Snillen spekulerar: alla får samma tema och skriver i mobilen det de tror att flest andra skriver.
 // Vid avslöjandet samlas de som tänkt lika under samma tankebubbla.
 // Spelarna är desamma som i Musikquiz (state.Q.p), så ingen behöver gå med två gånger.
-import { state, freshMind } from './state.js?v=20270101222105';
-import { $, esc, randomInt, pop, setHTML } from './utils.js?v=20270101222105';
-import { render, renderSoon, show, hide } from './ui.js?v=20270101222105';
-import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101222105';
-import { avatarHTML } from './avatar.js?v=20270101222105';
-import { renderLobby, qrSvg } from './quiz.js?v=20270101222105';
-import { boardFits, addToBoard } from './lek.js?v=20270101222105';
-import * as fx from './fx.js?v=20270101222105';
-import { PACKS } from './themes.js?v=20270101222105';
+import { state, freshMind } from './state.js?v=20270101224353';
+import { $, esc, pop, setHTML, tidy as clean, answerKey as keyOf, capital as label, nextPrompt } from './utils.js?v=20270101224353';
+import { render, renderSoon, show, hide } from './ui.js?v=20270101224353';
+import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101224353';
+import { avatarHTML } from './avatar.js?v=20270101224353';
+import { renderLobby, qrSvg } from './quiz.js?v=20270101224353';
+import { boardFits, addToBoard } from './lek.js?v=20270101224353';
+import * as fx from './fx.js?v=20270101224353';
+import { PACKS } from './themes.js?v=20270101224353';
 
 const MIN_PLAYERS = 2;
 const MAX_ANSWER = 40, MAX_WISH = 70, MAX_WISHES = 5; // väntande önsketeman per spelare
@@ -20,7 +20,6 @@ const players = () => state.Q.p;
 const player = id => players().find(p => p.id === id);
 // Den turkosa figuren syns inte mot spelets färg och får en annan här
 const color = p => (p.c === '#4FB3BF' ? '#8A5A3C' : p.c);
-const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 /* ---------- Poäng ---------- */
 // 1 poäng för varje annan med samma svar. Poängen räknas ut ur grupperna och
@@ -35,24 +34,9 @@ function commit() {
   for (const p of players()) { const d = gain(p.id); if (d) G().s[p.id] = (G().s[p.id] || 0) + d; }
 }
 
-/* ---------- Teman ---------- */
-// Färdiga teman kommer inte tillbaka förrän alla har använts. Önsketeman kommer varannan gång.
-function nextTheme() {
-  const g = G();
-  if (g.wish.length && !g.tema?.by) return g.wish.splice(randomInt(g.wish.length), 1)[0];
-  const all = Object.keys(PACKS).filter(k => g.packs.includes(k)).flatMap(k => PACKS[k].themes);
-  let left = all.filter(t => !g.used.includes(t));
-  if (!left.length) {
-    g.used = g.used.filter(t => !all.includes(t));
-    left = all.filter(t => t !== g.tema?.t);
-  }
-  const t = left[randomInt(left.length)];
-  g.used.push(t);
-  return { t, by: null };
-}
-
+/* ---------- Omgångar ---------- */
 function startRound() {
-  Object.assign(G(), { tema: nextTheme(), phase: 'write', ans: {}, groups: [], log: [], ends: Date.now() + G().secs * 1000, left: null });
+  Object.assign(G(), { tema: nextPrompt(G(), PACKS, G().tema), phase: 'write', ans: {}, groups: [], log: [], ends: Date.now() + G().secs * 1000, left: null });
   sel.clear();
   render();
   pop('catName');
@@ -110,7 +94,7 @@ onPhone('mind-wish', (id, msg) => {
   let text = 'Tack! Ditt tema är med i spelet.';
   if (g.wish.filter(w => w.by === id).length >= MAX_WISHES) text = 'Du har redan fem teman som väntar. Försök igen när något har kommit upp.';
   else if (!g.wish.some(w => same(w.t))) g.wish.push({ t, by: id });
-  send(id, { t: 'mind-wished', ok: text.startsWith('Tack'), text });
+  send(id, { t: 'wished', ok: text.startsWith('Tack'), text });
   if (state.mode === 'mind') renderSoon();
 });
 
@@ -131,9 +115,6 @@ export function mindViews() {
 }
 
 /* ---------- Avslöjande ---------- */
-// Stora och små bokstäver, mellanslag, skiljetecken och "en/ett" framför ska inte skilja två svar åt
-const keyOf = t => t.toLocaleLowerCase('sv').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().replace(/^(en|ett) (?=.)/, '') || t;
-const label = t => t.charAt(0).toLocaleUpperCase('sv') + t.slice(1);
 const bySize = (a, b) => b.ids.length - a.ids.length;
 
 function makeGroups() {
@@ -237,7 +218,7 @@ function drawAsk() {
   if (sig !== drawn) {
     drawn = sig;
     $('mind').innerHTML = `<div class="scene ask"><div class="mtop"><div><div class="mlbl">${byLine() || 'Skriv det du tror att flest andra skriver'}</div><p class="theme${g.tema.t.length > 42 ? ' long' : ''}">${esc(g.tema.t)}</p></div>
-      <div class="mclock"><button id="mClock" aria-describedby="mNote"><span id="mSec"></span></button><div id="mNote"></div></div></div>
+      <div class="mclock"><button id="mClock" class="clk" aria-describedby="mNote"><span id="mSec"></span></button><div id="mNote" class="clknote"></div></div></div>
       <div class="folk">${players().map(p => `${person(p, '<div class="th"><span>✓</span></div>')}<i></i></div>`).join('')}</div></div>`;
   }
   const fresh = !$('mSec').textContent;

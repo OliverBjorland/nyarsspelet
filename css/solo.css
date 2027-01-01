@@ -1,0 +1,84 @@
+/* Solo på tv:n: varje lag har en hög med lappar. Rutan, klockan och verktygen kommer från mind.css.
+   --u är en hundradel av rutans bredd, --k krymper lappar och figurer, båda sätts av fit i solo.js.
+   --t är antalet lag och --n antalet spelare i laget. */
+#solo { flex: 1; min-height: 430px; position: relative; }
+.cols { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: calc(2 * var(--u)); }
+.t { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.stack { width: 100%; display: flex; flex-direction: column-reverse; gap: calc(.4 * var(--u) * var(--k)); padding: 0 calc(.8 * var(--u)); }
+.s {
+  height: calc(2.9 * var(--u) * var(--k)); min-height: 0; width: 100%; padding: 0; border: 0; border-radius: calc(.55 * var(--u));
+  display: grid; place-items: center; overflow: hidden;
+  background: #fff; color: var(--ink);
+  font-size: calc(2 * var(--u) * var(--k)); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap;
+  transform: translateX(var(--x)) rotate(var(--r));
+}
+.s:disabled { opacity: 1; cursor: default; }
+.blank .s { height: calc(1.9 * var(--u) * var(--k)); }
+.score .s { height: calc(3.6 * var(--u) * var(--k)); font-size: calc(2.4 * var(--u) * var(--k)); }
+.drop { animation: drop .35s cubic-bezier(.3, .8, .4, 1); }
+@keyframes drop { from { transform: translateY(-12vh) rotate(4deg); opacity: 0; } }
+.s span { position: relative; max-width: none; }
+
+/* Strukna svar. Vid avslöjandet vänds lapparna först (--f) och stryks sedan (--d) */
+.s.x { background: #7CC29E; color: #16402B; font-weight: 600; }
+.s.x span::after { content: ''; position: absolute; left: -.4em; right: -.4em; top: 54%; height: .14em; border-radius: 1em; background: var(--ink); transform-origin: 0 50%; }
+.s.strike { animation: fade-out .3s var(--d) backwards; }
+.s.strike span::after { animation: cross .3s var(--d) ease-out backwards; }
+.s.turn span { animation: word .2s calc(var(--f) + 400ms) backwards; }
+@keyframes fade-out { from { background: #fff; color: var(--ink); } }
+@keyframes cross { from { transform: scaleX(0); } }
+@keyframes word { from { opacity: 0; } }
+.s.sel { outline: max(4px, .35 * var(--u)) solid var(--ink); z-index: 1; }
+.s.ghost { position: absolute; z-index: 0; }
+
+.tray {
+  position: relative; z-index: 2; width: 100%; margin-top: calc(.45 * var(--u)); padding: 0 .7em; min-height: calc(3.2 * var(--u));
+  display: flex; align-items: center; justify-content: space-between; gap: .5em;
+  border-radius: calc(.7 * var(--u)); background: var(--ink); color: #fff; font-size: max(14px, min(1.6 * var(--u), 9.5 * var(--u) / var(--t))); font-weight: 700; line-height: 1.1;
+}
+.tray span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray i { flex: none; font-style: normal; font-weight: 600; font-size: .85em; }
+.win .s, .win .tray { background: var(--sun); color: var(--ink); }
+.plus { font-size: calc(5.4 * var(--u) * var(--k)); font-weight: 700; line-height: 1; letter-spacing: -.04em; margin-bottom: calc(.8 * var(--u) * var(--k)); }
+.win .plus { font-size: calc(7.2 * var(--u) * var(--k)); color: var(--on); }
+.crew { display: flex; justify-content: center; gap: calc(.3 * var(--u)); margin-top: calc(1.1 * var(--u)); min-height: calc(7.8 * var(--u) * var(--k) * var(--k)); }
+.crew .av { --s: min(5.2 * var(--u) * var(--k) * var(--k), 84 * var(--u) / var(--t) / var(--n)); }
+.crew .off { opacity: .4; }
+
+/* Väntrummet: figurerna samlas lagvis */
+[data-mode=solo] #joined { display: none; }
+[data-mode=solo] .lobbyside { gap: 14px; }
+[data-mode=solo] .lobbyside h2 { font-size: clamp(28px, 2.9vw, 54px); }
+#soloTeams { display: flex; flex-wrap: wrap; gap: 12px; }
+.lt { background: var(--panel); border-radius: 14px; padding: 10px 16px 12px; }
+.lt h3 { font-size: clamp(18px, 1.5vw, 25px); margin-bottom: 6px; }
+.lt > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.lt .lp { animation: none; gap: 2px; line-height: 1.25; }
+.lt .lp .av { --s: calc(clamp(54px, 4.6vw, 84px) * var(--k, 1)); }
+.lt .lp .lpn { font-size: clamp(14px, 1.1vw, 18px); }
+
+#soloTeams.names { gap: 8px; }
+.names .lt { padding: 6px 12px 8px; max-width: 48%; }
+.names .lt h3 { font-size: 18px; margin-bottom: 2px; }
+.names .lt > div { gap: 0 10px; }
+.names .av { display: none; }
+
+/* Prispallen: lagets figurer bredvid varandra */
+.crew3 { display: flex; justify-content: center; }
+.podium .crew3 .av { --s: 72px; }
+.podium .first .crew3 .av { --s: 92px; }
+.crew3 .av + .av { margin-left: -22px; }
+.form h3 { font-size: 22px; }
+.prow select { flex: 0 1 40%; font: inherit; font-weight: 600; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 10px; min-height: 46px; padding: 8px 10px; }
+
+@media (max-width: 900px) {
+  #solo { min-height: 0; display: flex; }
+  .cols { flex-wrap: wrap; align-items: flex-end; gap: 22px 12px; }
+  .t { flex: 1 1 42%; }
+  .s { height: 34px; font-size: 17px; }
+  .blank .s { height: 16px; }
+  .tray { min-height: 40px; font-size: 17px; }
+  .crew { min-height: 0; flex-wrap: wrap; }
+  .crew .av { --s: 40px; }
+  #soloTeams { justify-content: center; }
+}

@@ -58,3 +58,25 @@ export function randomInt(n) {
   do crypto.getRandomValues(a); while (a[0] >= limit);
   return a[0] % n;
 }
+
+// Text från mobilerna: inga dubbla mellanslag och inte för lång
+export const tidy = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+// Stora och små bokstäver, mellanslag, skiljetecken och "en/ett" framför ska inte skilja två svar åt
+export const answerKey = t => t.toLocaleLowerCase('sv').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().replace(/^(en|ett) (?=.)/, '') || t;
+export const capital = t => t.charAt(0).toLocaleUpperCase('sv') + t.slice(1);
+
+// Nästa tema eller kategori: { t: texten, by: spelaren som önskade }. De färdiga kommer inte tillbaka
+// förrän alla har använts, och ett önskat kommer högst varannan gång.
+// g = spelets läge med wish, used och packs. now = det som visas just nu.
+export function nextPrompt(g, packs, now) {
+  if (g.wish.length && !now?.by) return g.wish.splice(randomInt(g.wish.length), 1)[0];
+  const all = Object.keys(packs).filter(k => g.packs.includes(k)).flatMap(k => packs[k].themes);
+  let left = all.filter(t => !g.used.includes(t));
+  if (!left.length) {
+    g.used = g.used.filter(t => !all.includes(t));
+    left = all.filter(t => t !== now?.t);
+  }
+  const t = left[randomInt(left.length)];
+  g.used.push(t);
+  return { t, by: null };
+}

@@ -19,6 +19,7 @@
   --yellow: #FFC233;
   --violet: #6A3FC8;
   --cyan: #35C4D7;
+  --mint: #9BE3BE;
 
   /* --game = spelets färg, --deep = mörk variant, --on = text på färgen, --text = färgen som text på ljus botten */
   --game: var(--ink);
@@ -32,6 +33,7 @@
 [data-mode=deck] { --game: var(--yellow); --deep: #4A3300; --on: var(--ink); --text: #7A5200; }
 [data-mode=jeopardy] { --game: var(--violet); --deep: #2A1760; --text: var(--violet); }
 [data-mode=mind] { --game: var(--cyan); --deep: #062F38; --on: var(--ink); --text: #0B6474; }
+[data-mode=solo] { --game: var(--mint); --deep: #0C3325; --on: var(--ink); --text: #1C6844; }
 
 * { box-sizing: border-box; min-width: 0; }
 
