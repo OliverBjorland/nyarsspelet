@@ -29,7 +29,7 @@ const figure = `<svg class="av-fig" viewBox="0 0 100 80" aria-hidden="true">
 const hat = `<svg class="av-hat" viewBox="0 0 40 46" aria-hidden="true">
   <path d="M20 4 L36 42 Q20 47 4 42Z" fill="var(--c)"/>
   <path d="M12 23 L28 23 M9 32 L31 32" stroke="#fff" stroke-width="3.4" opacity=".75"/>
-  <circle cx="20" cy="5" r="5" fill="#F4EEDF"/>
+  <circle cx="20" cy="5" r="5" fill="#FFFFFF"/>
 </svg>`;
 
 // face: data-URL för selfien, eller null för standardansiktet
@@ -46,9 +46,9 @@ export function avatarHTML({ face, color, cls = '' }) {
 export const HAMMER = `<svg viewBox="0 0 120 120" aria-hidden="true">
   <rect x="54" y="38" width="12" height="78" rx="6" fill="#C98A4B" stroke="#7a4f24" stroke-width="3"/>
   <rect x="14" y="8" width="92" height="40" rx="18" fill="#E2362B" stroke="#7d140e" stroke-width="4"/>
-  <rect x="14" y="8" width="14" height="40" rx="7" fill="#F4EEDF" stroke="#7d140e" stroke-width="4"/>
-  <rect x="92" y="8" width="14" height="40" rx="7" fill="#F4EEDF" stroke="#7d140e" stroke-width="4"/>
+  <rect x="14" y="8" width="14" height="40" rx="7" fill="#FFFFFF" stroke="#7d140e" stroke-width="4"/>
+  <rect x="92" y="8" width="14" height="40" rx="7" fill="#FFFFFF" stroke="#7d140e" stroke-width="4"/>
   <path d="M34 16 Q60 10 84 16" stroke="#fff" stroke-width="4" opacity=".5" fill="none" stroke-linecap="round"/>
 </svg>`;
 
-export const CROWN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z" fill="#E2C27A" stroke="#8a6d2c" stroke-width=".8"/></svg>`;
+export const CROWN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z" fill="#FFC233"/></svg>`;

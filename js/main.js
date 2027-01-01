@@ -1,27 +1,28 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228025817';
-import { $ } from './utils.js?v=20261228025817';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228025817';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025817';
+import { state, load } from './state.js?v=20270101214500';
+import { $, icon } from './utils.js?v=20270101214500';
+import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101214500';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101214500';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228025817';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025817';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025817';
+} from './quiz.js?v=20270101214500';
+import { openSettings } from './settings.js?v=20270101214500';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101214500';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101214500';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20261228025817';
+} from './jeopardy.js?v=20270101214500';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.cat) return pickCat(b.dataset.cat);
-  if (b.dataset.win) return roundWon(b.dataset.win);
   if (b.dataset.rm) return removePlayer(b.dataset.rm);
   if (b.dataset.fq) return followUp(b.dataset.fq);
+  if (b.dataset.minus) { namesQuiz(); minus(b.dataset.minus); return setupQuiz(); }
+  if (b.dataset.t) { setTimer(+b.dataset.t); openSettings(); return box().querySelector(`[data-t="${b.dataset.t}"]`).focus(); }
   switch (b.dataset.act) {
     case 'close': return hide();
     case 'final': return final();
@@ -29,18 +30,28 @@ box().addEventListener('click', e => {
     case 'rmTeam': return state.mode === 'jeopardy' ? removeJeopardyTeam() : removeTeam();
     case 'saveQuiz': namesQuiz(); hide(); return render();
     case 'lobby': namesQuiz(); return backToLobby();
+    case 'setup': return state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : setupLek();
+    case 'askEndWheel': return askEndWheel();
+    case 'askRestartDeck': return askRestartDeck();
+    case 'fs': hide(); return fullscreen();
+    case 'home': hide(); return home();
     case 'endWheel': return endWheel();
     case 'buzzerCode': return showBuzzerCode();
     case 'restartDeck': return restartDeck();
     case 'reset':
       // Kräver två klick så att ingen nollställer av misstag
-      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Säker? Klicka igen'; return; }
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('sure'); (b.querySelector('span') || b).textContent = 'Säker? Tryck igen'; return; }
       if (state.mode === 'jeopardy') return resetJeopardy();
       return state.mode === 'quiz' ? resetQuiz() : resetLek();
   }
 });
 
-// Nyårsleken: poängknappar på lagkorten
+// Randomizer: egen tid för timern
+box().addEventListener('change', e => { if (e.target.id === 'timerOwn') { setTimer(+e.target.value); openSettings(); } });
+// Klick utanför rutan stänger den
+overlay().addEventListener('click', e => { if (e.target === overlay()) hide(); });
+
+// Poängtavla: poängknappar på lagkorten
 $('teams').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -48,9 +59,8 @@ $('teams').addEventListener('click', e => {
   if (b.dataset.m) addLek(+b.dataset.m, -1);
 });
 
-// Musikquiz: spelledarens knappar och −1 på spelarkorten
+// Musikquiz: spelledarens knappar
 $('stage').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.a) act(b.dataset.a); });
-$('chart').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.minus) minus(b.dataset.minus); });
 
 // Staplarna räknas om när fönstret ändrar storlek
 let rz;
@@ -61,8 +71,6 @@ $('start').onclick = startGame;
 $('hub').onclick = pressHub;
 $('reveal').onclick = clickReveal;
 $('revealClose').onclick = closeReveal;
-$('timerPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTimer(+b.dataset.t); });
-$('timerOwn').onchange = e => setTimer(+e.target.value);
 
 // Hur många i rummet: bläddra i kortleken
 $('prevCard').onclick = () => flip(-1);
@@ -77,32 +85,26 @@ $('jTeams').addEventListener('click', e => {
   if (b) answerJeopardy(+(b.dataset.right ?? b.dataset.wrong), 'right' in b.dataset);
 });
 
-// Startskärm och verktygsrad
-$('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !state.S.hist.length) setupLek(); };
+// Startskärm och menyrad
+$('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.log.length && state.S.teams.every(t => !t.t)) setupLek(); };
 $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
 $('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
 $('goDeck').onclick = () => { state.mode = 'deck'; render(); };
 $('goJeopardy').onclick = () => { state.mode = 'jeopardy'; initNetwork(); render(); if (!state.J.used.length && !state.J.open) setupJeopardy(); };
-$('back').onclick = () => { stopWheel(); state.mode = 'menu'; render(); };
+const home = () => { stopWheel(); state.mode = 'menu'; render(); };
+$('home').onclick = home;
+$('gear').onclick = openSettings;
 $('undo').onclick = () => { state.mode === 'lek' ? undoLek() : state.mode === 'jeopardy' ? undoJeopardy() : undoQuiz(); render(); };
-$('setup').onclick = () => state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : setupLek();
-$('end').onclick = () => {
-  if (state.mode === 'lek') return endRound();
-  if (state.mode === 'wheel') return askEndWheel();
-  if (state.mode === 'deck') return askRestartDeck();
-  if (state.mode === 'jeopardy') return final();
-  return state.Q.phase === 'game' ? final() : startGame();
-};
 $('next').onclick = nextSong;
-$('fs').onclick = () => {
+function fullscreen() {
   try {
     document.fullscreenElement
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen().catch(() => {});
   } catch (e) { /* vissa webbläsare saknar helskärm */ }
-};
+}
 
-// Tangentbord. Nyårsleken: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar.
+// Tangentbord. Poängtavla: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar.
 // Hur många i rummet: pilarna (eller en presentationskontroll) bläddrar.
 // Jeopardy: 1–6 är rätt svar, Shift + siffra är fel svar, U ångrar och Esc går till spelplanen.
 addEventListener('keydown', e => {
@@ -125,6 +127,10 @@ addEventListener('keydown', e => {
   if (n >= 1 && n <= state.S.teams.length) { addLek(n - 1, e.shiftKey || e.altKey ? -1 : 1); return; }
   if (e.key === 'u' || e.key === 'U') $('undo').click();
 });
+
+// Ikonerna på menyradens knappar
+document.querySelectorAll('[data-icon]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)));
+document.querySelectorAll('[data-icon-end]').forEach(b => b.insertAdjacentHTML('beforeend', icon(b.dataset.iconEnd)));
 
 load();
 if (state.mode === 'quiz' || state.mode === 'jeopardy' || state.Q.p.length) initNetwork();

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Musikquiz – gå med</title>
-<meta name="theme-color" content="#0E1424">
+<meta name="theme-color" content="#C92A63">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>body{opacity:0;transition:opacity .2s}</style>
 <script>
@@ -31,10 +31,10 @@
 setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 </script>
 </head>
-<body>
+<body data-mode="quiz">
 <main id="phone">
   <header class="top">
-    <div class="date">MUSIKQUIZ</div>
+    <div class="name">Musikquiz</div>
     <div id="me" class="me"></div>
   </header>
 
@@ -43,7 +43,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <h1 id="joinTitle">Vad heter du?</h1>
     <p class="muted" id="joinHint"></p>
     <input id="name" maxlength="20" autocomplete="nickname" placeholder="Ditt namn" required>
-    <button class="gold" type="submit">Nästa</button>
+    <button class="primary" type="submit">Nästa</button>
   </form>
 
   <!-- Selfie -->
@@ -51,7 +51,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <h1>Ta en selfie!</h1>
     <p class="muted">Ha ansiktet i ovalen. Det blir huvudet på din figur.</p>
     <div class="camwrap"><video id="video" playsinline autoplay muted></video><div class="oval"></div></div>
-    <button id="snap" class="gold big" type="button" disabled>Ta bild</button>
+    <button id="snap" class="primary big" type="button" disabled>Ta bild</button>
     <p id="camMsg" class="status"></p>
     <div id="camHelp" class="row hide">
       <button id="camRetry" type="button">Försök igen</button>
@@ -65,7 +65,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <div id="avPrev" class="avstage"></div>
     <div class="row">
       <button id="retake" type="button">Ta om bilden</button>
-      <button id="useFace" class="gold" type="button">Gå med</button>
+      <button id="useFace" class="primary" type="button">Gå med</button>
     </div>
   </section>
 

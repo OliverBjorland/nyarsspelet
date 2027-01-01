@@ -1,11 +1,11 @@
 // Jeopardy: lagen väljer rutor på spelplanen, trycker på buzzern i mobilen och får plus- eller minuspoäng.
 // Utan mobiler går det lika bra att klicka på Rätt eller Fel för laget som svarade.
-import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20261228025817';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261228025817';
-import { render, show, hide } from './ui.js?v=20261228025817';
-import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20261228025817';
-import { qrSvg } from './quiz.js?v=20261228025817';
-import { CLUES } from './clues.js?v=20261228025817';
+import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101214500';
+import { $, esc, pop, leaderScore } from './utils.js?v=20270101214500';
+import { render, show, hide } from './ui.js?v=20270101214500';
+import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101214500';
+import { qrSvg } from './quiz.js?v=20270101214500';
+import { CLUES } from './clues.js?v=20270101214500';
 
 const TOTAL = CLUES.reduce((n, c) => n + c.rows.length, 0);
 const points = r => (r + 1) * 100;
@@ -23,13 +23,12 @@ export function renderJeopardy() {
     const note = answering ? 'Svarar nu' : o?.won === i ? 'Rätt svar' : o?.tried.includes(i) ? 'Fel svar' : !o && J.turn === i && left ? 'Väljer nästa ruta' : '';
     return `<article class="jteam${t.s === lead ? ' lead' : ''}${answering ? ' answering' : ''}">
       <h2>${esc(t.n)}</h2><div class="jscore" id="j${i}">${num(t.s)}</div><div class="jnote">${note}</div>
-      ${o ? `<div class="jbtns"><button data-wrong="${i}"${off} aria-label="Fel svar från ${esc(t.n)}">Fel</button><button class="gold" data-right="${i}"${off} aria-label="Rätt svar från ${esc(t.n)}">Rätt</button></div>` : ''}</article>`;
+      ${o ? `<div class="jbtns"><button data-wrong="${i}"${off} aria-label="Fel svar från ${esc(t.n)}">Fel</button><button class="primary" data-right="${i}"${off} aria-label="Rätt svar från ${esc(t.n)}">Rätt</button></div>` : ''}</article>`;
   }).join('');
   $('roundLbl').textContent = o ? CLUES[o.c].name : 'Rutor kvar';
   $('catName').textContent = o ? `${points(o.r)} poäng` : `${left} av ${TOTAL}`;
   $('hist').innerHTML = '';
   $('undo').disabled = !J.log.length;
-  $('end').textContent = 'Visa resultat';
 }
 
 function renderBoard() {
@@ -49,7 +48,7 @@ function renderClue(o) {
   $('jWho').innerHTML = o.shown ? '' : o.buzz !== null ? `<b>${esc(state.J.teams[o.buzz].n)}</b> svarar` : waiting ? 'Vem trycker först?' : '';
   $('jWho').classList.toggle('on', !o.shown && o.buzz !== null);
   $('jShow').classList.toggle('hide', o.shown);
-  $('jBack').classList.toggle('gold', o.shown);
+  $('jBack').classList.toggle('primary', o.shown);
 }
 
 // Har ett lag tryckt på buzzern är det bara det laget som kan få Rätt eller Fel
@@ -91,7 +90,7 @@ export function showBuzzerCode() {
   show(`<h2>Skanna och välj lag</h2><div class="sub">Mobilen blir lagets röda knapp. Flera i samma lag kan vara med.</div>
   <div class="qrsmall jqr">${qrSvg(url)}</div><div class="sub jurl">${esc(url.replace(/^https?:\/\//, ''))}</div>
   <div id="jPhones" aria-live="polite"></div>
-  <div class="row"><button class="gold" data-act="close">Till spelplanen</button></div>`);
+  <div class="row"><button class="primary" data-act="close">Till spelplanen</button></div>`);
   renderPhones();
 }
 
@@ -168,8 +167,8 @@ export function finalJeopardy() {
   const top = st.filter(t => t.s === st[0].s).map(t => esc(t.n));
   const title = top.length === 1 ? `<span class="win">${top[0]}</span> vinner Jeopardy!`
     : `Oavgjort mellan <span class="win">${top.slice(0, -1).join(', ')} och ${top.at(-1)}</span>`;
-  show(`<div class="date">GOTT NYTT 2027</div><h2>${title}</h2>
-  <div class="stand">${st.map(t => `<div><span>${st.findIndex(x => x.s === t.s) + 1}. ${esc(t.n)}</span><span>${num(t.s)} poäng</span></div>`).join('')}</div>
+  show(`<h2>${title}</h2>
+  <div class="stand">${st.map(t => `<div${t.s === st[0].s ? ' class="top"' : ''}><span>${st.findIndex(x => x.s === t.s) + 1}. ${esc(t.n)}</span><span>${num(t.s)} poäng</span></div>`).join('')}</div>
   <div class="row"><button data-act="close">Tillbaka till spelplanen</button><button data-act="reset">Nollställ och spela igen</button></div>`);
 }
 
@@ -179,8 +178,7 @@ export function setupJeopardy() {
   show(`<h2>Lag i Jeopardy</h2>
   <form class="form" id="f">${teams.map((t, i) => `<label for="n${i}">Lag ${i + 1}</label><input id="n${i}" value="${esc(t.n)}" maxlength="24">`).join('')}
   <div class="row">${teams.length < MAX_TEAMS ? '<button type="button" data-act="addTeam">+ Lägg till lag</button>' : ''}${teams.length > MIN_TEAMS ? '<button type="button" data-act="rmTeam">− Ta bort sista laget</button>' : ''}</div>
-  <div class="row"><button type="submit" class="gold">${state.J.used.length || state.J.open ? 'Spara' : 'Nästa: anslut mobilerna'}</button><button type="button" data-act="close">Avbryt</button></div>
-  <div class="row"><button type="button" data-act="buzzerCode">Visa QR-koden</button><button type="button" data-act="reset">Nollställ Jeopardy</button></div></form>`);
+  <div class="row"><button type="submit" class="primary">${state.J.used.length || state.J.open ? 'Spara' : 'Nästa: anslut mobilerna'}</button><button type="button" data-act="close">Avbryt</button></div></form>`);
   $('f').addEventListener('submit', e => { 
     e.preventDefault();
     readNames(); hide(); render();

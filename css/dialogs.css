@@ -1,9 +1,8 @@
-/* Dialogrutor: kategorival, inställningar och slutskärm */
+/* Dialogrutor: inställningar och slutskärm */
 .ov {
   position: fixed;
   inset: 0;
-  background: rgba(8, 11, 22, .86);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--deep) 82%, transparent);
   display: none;
   align-items: center;
   justify-content: center;
@@ -13,35 +12,45 @@
 .ov.on { display: flex; }
 
 .box {
-  background: var(--bg);
-  border: 1px solid var(--gold);
-  border-radius: 24px;
-  padding: clamp(22px, 4vw, 48px);
-  max-width: 780px;
+  position: relative;
+  background: var(--panel);
+  border-radius: 20px;
+  padding: clamp(22px, 3.4vw, 46px);
+  max-width: 740px;
   width: 100%;
-  max-height: 92vh;
+  max-height: 94vh;
   overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
   text-align: center;
 }
-.box { position: relative; }
 .box.wide { max-width: 980px; }
-.box h2 { font-size: clamp(34px, 5vw, 60px); position: relative; }
-.box .sub { color: var(--mute); }
-.win { color: var(--gold); }
+.box h2 { font-size: clamp(30px, 4vw, 52px); position: relative; text-wrap: balance; overflow-wrap: anywhere; }
+.box .sub { color: var(--mute); text-wrap: pretty; }
+.win { color: var(--text); }
 
-.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
-.cats button { min-height: 72px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 600; }
-.cats button:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
-
-.form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
-.form label { font-size: 14px; color: var(--mute); }
+.form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.form label { font-size: 15px; font-weight: 600; margin-bottom: -4px; }
 .prow { display: flex; gap: 8px; }
 .prow button { flex: none; width: 48px; padding: 0; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.form .row { margin-top: 6px; }
 
 .stand { display: flex; flex-direction: column; gap: 8px; }
-.stand div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: 20px; }
-.stand div:first-child { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+.stand div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; background: var(--bg); border-radius: 10px; font-size: 20px; font-weight: 600; text-align: left; }
+.stand div span:last-child { white-space: nowrap; }
+.stand div.top { background: var(--game); color: var(--on); }
+
+/* Kugghjulets panel: stora rader med ikon */
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.set-head h2 { font-size: clamp(28px, 3vw, 42px); }
+.set-head .iconbtn { width: 52px; min-height: 52px; border-color: transparent; background: var(--bg); }
+.set-rows { display: flex; flex-direction: column; gap: 8px; }
+.set-rows + .set-rows { border-top: 2px solid var(--line); padding-top: 20px; }
+.set-rows button { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 20px; border-radius: 12px; border-color: transparent; background: var(--bg); font-size: 20px; line-height: 1.2; text-align: left; }
+.set-rows .ic { color: var(--text); font-size: 22px; }
+.set-rows .sure { background: var(--red); color: #fff; }
+.set-rows .sure .ic { color: #fff; }
+.prow { align-items: center; }
+.prow b { flex: none; min-width: 3em; text-align: right; }

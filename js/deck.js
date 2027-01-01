@@ -1,10 +1,10 @@
 // Hur många i rummet: en kortlek med påståenden som spelledaren bläddrar i.
 // Leken blandas för varje nytt spel, och varje kort kommer en gång.
-import { state, freshDeck } from './state.js?v=20261228025817';
-import { $, esc, randomInt } from './utils.js?v=20261228025817';
-import { render, show, hide } from './ui.js?v=20261228025817';
-import { reduced } from './fx.js?v=20261228025817';
-import { CARDS } from './cards.js?v=20261228025817';
+import { state, freshDeck } from './state.js?v=20270101214500';
+import { $, esc, randomInt } from './utils.js?v=20270101214500';
+import { render, show, hide } from './ui.js?v=20270101214500';
+import { reduced } from './fx.js?v=20270101214500';
+import { CARDS } from './cards.js?v=20270101214500';
 
 const LAST = CARDS.length - 1;
 
@@ -32,8 +32,6 @@ export function renderDeck() {
   $('roundLbl').textContent = 'Kort';
   $('catName').textContent = `${i + 1} av ${CARDS.length}`;
   $('hist').innerHTML = i === LAST ? '<span class="muted">Det var sista kortet.</span>' : '';
-  $('end').textContent = 'Börja om';
-  $('end').disabled = i === 0;
 }
 
 // Nästa: det gamla kortet flyger av högen. Föregående: det kommer tillbaka ovanpå.
@@ -65,7 +63,7 @@ export function flip(step) {
 
 export function askRestartDeck() {
   show(`<h2>Börja om?</h2><div class="sub">Då blandas leken om och ni börjar på kort 1.</div>
-  <div class="row"><button data-act="close">Fortsätt spela</button><button class="gold" data-act="restartDeck">Börja om</button></div>`);
+  <div class="row"><button data-act="close">Fortsätt spela</button><button class="primary" data-act="restartDeck">Börja om</button></div>`);
 }
 
 export function restartDeck() {

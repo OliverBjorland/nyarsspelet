@@ -37,7 +37,7 @@
 .av-fig circle, .av-fig ellipse { fill: #F2C9A0; }
 .av-leg ellipse { fill: #2a2f45; }
 .av-torso { fill: var(--c); }
-.av-bow { fill: #F4EEDF; }
+.av-bow { fill: #FFFFFF; }
 .av-fig .av-btn { fill: rgba(255, 255, 255, .7); }
 .av-arm { transform-box: fill-box; }
 .av-arm-l { transform-origin: 100% 0; }
