@@ -7,13 +7,11 @@
 <meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek, Jeopardy och Snillen spekulerar.">
 <meta name="theme-color" content="#EFF1F4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="lib/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <!-- PeerJS: realtid mellan telefonerna och spelledarens skärm. qrcode-generator: QR-koden. -->
-<script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<style>body{opacity:0;transition:opacity .2s}</style>
+<script defer src="lib/peerjs.min.js"></script>
+<script defer src="lib/qrcode.js"></script>
+<style>body{visibility:hidden}</style>
 <script>
 // Hämtar alltid senaste versionen av appen. GitHub Pages låter webbläsaren
 // spara filer i 10 minuter, så utan detta kan en gammal version ligga kvar.
@@ -27,11 +25,11 @@
     l.onload = l.onerror = ok;
     document.head.append(l);
   })));
-  document.body.style.opacity = 1;
   if (document.readyState === 'loading') await new Promise(ok => addEventListener('DOMContentLoaded', ok));
-  import(`./js/main.js?v=${v}`);
+  // Sidan visas först när knapparna fungerar, annars går ett snabbt tryck förlorat
+  try { await import(`./js/main.js?v=${v}`); } finally { document.body.style.visibility = 'visible'; }
 })();
-setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
+setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'; }, 6000);
 </script>
 </head>
 <body data-mode="menu">

@@ -1,6 +1,7 @@
 /* Grund: färger, typsnitt, knappar och fält.
    Ytan är alltid neutral. Varje spel har en egen färg, och den sätts av data-mode på body.
    Nytt spel: lägg till en rad med --game, --deep, --on och --text, så följer resten med. */
+@font-face { font-family: 'Familjen Grotesk'; src: url('../lib/familjen-grotesk.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 :root {
   color-scheme: light;
   --font: 'Familjen Grotesk', system-ui, sans-serif;

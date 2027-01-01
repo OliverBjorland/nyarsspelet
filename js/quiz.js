@@ -1,15 +1,15 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101213510';
-import { $, esc, pop, leaderScore } from './utils.js?v=20270101213510';
-import { render, show, hide, box } from './ui.js?v=20270101213510';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20270101213510';
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101213510';
-import { renderChart, clearChart } from './chart.js?v=20270101213510';
-import * as fx from './fx.js?v=20270101213510';
-import { setupMind } from './mind.js?v=20270101213510';
-import { attack, winFx } from './show.js?v=20270101213510';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101220656';
+import { $, esc, pop, leaderScore, faceKey, setHTML } from './utils.js?v=20270101220656';
+import { render, renderSoon, show, hide, box, isOpen, overlay } from './ui.js?v=20270101220656';
+import { startHost, joinUrl, netStatus, isOnline, send, kick, onPhone } from './host.js?v=20270101220656';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101220656';
+import { renderChart, clearChart } from './chart.js?v=20270101220656';
+import * as fx from './fx.js?v=20270101220656';
+import { setupMind } from './mind.js?v=20270101220656';
+import { attack, winFx } from './show.js?v=20270101220656';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -20,28 +20,54 @@ const player = id => Q().p.find(p => p.id === id);
 /* ---------- Nätverk ---------- */
 export function initNetwork() {
   startHost({
-    onJoin(id, name, face) {
+    // En mobil har anslutit. Har den ett namn är den med som spelare, annars väljer den lag eller skriver sitt namn.
+    onHello(id, { name, face, fresh }) {
       let p = player(id);
-      if (p) { if (name) p.n = name; p.face = face; }
-      else if (Q().p.length < MAX_PLAYERS) {
-        const cn = Q().cn = (Q().cn || 0) + 1;
-        p = { id, n: name || `Spelare ${Q().p.length + 1}`, s: 0, face, c: PALETTE[(cn - 1) % PALETTE.length] };
-        Q().p.push(p);
-      } else { send(id, { t: 'full' }); return; }
-      render();
+      // Borttagen medan mobilen var utan kontakt: den kommer inte tillbaka förrän personen själv trycker Gå med
+      const out = Q().out ||= [];
+      if (fresh) Q().out = out.filter(x => x !== id);
+      else if (name && !p && out.includes(id)) { kick(id); name = ''; }
+      if (name) {
+        if (!p && Q().p.length < MAX_PLAYERS) {
+          const cn = Q().cn = (Q().cn || 0) + 1;
+          p = { id, n: name, s: 0, face: null, c: PALETTE[(cn - 1) % PALETTE.length] };
+          Q().p.push(p);
+        }
+        if (p) {
+          p.n = name;
+          if (!face) p.face = null; else if (face !== faceKey(p.face)) send(id, { t: 'face?' });
+        }
+      }
+      renderSoon(refreshPlayers);
     },
-    onBuzz(id) {
-      const b = Q().b;
-      if (Q().phase !== 'game' || b.done || b.queue.includes(id) || !player(id)) return;
-      const before = current();
-      b.queue.push(id);
-      b.times = b.times || {};
-      b.times[id] = Date.now() - (b.start || Date.now());
-      render();
-      if (!before && current() === id) { pop('who'); fx.spotlight(id); }
+    onStatus: () => renderSoon(),
+    onTaken() {
+      show('<h2>Spelhubben är öppen i en annan flik</h2><div class="row"><button class="primary" data-act="takeOver">Spela här i stället</button></div>');
+      overlay().dataset.lock = 1;
     },
-    onStatus() { if (['quiz', 'jeopardy', 'mind'].includes(state.mode)) render(); else broadcast(); },
   });
+}
+// Selfien: en liten JPEG som data-URL. Skickas bara när den är ny.
+onPhone('face', (id, { face }) => {
+  const p = player(id);
+  if (!p || typeof face !== 'string' || face.length > 120000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(face)) return;
+  p.face = face;
+  renderSoon();
+});
+onPhone('buzz', (id, { song }) => {
+  const b = Q().b;
+  if (state.mode !== 'quiz' || Q().phase !== 'game' || song !== Q().song || b.done || b.queue.includes(id) || !player(id)) return;
+  const before = current();
+  b.queue.push(id);
+  b.times = b.times || {};
+  b.times[id] = Date.now() - (b.start || Date.now());
+  renderSoon(() => { if (!before && current() === id) { pop('who'); fx.spotlight(id); } });
+});
+// Listan med spelare under kugghjulet fylls på medan den är öppen, men inte mitt i ett namn
+function refreshPlayers() {
+  if (!isOpen() || !box().querySelector('[data-act=saveQuiz]') || document.activeElement?.matches('#box input')) return;
+  namesQuiz();
+  if (state.mode === 'mind') setupMind(); else setupQuiz();
 }
 
 /* ---------- Turordning ---------- */
@@ -103,7 +129,6 @@ export function renderQuiz() {
       rank, place, current: current(), leaderId: holdLeader || standings().leader, hold,
     });
   }
-  broadcast();
 }
 
 export function qrSvg(text) {
@@ -145,6 +170,7 @@ export function renderLobby({ url = joinUrl(), hint = 'Mobilen blir din röda kn
   });
   if (!ps.length) box.innerHTML = '<span class="muted">Inga spelare ännu</span>';
   $('start').disabled = ps.length < min;
+  $('start').textContent = ps.length >= min ? 'Starta spelet' : ps.length ? 'Väntar på fler spelare' : 'Väntar på spelare';
 }
 
 function renderStage() {
@@ -157,7 +183,7 @@ function renderStage() {
   const queueHtml = order.length ? `<ol class="order">${order.map(id => `<li class="${id === cur ? 'cur' : b.answered.includes(id) ? 'used' : ''}"><b>${name(id)}</b> ${timeOf(id)}</li>`).join('')}</ol>` : '';
 
   // Följdfråga: spelledaren kan ge +1 hur många gånger som helst under låten
-  const followBtn = `<button class="follow" data-a="follow">Rätt på följdfråga<small>+1 · välj vem</small></button>`;
+  const followBtn = `<button class="follow" data-a="follow">Följdfråga<small>+1, välj vem</small></button>`;
   let info, actions = '';
   if (!q.p.length) {
     info = `<div class="lbl">Inga spelare</div><div class="msg">Öppna <b>kugghjulet</b> och välj Spelare för att visa QR-koden.</div>`;
@@ -169,8 +195,8 @@ function renderStage() {
     actions = `<div class="actions">
         <button class="primary" data-a="title"${b.title ? ' disabled' : ''}>Rätt titel<small>+${b.artist === cur ? 2 : 1}</small></button>
         <button class="primary" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
-        <button class="two" data-a="both"${b.title || b.artist || claimedNow ? ' disabled' : ''}>Båda rätt<small>+3</small></button>
-        <button class="pass" data-a="pass">Vidare till nästa →</button>
+        <button class="two" data-a="both"${b.title || b.artist || claimedNow ? ' disabled' : ''}>Båda<small>+3</small></button>
+        <button class="pass" data-a="pass">Fel svar</button>
         ${followBtn}
       </div>`;
   } else {
@@ -178,15 +204,15 @@ function renderStage() {
     info = `<div class="lbl">Låt ${q.song}</div><div class="msg pulse">${left ? 'Vem trycker först?' : 'Alla har svarat. Tryck på <b>Nästa låt</b>.'}</div>${parts}${queueHtml}`;
   }
   if (q.p.length && !actions) actions = `<div class="actions one">${followBtn}</div>`;
-  $('stage').innerHTML = `<div class="st-info">${info}</div>${actions}`;
+  setHTML($('stage'), `<div class="st-info">${info}</div>${actions}`);
   $('stage').classList.toggle('live', !!cur);
 }
 
-/* ---------- Skicka läget till varje telefon ---------- */
-export function broadcast() {
-  const q = Q(), b = q.b, cur = current(), here = state.mode === 'quiz';
+/* ---------- Läget till varje mobil ---------- */
+export function quizViews() {
+  const q = Q(), b = q.b, cur = current(), here = state.mode === 'quiz', wait = waiting();
   const { rank } = ranks();
-  for (const p of q.p) {
+  return Object.fromEntries(q.p.map(p => {
     let st;
     if (q.phase !== 'game' || !here) st = 'lobby';
     else if (b.done) st = 'done';
@@ -194,13 +220,13 @@ export function broadcast() {
     else if (b.answered.includes(p.id)) st = 'used';
     else if (b.queue.includes(p.id)) st = 'queued';
     else st = 'open';
-    send(p.id, {
+    return [p.id, {
       t: 'state', g: here ? 'quiz' : 'menu', st, song: q.song, name: p.n, score: p.s, color: p.c,
-      rank: p.s > 0 ? place(rank[p.id]) : '', pos: waiting().indexOf(p.id) + 1,
+      rank: p.s > 0 ? place(rank[p.id]) : '', pos: wait.indexOf(p.id) + 1,
       order: b.queue.indexOf(p.id) + 1, time: timeOf(p.id),
       answering: cur ? player(cur).n : '',
-    });
-  }
+    }];
+  }));
 }
 
 /* ---------- Spelledarens knappar ---------- */
@@ -239,7 +265,7 @@ function followPicker() {
   const lastLog = [...Q().log].reverse().find(l => l.d > 0);
   const likely = cur || b.artist || b.title || lastLog?.id || null;
   const ps = [...Q().p].sort((x, y) => (y.id === likely) - (x.id === likely));
-  show(`<h2>Rätt på följdfråga</h2><div class="sub">Vem svarade rätt? Klicka på personen så får den <b>+1 poäng</b>. Du kan ge följdfrågepoäng hur många gånger som helst innan nästa låt.</div>
+  show(`<h2>Rätt på följdfråga</h2><div class="sub">Vem svarade rätt? Personen får 1 poäng.</div>
   <div class="fq">${ps.map(p => `<button data-fq="${esc(p.id)}" class="${p.id === likely ? 'likely' : ''}">${avatarHTML({ face: p.face, color: p.c, cls: 'idle' })}<span>${esc(p.n)}</span><small>${p.s} p</small></button>`).join('')}</div>
   <div class="row"><button data-act="close">Avbryt</button></div>`);
   box().classList.add('wide');
@@ -343,6 +369,7 @@ export function namesQuiz() {
 export function removePlayer(id) {
   namesQuiz();
   Q().p = Q().p.filter(p => p.id !== id);
+  (Q().out ||= []).push(id);
   Q().log = Q().log.filter(l => l.id !== id);
   kick(id);
   render();
@@ -354,8 +381,9 @@ export function backToLobby() { Q().phase = 'lobby'; hide(); render(); }
 // Nollställer allt: alla spelare och deras bilder tas bort och quizet går tillbaka till QR-skärmen.
 // Telefonerna som fortfarande är anslutna får trycka Gå med igen för att vara med.
 export function resetQuiz() {
+  const out = [...(Q().out || []), ...Q().p.map(p => p.id)].slice(-200);
   Q().p.forEach(p => send(p.id, { t: 'reset' }));
-  state.Q = freshQuiz();
+  state.Q = { ...freshQuiz(), out };
   clearChart();
   render(); hide();
 }

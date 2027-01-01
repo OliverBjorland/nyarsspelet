@@ -1,11 +1,11 @@
 // Jeopardy: lagen väljer rutor på spelplanen, trycker på buzzern i mobilen och får plus- eller minuspoäng.
 // Utan mobiler går det lika bra att klicka på Rätt eller Fel för laget som svarade.
-import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101213510';
-import { $, esc, pop, leaderScore } from './utils.js?v=20270101213510';
-import { render, show, hide } from './ui.js?v=20270101213510';
-import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101213510';
-import { qrSvg } from './quiz.js?v=20270101213510';
-import { CLUES } from './clues.js?v=20270101213510';
+import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101220656';
+import { $, esc, pop, leaderScore, setHTML } from './utils.js?v=20270101220656';
+import { render, renderSoon, show, hide } from './ui.js?v=20270101220656';
+import { online, joinUrl, netStatus, onPhone, teamOf } from './host.js?v=20270101220656';
+import { qrSvg } from './quiz.js?v=20270101220656';
+import { CLUES } from './clues.js?v=20270101220656';
 
 const TOTAL = CLUES.reduce((n, c) => n + c.rows.length, 0);
 const points = r => (r + 1) * 100;
@@ -17,36 +17,41 @@ export function renderJeopardy() {
   $('jClue').classList.toggle('hide', !o);
   if (o) renderClue(o); else renderBoard();
   const lead = leaderScore(J.teams.map(t => t.s));
-  $('jTeams').innerHTML = J.teams.map((t, i) => {
+  setHTML($('jTeams'), J.teams.map((t, i) => {
     const answering = o && o.won === null && o.buzz === i;
-    const off = !canAnswer(i) ? ' disabled' : '';
+    // Har laget en mobil syns Rätt och Fel först när laget har tryckt
+    const off = !canAnswer(i) || (o.buzz === null && phonesIn(i)) ? ' off' : '';
     const note = answering ? 'Svarar nu' : o?.won === i ? 'Rätt svar' : o?.tried.includes(i) ? 'Fel svar' : !o && J.turn === i && left ? 'Väljer nästa ruta' : '';
     return `<article class="jteam${t.s === lead ? ' lead' : ''}${answering ? ' answering' : ''}">
       <h2>${esc(t.n)}</h2><div class="jscore" id="j${i}">${num(t.s)}</div><div class="jnote">${note}</div>
-      ${o ? `<div class="jbtns"><button data-wrong="${i}"${off} aria-label="Fel svar från ${esc(t.n)}">Fel</button><button class="primary" data-right="${i}"${off} aria-label="Rätt svar från ${esc(t.n)}">Rätt</button></div>` : ''}</article>`;
-  }).join('');
+      ${o ? `<div class="jbtns${off}"><button data-wrong="${i}" aria-label="Fel svar från ${esc(t.n)}">Fel</button><button class="primary" data-right="${i}" aria-label="Rätt svar från ${esc(t.n)}">Rätt</button></div>` : ''}</article>`;
+  }).join(''));
   $('roundLbl').textContent = o ? CLUES[o.c].name : 'Rutor kvar';
   $('catName').textContent = o ? `${points(o.r)} poäng` : `${left} av ${TOTAL}`;
   $('hist').innerHTML = '';
   $('undo').disabled = !J.log.length;
+  renderPhones();
 }
 
 function renderBoard() {
   // Rad för rad, så att tabb-ordningen följer spelplanen
-  $('jBoard').innerHTML = CLUES.map(c => `<h2>${esc(c.name)}</h2>`).join('') +
+  setHTML($('jBoard'), CLUES.map(c => `<h2>${esc(c.name)}</h2>`).join('') +
     CLUES[0].rows.map((_, r) => CLUES.map((c, i) => {
       const used = state.J.used.includes(`${i}-${r}`);
       return `<button data-c="${i}" data-r="${r}"${used ? ' disabled' : ''} aria-label="${esc(c.name)} ${points(r)}${used ? ', spelad' : ''}">${used ? '' : points(r)}</button>`;
-    }).join('')).join('');
+    }).join('')).join(''));
 }
 
 function renderClue(o) {
   const [clue, answer] = CLUES[o.c].rows[o.r];
   $('jText').textContent = clue;
   $('jAnswer').textContent = o.shown ? answer : '';
-  const waiting = !o.shown && o.buzz === null && buzzerConns().length;
+  const J = state.J;
+  const waiting = !o.shown && o.buzz === null && J.teams.some((_, i) => phonesIn(i));
   $('jWho').innerHTML = o.shown ? '' : o.buzz !== null ? `<b>${esc(state.J.teams[o.buzz].n)}</b> svarar` : waiting ? 'Vem trycker först?' : '';
   $('jWho').classList.toggle('on', !o.shown && o.buzz !== null);
+  // Medan ett lag svarar finns bara Rätt och Fel att trycka på
+  $('jShow').parentElement.classList.toggle('hide', !o.shown && o.buzz !== null);
   $('jShow').classList.toggle('hide', o.shown);
   $('jBack').classList.toggle('primary', o.shown);
 }
@@ -58,35 +63,31 @@ function canAnswer(i) {
 }
 
 /* ---------- Lagens mobiler ---------- */
-onBuzzers({
-  onJoin: () => { if (state.mode === 'jeopardy') render(); else broadcastJeopardy(); },
-  onBuzz(i) {
-    const o = state.J.open;
-    if (state.mode !== 'jeopardy' || !state.J.teams[i] || !canAnswer(i) || o.shown || o.buzz !== null) return;
-    remember();
-    o.buzz = i;
-    render();
-    pop('jWho');
-  },
+const clueName = o => `${CLUES[o.c].name} ${points(o.r)}`;
+onPhone('jeopardy-buzz', (pid, { clue }) => {
+  const o = state.J.open, i = teamOf(pid);
+  if (state.mode !== 'jeopardy' || !o || clue !== clueName(o) || !state.J.teams[i] || !canAnswer(i) || o.shown || o.buzz !== null) return;
+  remember();
+  o.buzz = i;
+  renderSoon(() => pop('jWho'));
 });
+const phonesIn = i => online().filter(c => c.team === i).length;
 
-export function broadcastJeopardy() {
-  const J = state.J, o = state.mode === 'jeopardy' ? J.open : null;
-  const msg = {
+export function jeopardyView() {
+  const J = state.J, o = J.open;
+  return {
     t: 'jeopardy',
     teams: J.teams,
     st: !o ? 'wait' : o.shown ? 'done' : 'open',
-    clue: o ? `${CLUES[o.c].name} ${points(o.r)}` : '',
+    clue: o ? clueName(o) : '',
     buzz: o ? o.buzz : null,
     tried: o ? o.tried : [],
   };
-  for (const c of buzzerConns()) { try { c.send(msg); } catch (e) { /* anslutningen stängdes nyss */ } }
-  renderPhones();
 }
 
 // Dialogrutan med QR-koden visar hur många mobiler varje lag har anslutit
 export function showBuzzerCode() {
-  const url = buzzerUrl();
+  const url = joinUrl('jeopardy');
   show(`<h2>Skanna och välj lag</h2><div class="sub">Mobilen blir lagets röda knapp. Flera i samma lag kan vara med.</div>
   <div class="qrsmall jqr">${qrSvg(url)}</div><div class="sub jurl">${esc(url.replace(/^https?:\/\//, ''))}</div>
   <div id="jPhones" aria-live="polite"></div>
@@ -97,10 +98,9 @@ export function showBuzzerCode() {
 function renderPhones() {
   const el = $('jPhones');
   if (!el) return;
-  const conns = buzzerConns();
   const status = { connecting: 'Ansluter till nätet…', offline: 'Ingen internetanslutning. Mobilerna kan inte gå med just nu.' }[netStatus()];
   el.innerHTML = status ? `<span class="chip">${status}</span>` : state.J.teams.map((t, i) => {
-    const n = conns.filter(c => c.team === i).length;
+    const n = phonesIn(i);
     return `<span class="chip${n ? ' on' : ''}">${esc(t.n)}: <b>${n} ${n === 1 ? 'mobil' : 'mobiler'}</b></span>`;
   }).join('');
 }

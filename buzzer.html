@@ -2,61 +2,9 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jeopardy – buzzer</title>
-<meta name="theme-color" content="#6A3FC8">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<style>body{opacity:0;transition:opacity .2s}</style>
-<script>
-// Hämtar alltid senaste versionen av appen. GitHub Pages låter webbläsaren
-// spara filer i 10 minuter, så utan detta kan en gammal version ligga kvar.
-(async () => {
-  let v = String(Date.now());
-  try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'play', 'buzzer'];
-  await Promise.all(css.map(n => new Promise(ok => {
-    const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
-    l.onload = l.onerror = ok;
-    document.head.append(l);
-  })));
-  document.body.style.opacity = 1;
-  if (document.readyState === 'loading') await new Promise(ok => addEventListener('DOMContentLoaded', ok));
-  import(`./js/buzzer.js?v=${v}`);
-})();
-setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
-</script>
+<title>Jeopardy</title>
+<!-- Gamla QR-koder och bokmärken: Jeopardy finns numera på samma sida som de andra spelen -->
+<script>location.replace('play.html' + location.search + (location.search ? '&' : '?') + 'g=jeopardy');</script>
 </head>
-<body data-mode="jeopardy">
-<main id="phone">
-  <header class="top">
-    <div class="name">Jeopardy</div>
-    <div id="me" class="me"></div>
-  </header>
-
-  <!-- Välj lag -->
-  <section id="pick" class="screen hide">
-    <h1>Välj ditt lag</h1>
-    <div id="teamList"></div>
-  </section>
-
-  <!-- Status: ansluter eller fel -->
-  <section id="info" class="screen">
-    <h1 id="infoTitle">Ansluter…</h1>
-    <p id="infoText" class="muted">Ett ögonblick.</p>
-  </section>
-
-  <!-- Röda knappen -->
-  <section id="game" class="screen hide">
-    <div id="round" class="song"></div>
-    <button id="buzz" class="buzz" type="button" aria-label="Tryck för att svara" disabled><span id="buzzLbl">TRYCK</span></button>
-    <p id="buzzText" class="status" aria-live="polite"></p>
-    <button id="change" class="link" type="button">Byt lag</button>
-  </section>
-</main>
-</body>
+<body></body>
 </html>

@@ -1,10 +1,13 @@
-// Spelarens mobil: skriv in namn, ta en selfie, anslut till spelledaren och tryck på den röda knappen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101213510';
-import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101213510';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20270101213510';
+// Spelarens mobil, samma sida i alla spel. Spelledarens skärm talar om vilket spel som är igång.
+// Musikquiz och Snillen spekulerar: namn och selfie. Jeopardy: välj lag. Sedan följer mobilen med mellan spelen.
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101220656';
+import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101220656';
+import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101220656';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20270101220656';
+import { startLink, resume, send, linked, session } from './link.js?v=20270101220656';
+import { RELAY } from './relay.js?v=20270101220656';
+import { $, esc, faceKey, setHTML } from './utils.js?v=20270101220656';
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const params = new URLSearchParams(location.search);
 const host = params.get('h');
 const MEKEY = 'nyarsspelet-me';
@@ -13,19 +16,23 @@ const MEKEY = 'nyarsspelet-me';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(MEKEY)); } catch (e) { /* börja om */ }
 if (!me || !me.id) me = { id: 'p' + Math.random().toString(36).slice(2, 10), name: '' };
-// auto = spelaren har tryckt Gå med och ska anslutas igen av sig själv efter omladdning eller tappad kontakt
-if (me.host !== host) me.auto = false;
+// auto = spelaren har tryckt Gå med och ska vara med igen av sig själv efter omladdning eller tappad kontakt
+if (me.host !== host) Object.assign(me, { auto: false, team: null, host });
 const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* ok */ } };
 
-let peer = null, conn = null, retry = null, joined = false;
+let joined = false; // med som spelare
+let shown = '';
+const SCREENS = ['join', 'cam', 'preview', 'info', 'game', 'mind', 'wish', 'pick'];
+// Mitt i namnet eller selfien: avbryt inte för att någon annan går med
+const busy = () => ['join', 'cam', 'preview'].includes(shown);
 
 function screen(id) {
-  ['join', 'cam', 'preview', 'info', 'game', 'mind', 'wish'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  shown = id;
+  SCREENS.forEach(s => $(s).classList.toggle('hide', s !== id));
   $('wishBar').classList.toggle('hide', !(joined && game === 'mind' && ['info', 'mind', 'wish'].includes(id)));
   if (id !== 'cam') stopCamera();
 }
-// Samma sida används i flera spel. Spelledarens skärm talar om vilket som är igång.
-const GAMES = { menu: 'Spelhubben', quiz: 'Musikquiz', mind: 'Snillen spekulerar' };
+const GAMES = { menu: 'Spelhubben', quiz: 'Musikquiz', mind: 'Snillen spekulerar', jeopardy: 'Jeopardy' };
 let game = '';
 function setGame(g) {
   if (g === game || !GAMES[g]) return;
@@ -35,98 +42,113 @@ function setGame(g) {
   document.title = GAMES[g];
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--game').trim();
 }
-const joinMsg = () => ({ t: 'join', id: me.id, name: me.name, face: me.face || null });
 let myColor = PALETTE[0];
-function info(title, text, rename = false, avatar = false) {
-  $('infoAv').innerHTML = avatar ? avatarHTML({ face: me.face, color: myColor, cls: 'idle wave' }) : '';
+function info(title, text, { rename = false, avatar = false, again = false } = {}) {
+  // Rita inte om i onödan, så att figuren kan fortsätta vinka
+  setHTML($('infoAv'), avatar ? avatarHTML({ face: me.face, color: myColor, cls: 'idle wave' }) : '');
   $('infoTitle').textContent = title;
-  $('infoText').innerHTML = text;
+  $('infoText').textContent = text;
   $('rename').classList.toggle('hide', !rename);
-  screen('info');
+  $('again').classList.toggle('hide', !again);
+  if (shown !== 'info') screen('info');
 }
 
 /* ---------- Anslutning ---------- */
-function connect() {
-  clearTimeout(retry);
-  if (!window.Peer) { info('Ingen anslutning', 'Kontrollera att mobilen har internet och ladda om sidan.'); return; }
-  if (!peer || peer.destroyed) {
-    peer = new window.Peer();
-    peer.on('open', dial);
-    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
-    peer.on('error', err => {
-      if (err.type === 'peer-unavailable') info('Hittar inte spelet', 'Spelledarens skärm verkar inte vara öppen. Försöker igen…');
-      else info('Ansluter…', 'Tappade kontakten. Försöker igen…');
-      later();
-    });
-    if (!joined) info('Ansluter…', 'Ett ögonblick.');
+const hello = () => ({ t: 'hello', id: me.id, team: me.team ?? null, name: me.auto ? me.name : '', face: me.auto ? faceKey(me.face) : '' });
+let waitingIn = false; // tryckte på Gå med medan vi anslöt
+let net = 'off', lostAt = Date.now();
+function onState(s) {
+  if (s === 'on') lostAt = Date.now();
+  else if (net === 'on') lostAt = Date.now() - 1200; // var vi inne syns bandet direkt
+  net = s;
+  if (s === 'on' && waitingIn) { waitingIn = false; send({ ...hello(), fresh: 1 }); }
+  if (s === 'taken') { info('Spelet är öppet i en annan flik', 'Vill du spela här i stället?', { again: true }); $('net').classList.add('hide'); return; }
+  drawNet();
+}
+// Ett band högst upp medan kontakten är borta. Skärmen under ligger kvar, så att man inte tappar bort sig.
+function drawNet() {
+  if (!host || net === 'taken') return;
+  const ms = Date.now() - lostAt, off = net !== 'on';
+  const text = net === 'nohost' && ms > 3000 ? 'Hittar inte spelet. Är Spelhubben öppen på tv:n?'
+    : ms > 15000 ? (RELAY ? 'Ingen kontakt. Kolla att mobilen har internet.' : 'Ingen kontakt. Byt till samma wifi som datorn vid tv:n.')
+    : 'Ansluter…';
+  $('net').classList.toggle('hide', !(off && ms >= 1200));
+  $('net').textContent = text;
+  document.body.classList.toggle('off', off && ms >= 1200);
+}
+setInterval(() => { if (net !== 'on') drawNet(); }, 500);
+
+/* ---------- Meddelanden från spelledarens skärm ---------- */
+function onMessage(m) {
+  if (m.t === 'face?') { send({ t: 'face', face: me.face || null }); return; }
+  if (m.t === 'removed' || m.t === 'reset') {
+    joined = false; me.auto = false; saveMe();
+    showJoin(m.t === 'reset' ? 'Nytt spel!' : 'Du är inte med längre', 'Tryck på Nästa för att gå med igen.');
     return;
   }
-  if (peer.open) dial();
-}
-function later() { clearTimeout(retry); retry = setTimeout(connect, 2500); }
-
-function dial() {
-  if (conn) { try { conn.close(); } catch (e) { /* ok */ } }
-  const c = peer.connect(host, { reliable: true });
-  conn = c;
-  const timeout = setTimeout(() => { if (!c.open) later(); }, 8000);
-  c.on('open', () => {
-    clearTimeout(timeout);
-    if (me.auto) c.send(joinMsg());
-    else showJoin();
-  });
-  c.on('data', onMessage);
-  c.on('close', () => {
-    if (conn !== c) return;
-    if (joined) info('Tappade kontakten', 'Försöker ansluta igen…');
-    later();
-  });
-}
-
-/* ---------- Meddelanden från spelledaren ---------- */
-function onMessage(m) {
-  if (!m || typeof m !== 'object') return;
-  if (m.t === 'removed') { joined = false; me.auto = false; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från spelet.', true); return; }
-  if (m.t === 'reset') { joined = false; me.auto = false; saveMe(); showJoin('Nytt spel!', 'Tryck på Gå med för att vara med igen.'); return; }
-  if (m.t === 'full') { info('Fullt', 'Spelet har redan max antal spelare.'); return; }
   if (m.t === 'mind-wished') { wished(m); return; }
+  if (m.t === 'jeopardy') {
+    setGame('jeopardy');
+    drawJeopardy(m);
+    return;
+  }
+  if (m.t === 'who') return who(m);
   if (m.t !== 'state' && m.t !== 'mind') return;
   joined = true;
-  setGame(m.t === 'mind' ? 'mind' : m.g || 'quiz');
+  setGame(m.t === 'mind' ? 'mind' : m.g);
   if (m.color) myColor = m.color;
   $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.t === 'state' && m.rank ? ` · ${m.rank} plats` : ''}`;
-
   if (m.st === 'lobby') {
     lobbyMind();
-    // Rita inte om avataren i onödan, så att den kan fortsätta vinka
-    if (m.t === 'mind' && !$('wish').classList.contains('hide')) return; // mitt i ett önsketema
-    const key = `${game} ${m.name}`;
-    if ($('info').classList.contains('hide') || $('infoTitle').dataset.lobby !== key) {
-      info(`Hej ${esc(m.name)}!`, 'Du är med. Titta på den stora skärmen och vänta tills spelledaren startar spelet.', true, true);
-      $('infoTitle').dataset.lobby = key;
-    }
+    if (busy() || (m.t === 'mind' && shown === 'wish')) return;
+    info(`Hej ${m.name}!`, game === 'menu' ? 'Du är med. Vänta på nästa spel.' : 'Du är med. Spelet startar på tv:n.', { rename: true, avatar: true });
+    if (game === 'mind') screen('info'); // visar knappen för önsketeman
     return;
   }
-  $('infoTitle').dataset.lobby = '';
   if (m.t === 'mind') { drawMind(m, myColor, me.face); return; }
+  drawQuiz(m);
+}
 
+// Skärmen känner inte igen mobilen som spelare
+function who(m) {
+  joined = false;
+  $('me').innerHTML = '';
+  if (me.auto && m.full) { setGame(m.g); info('Det är fullt', 'Spelet har redan så många spelare som får plats.'); return; }
+  if (busy()) { if (m.g !== 'menu') setGame(m.g); return; }
+  setGame(m.g);
+  if (m.g === 'menu') info('Du är ansluten', 'Vänta på nästa spel.'); else showJoin();
+}
+
+/* ---------- Musikquiz ---------- */
+// Ett tryck räknas som på väg i tre sekunder. Bröts kontakten just då skickas det en gång till.
+function pressOnWay(p, key, again) {
+  if (!p || p.key !== key || Date.now() - p.at > 8000) return false;
+  if (p.session !== session()) { p.session = session(); p.at = Date.now(); again(); }
+  return Date.now() - p.at < 3000;
+}
+let quiz = null, pressed = null;
+function drawQuiz(m) {
+  quiz = m;
+  if (m.st !== 'open') pressed = null;
+  // Trycket är på väg: visa inte en ny knapp bara för att någon annan hann gå med eller trycka
+  const sent = pressOnWay(pressed, m.song, pressQuiz);
   screen('game');
+  $('change').classList.add('hide');
   $('song').textContent = `Låt ${m.song}`;
-  const btn = $('buzz'), txt = $('buzzText'), lbl = $('buzzLbl');
+  const btn = $('buzz'), txt = $('buzzText'), was = btn.dataset.st;
+  btn.dataset.st = m.st;
   btn.classList.toggle('first', m.st === 'answer');
-  btn.disabled = m.st !== 'open';
-  lbl.textContent = m.st === 'answer' ? 'DIN TUR' : 'TRYCK';
-  // Hur snabbt man tryckte: "Du tryckte näst först", "Du tryckte som nummer 3" …
-  const pressed = m.order === 1 ? 'Du tryckte först' : m.order === 2 ? 'Du tryckte näst först' : `Du tryckte som nummer <b>${m.order}</b>`;
-  const timed = m.order ? `${pressed}${m.time ? ` (${esc(m.time)})` : ''}.` : '';
-  txt.innerHTML = {
-    open: m.answering ? `<b>${esc(m.answering)}</b> svarar. Tryck för att stå på tur!` : 'Tryck först när du kan låten!',
-    answer: `Du var först${m.time ? ` (${esc(m.time)})` : ''}! Svara högt nu.`,
-    queued: `${timed}<br>${m.pos === 1 ? 'Du är näst på tur.' : `Du står på tur som nummer <b>${m.pos}</b>.`}`,
-    used: `${timed}<br>Du har svarat på den här låten.`,
-    done: `${timed ? timed + '<br>' : ''}Låten är klar. Vänta på nästa.`,
-  }[m.st] || '';
-  if (m.st === 'answer' && navigator.vibrate) navigator.vibrate([80, 40, 80]);
+  btn.disabled = m.st !== 'open' || sent;
+  $('buzzLbl').textContent = { open: 'TRYCK', answer: 'DIN TUR' }[m.st] || 'VÄNTA';
+  const timed = m.order ? `Du tryckte som nummer <b>${m.order}</b>${m.time ? ` (${esc(m.time)})` : ''}.` : '';
+  setHTML(txt, sent ? 'Skickat!' : {
+    open: m.answering ? `<b>${esc(m.answering)}</b> svarar. Tryck för att stå på tur!` : 'Tryck när du kan låten!',
+    answer: 'Svara högt nu!',
+    queued: m.pos === 1 ? 'Du är näst på tur.' : `Du är nummer <b>${m.pos}</b> på tur.`,
+    used: 'Du har redan svarat på den här låten.',
+    done: `${timed ? timed + '<br>' : ''}Vänta på nästa låt.`,
+  }[m.st] || '');
+  if (m.st === 'answer' && was !== 'answer') navigator.vibrate?.([80, 40, 80]);
 }
 
 /* ---------- Röda knappen ---------- */
@@ -134,12 +156,21 @@ function onMessage(m) {
 $('buzz').addEventListener('pointerdown', e => {
   e.preventDefault();
   const btn = $('buzz');
-  if (btn.disabled || !conn?.open) return;
-  conn.send({ t: 'buzz' });
+  if (btn.disabled || !linked()) return;
+  const redraw = game === 'jeopardy' ? pressJeopardy() : pressQuiz();
+  if (!redraw) return;
   btn.disabled = true;
+  $('buzzText').__html = null;
   $('buzzText').textContent = 'Skickat!';
-  if (navigator.vibrate) navigator.vibrate(40);
+  navigator.vibrate?.(40);
+  // Kom trycket aldrig fram får man knappen tillbaka
+  setTimeout(redraw, 3050);
 });
+function pressQuiz() {
+  if (!send({ t: 'buzz', song: quiz.song })) return null;
+  pressed = { key: quiz.song, at: Date.now(), session: session() };
+  return () => { if (game === 'quiz' && shown === 'game' && quiz.st === 'open') drawQuiz(quiz); };
+}
 
 /* ---------- Namn ---------- */
 function showJoin(title = 'Vad heter du?', hint = '') {
@@ -164,21 +195,26 @@ $('join').addEventListener('submit', e => {
 async function openCamera() {
   screen('cam');
   $('camMsg').textContent = '';
-  $('camHelp').classList.add('hide');
+  $('camRetry').classList.add('hide');
+  $('snap').classList.remove('hide');
   $('snap').disabled = true;
   try {
     await startCamera($('video'));
+    if (shown !== 'cam') { stopCamera(); return; } // hoppade över medan kameran startade
     $('snap').disabled = false;
   } catch (e) {
-    $('camMsg').textContent = 'Kameran gick inte att öppna. Tillåt kameran för den här sidan och försök igen, eller fortsätt med en tecknad figur.';
-    $('camHelp').classList.remove('hide');
+    $('camMsg').textContent = 'Kameran gick inte att öppna. Tillåt kameran och försök igen, eller hoppa över bilden.';
+    $('snap').classList.add('hide');
+    $('camRetry').classList.remove('hide');
   }
 }
 $('snap').onclick = async () => {
   $('snap').disabled = true;
   $('camMsg').textContent = 'Klipper ut ansiktet…';
   try {
-    me.face = await snap($('video'));
+    const face = await snap($('video'));
+    if (shown !== 'cam') return;
+    me.face = face;
     saveMe();
     showPreview();
   } catch (e) {
@@ -196,23 +232,29 @@ function showPreview() {
 }
 $('retake').onclick = openCamera;
 $('useFace').onclick = () => {
-  me.auto = true; me.host = host; saveMe();
-  if (conn?.open) conn.send(joinMsg());
-  else connect();
+  me.auto = true; saveMe();
+  info('Ansluter…', 'Ett ögonblick.');
+  waitingIn = !send({ ...hello(), fresh: 1 }); // utan kontakt just nu skickas det så fort vi är inne
 };
 $('rename').onclick = () => showJoin();
+$('again').onclick = () => { info('Ansluter…', 'Ett ögonblick.'); lostAt = Date.now(); net = 'off'; resume(); };
 
 // Håll skärmen tänd medan man spelar
 async function keepAwake() { try { await navigator.wakeLock?.request('screen'); } catch (e) { /* stöds inte */ } }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  keepAwake();
-  if (me.auto && !conn?.open) connect();
-});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
 
 /* ---------- Start ---------- */
-setGame(params.get('g') || 'quiz');
-initMind({ screen, send: m => { if (!conn?.open) return false; conn.send(m); return true; } });
-if (!host) info('Skanna QR-koden', 'Öppna den här sidan genom att skanna QR-koden på spelledarens skärm.');
-else if (me.auto) { keepAwake(); connect(); }
-else showJoin();
+const first = params.get('g') || 'quiz';
+setGame(first);
+initMind({ screen, send });
+initJeopardy({
+  screen, send, session, pressOnWay,
+  team: () => me.team,
+  setTeam: i => { me.team = i; saveMe(); keepAwake(); send({ t: 'team', team: i }); },
+});
+if (!host) info('Skanna QR-koden', 'Öppna den här sidan genom att skanna QR-koden på tv:n.');
+else {
+  if (me.auto || first === 'jeopardy') { keepAwake(); info('Ansluter…', 'Ett ögonblick.'); } else showJoin();
+  // Ansluter redan medan man skriver namnet, så att man är inne direkt när man är klar
+  startLink({ host, hello, onMessage, onState });
+}

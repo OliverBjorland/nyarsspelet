@@ -1,4 +1,5 @@
 // Speldata och sparande i webbläsaren (localStorage).
+import { faceKey } from './utils.js?v=20270101220656';
 
 export const MAX_TEAMS = 6;
 export const MIN_TEAMS = 2;
@@ -14,6 +15,7 @@ const WKEY = 'nyarsspelet-hjul-v1';
 const KKEY = 'nyarsspelet-kort-v1';
 const JKEY = 'nyarsspelet-jeopardy-v1';
 const GKEY = 'spelhubben-snillen-v1';
+const FKEY = 'spelhubben-bilder-v1';
 const MKEY = 'nyarsleken-mode-v1';
 
 // Poängtavla: lag med namn (n) och poäng (t). log är poängen i den ordning de gavs, för Ångra.
@@ -53,20 +55,35 @@ export const freshMind = () => ({
 // mode = 'menu' | 'lek' | 'quiz' | 'wheel' | 'deck' | 'jeopardy' | 'mind'
 export const state = { S: null, Q: null, W: null, K: null, J: null, G: null, mode: 'menu' };
 
+// Skriver bara det som har ändrats sedan sist. Selfierna är stora och ligger för sig,
+// så att varje poäng och tryck går fort att spara.
+const written = {};
+function put(key, text) {
+  if (written[key] === text) return;
+  localStorage.setItem(key, text);
+  written[key] = text;
+}
+let facesSig = '';
 export function save() {
+  const { S, Q, W, K, J, G, mode } = state;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state.S));
-    localStorage.setItem(QKEY, JSON.stringify(state.Q));
-    localStorage.setItem(WKEY, JSON.stringify(state.W));
-    localStorage.setItem(KKEY, JSON.stringify(state.K));
-    localStorage.setItem(JKEY, JSON.stringify(state.J));
-    localStorage.setItem(GKEY, JSON.stringify(state.G));
-    localStorage.setItem(MKEY, state.mode);
+    put(KEY, JSON.stringify(S));
+    put(QKEY, JSON.stringify({ ...Q, p: Q.p.map(({ face, ...p }) => p) }));
+    put(WKEY, JSON.stringify(W));
+    put(KKEY, JSON.stringify(K));
+    put(JKEY, JSON.stringify(J));
+    put(GKEY, JSON.stringify(G));
+    put(MKEY, mode);
+    const sig = Q.p.map(p => p.id + faceKey(p.face)).join();
+    if (sig !== facesSig) {
+      localStorage.setItem(FKEY, JSON.stringify(Object.fromEntries(Q.p.filter(p => p.face).map(p => [p.id, p.face]))));
+      facesSig = sig;
+    }
   } catch (e) { /* privat läge eller fullt minne: spelet fungerar ändå */ }
 }
 
 export function load() {
-  let S = null, Q = null, W = null, K = null, J = null, G = null, mode = null;
+  let S = null, Q = null, W = null, K = null, J = null, G = null, mode = null, faces = null;
   try {
     S = JSON.parse(localStorage.getItem(KEY));
     Q = JSON.parse(localStorage.getItem(QKEY));
@@ -75,9 +92,11 @@ export function load() {
     J = JSON.parse(localStorage.getItem(JKEY));
     G = JSON.parse(localStorage.getItem(GKEY));
     mode = localStorage.getItem(MKEY);
+    faces = JSON.parse(localStorage.getItem(FKEY));
   } catch (e) { /* trasig data: börja om */ }
   state.S = S && Array.isArray(S.teams) && Array.isArray(S.log) ? S : freshLek();
   state.Q = Q && Q.p && Q.b ? Q : freshQuiz();
+  for (const p of state.Q.p) p.face ??= faces?.[p.id] ?? null;
   state.W = W && Array.isArray(W.used) ? W : freshWheel();
   state.K = K && Array.isArray(K.order) && Number.isInteger(K.i) && K.i >= 0 ? K : freshDeck();
   // Första gången spelar samma lag som på poängtavlan

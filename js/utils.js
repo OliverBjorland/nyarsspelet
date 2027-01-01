@@ -34,6 +34,17 @@ export function pop(id) {
   el.classList.add('pop');
 }
 
+// Kort kännetecken för en selfie, så att mobilen bara behöver skicka bilden när den är ny
+export const faceKey = face => (face ? face.length + face.slice(-16) : '');
+
+// Ritar bara om när något har ändrats. Annars kan en knapp bytas ut precis när man trycker på den.
+export function setHTML(el, html) {
+  if (el.__html === html) return false;
+  el.innerHTML = html;
+  el.__html = html;
+  return true;
+}
+
 // Lagets eller spelarens poäng räknas bara som ledning om någon är ensam bäst och har mer än 0
 export function leaderScore(scores) {
   const max = Math.max(0, ...scores);
