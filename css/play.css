@@ -20,7 +20,7 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 #join input { font-size: 22px; text-align: center; min-height: 60px; max-width: 360px; }
 #join button, button.big { font-size: 22px; min-height: 62px; width: 100%; max-width: 360px; }
 button.link { background: none; border: none; color: var(--mute); text-decoration: underline; }
-.song { font-size: 20px; font-weight: 600; color: var(--mute); }
+.song { min-height: 1.5em; font-size: 20px; font-weight: 600; color: var(--mute); }
 
 /* Den röda knappen */
 .buzz {
@@ -55,3 +55,11 @@ button.link { background: none; border: none; color: var(--mute); text-decoratio
 .avstage { display: flex; justify-content: center; }
 .avstage:empty { display: none; }
 .avstage .av { --s: min(42vw, 26dvh, 190px); }
+
+/* Bandet medan kontakten är borta. Ligger ovanpå sidhuvudet, så att inga knappar flyttar sig när det kommer. */
+#net { position: fixed; inset: 0 0 auto; z-index: 5; min-height: 72px; display: grid; place-items: center; background: var(--ink); color: #fff; padding: 12px 20px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.3; }
+body.off #buzz { background: #C3C8D1; color: #565D69; box-shadow: 0 16px 0 #A4AAB5; pointer-events: none; }
+
+/* Jeopardy: valet av lag */
+#teamList { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; }
+#teamList button { min-height: 64px; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }

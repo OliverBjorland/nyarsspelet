@@ -1,11 +1,12 @@
 // Snillen spekulerar i mobilen: skriv svaret, se vilka som tänkte lika och önska teman.
-import { avatarHTML } from './avatar.js?v=20270101213510';
+import { avatarHTML } from './avatar.js?v=20270101220656';
+import { $ } from './utils.js?v=20270101220656';
 
-const $ = id => document.getElementById(id);
 const clean = s => s.replace(/\s+/g, ' ').trim();
 let screen, send; // från play.js
 let m = null, look = {}; // senaste läget från tv:n, och den egna figuren
 let round = '', editing = false, buzzed = '';
+let sent = null; // { key, text, at } svaret som skickats härifrån
 const wishing = () => !$('wish').classList.contains('hide');
 let end = 0; // när tiden är slut, enligt mobilens egen klocka
 
@@ -14,6 +15,11 @@ export function initMind(o) { ({ screen, send } = o); }
 export function drawMind(msg, color, face) {
   m = msg; look = { color, face };
   const key = `${m.n} ${m.tema}`;
+  // Svaret kan vara på väg, eller ha försvunnit när kontakten bröts. Då skickas det igen.
+  if (sent && sent.key === key && m.mine !== sent.text && ['write', 'closed'].includes(m.st)) {
+    if (Date.now() - sent.at > 1500 && post(sent.text)) sent.at = Date.now();
+    m.mine = sent.text;
+  }
   if (key !== round) { round = key; editing = false; $('mAns').value = m.mine; }
   end = performance.now() + m.left;
   // Tiden är ute: skicka det som redan är skrivet
@@ -60,8 +66,10 @@ setInterval(bar, 200);
 function submit() {
   const text = clean($('mAns').value);
   if (!text || text === m.mine) return !!text;
-  return send({ t: 'mind-answer', n: m.n, tema: m.tema, text });
+  sent = { key: round, text, at: post(text) ? Date.now() : 0 };
+  return true;
 }
+const post = text => send({ t: 'mind-answer', n: m.n, tema: m.tema, text });
 $('mForm').addEventListener('submit', e => {
   e.preventDefault();
   if (!submit()) return;

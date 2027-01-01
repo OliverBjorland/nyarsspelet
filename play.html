@@ -6,17 +6,21 @@
 <title>Spelhubben – gå med</title>
 <meta name="theme-color" content="#C92A63">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<style>body{opacity:0;transition:opacity .2s}</style>
+<link rel="preload" href="lib/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="lib/peerjs.min.js"></script>
+<style>body{visibility:hidden}</style>
 <script>
 // Hämtar alltid senaste versionen av appen. GitHub Pages låter webbläsaren
 // spara filer i 10 minuter, så utan detta kan en gammal version ligga kvar.
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
+  // Hämta alla moduler på en gång i stället för en i taget, det märks på mobildata
+  for (const n of ['play', 'link', 'relay', 'avatar', 'playmind', 'playjeopardy', 'selfie', 'utils']) {
+    const l = document.createElement('link');
+    l.rel = 'modulepreload'; l.href = `js/${n}.js?v=${v}`;
+    document.head.append(l);
+  }
   const css = ['base', 'avatar', 'play', 'play-mind'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
@@ -24,11 +28,11 @@
     l.onload = l.onerror = ok;
     document.head.append(l);
   })));
-  document.body.style.opacity = 1;
   if (document.readyState === 'loading') await new Promise(ok => addEventListener('DOMContentLoaded', ok));
-  import(`./js/play.js?v=${v}`);
+  // Sidan visas först när knapparna fungerar, annars går ett snabbt tryck förlorat
+  try { await import(`./js/play.js?v=${v}`); } finally { document.body.style.visibility = 'visible'; }
 })();
-setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
+setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'; }, 6000);
 </script>
 </head>
 <body data-mode="quiz">
@@ -37,6 +41,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <div class="name" id="gameName">Musikquiz</div>
     <div id="me" class="me"></div>
   </header>
+  <div id="net" class="hide" role="status"></div>
 
   <!-- Skriv namn -->
   <form id="join" class="screen hide">
@@ -53,10 +58,8 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <div class="camwrap"><video id="video" playsinline autoplay muted></video><div class="oval"></div></div>
     <button id="snap" class="primary big" type="button" disabled>Ta bild</button>
     <p id="camMsg" class="status"></p>
-    <div id="camHelp" class="row hide">
-      <button id="camRetry" type="button">Försök igen</button>
-      <button id="noCam" type="button">Fortsätt med tecknad figur</button>
-    </div>
+    <button id="camRetry" class="primary big hide" type="button">Försök igen</button>
+    <button id="noCam" class="link" type="button">Hoppa över bilden</button>
   </section>
 
   <!-- Förhandsvisning av avataren -->
@@ -75,6 +78,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <h1 id="infoTitle"></h1>
     <p id="infoText" class="muted"></p>
     <button id="rename" class="link hide" type="button">Byt namn</button>
+    <button id="again" class="primary big hide" type="button">Spela här</button>
   </section>
 
   <!-- Snillen spekulerar: svara på temat, skickat svar och resultat -->
@@ -99,13 +103,20 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <p id="wMsg" class="status" aria-live="polite"></p>
   </form>
 
-  <!-- Röda knappen -->
+  <!-- Jeopardy: välj lag -->
+  <section id="pick" class="screen hide">
+    <h1>Vilket lag är du med i?</h1>
+    <div id="teamList"></div>
+  </section>
+
+  <!-- Röda knappen: Musikquiz och Jeopardy -->
   <section id="game" class="screen hide">
     <div id="song" class="song"></div>
     <button id="buzz" class="buzz" type="button" aria-label="Tryck för att svara">
       <span id="buzzLbl">TRYCK</span>
     </button>
-    <p id="buzzText" class="status"></p>
+    <p id="buzzText" class="status" aria-live="polite"></p>
+    <button id="change" class="link hide" type="button">Byt lag</button>
   </section>
   <footer id="wishBar" class="hide"><button id="wishBtn" type="button">Önska ett tema</button></footer>
 </main>

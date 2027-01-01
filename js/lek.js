@@ -1,8 +1,8 @@
 // Poängtavla: lag med poäng, inget mer. Passar till vilken lek som helst.
-import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101213510';
-import { $, esc, crown, leaderScore } from './utils.js?v=20270101213510';
-import { render, show, hide } from './ui.js?v=20270101213510';
-import { blocks, flipBlocks } from './flip.js?v=20270101213510';
+import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101220656';
+import { $, esc, crown, leaderScore } from './utils.js?v=20270101220656';
+import { render, show, hide } from './ui.js?v=20270101220656';
+import { blocks, flipBlocks } from './flip.js?v=20270101220656';
 
 let shown = []; // poängen som syns nu, så att bara ändrade siffror vänds
 

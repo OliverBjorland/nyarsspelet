@@ -52,6 +52,7 @@
 .jnote { color: var(--text); font-size: 15px; font-weight: 600; min-height: 1.5em; }
 .jteam.answering .jnote { color: var(--ink); }
 .jbtns { display: flex; gap: 8px; margin-top: 4px; }
+.jbtns.off { visibility: hidden; }
 .jbtns button { flex: 1; font-weight: 700; padding-inline: 6px; }
 /* Dialogrutan med QR-koden */
 .jqr { width: min(320px, 40vh); }

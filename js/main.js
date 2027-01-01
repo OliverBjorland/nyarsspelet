@@ -1,21 +1,21 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20270101213510';
-import { $, icon } from './utils.js?v=20270101213510';
-import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101213510';
-import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101213510';
+import { state, load } from './state.js?v=20270101220656';
+import { $, icon } from './utils.js?v=20270101220656';
+import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101220656';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101220656';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20270101213510';
-import { openSettings } from './settings.js?v=20270101213510';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101213510';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101213510';
+} from './quiz.js?v=20270101220656';
+import { openSettings } from './settings.js?v=20270101220656';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101220656';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101220656';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20270101213510';
+} from './jeopardy.js?v=20270101220656';
 
-import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101213510';
+import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101220656';
 
 // Farliga knappar kräver två klick så att ingen nollställer av misstag
 function sure(b) {
@@ -35,6 +35,7 @@ box().addEventListener('click', e => {
   if (b.dataset.mind) { setMind(b.dataset.mind); openSettings(); return box().querySelector(`[data-mind="${b.dataset.mind}"]`).focus(); }
   if (b.dataset.t) { setTimer(+b.dataset.t); openSettings(); return box().querySelector(`[data-t="${b.dataset.t}"]`).focus(); }
   switch (b.dataset.act) {
+    case 'takeOver': delete overlay().dataset.lock; hide(); return location.reload();
     case 'close': return hide();
     case 'final': return final();
     case 'addTeam': return state.mode === 'jeopardy' ? addJeopardyTeam() : addTeam();
@@ -63,7 +64,7 @@ box().addEventListener('click', e => {
 // Randomizer: egen tid för timern
 box().addEventListener('change', e => { if (e.target.id === 'timerOwn') { setTimer(+e.target.value); openSettings(); } });
 // Klick utanför rutan stänger den
-overlay().addEventListener('click', e => { if (e.target === overlay()) hide(); });
+overlay().addEventListener('click', e => { if (e.target === overlay() && !overlay().dataset.lock) hide(); });
 
 // Poängtavla: poängknappar på lagkorten
 $('teams').addEventListener('click', e => {
@@ -129,7 +130,7 @@ function fullscreen() {
 // Hur många i rummet: pilarna (eller en presentationskontroll) bläddrar.
 // Jeopardy: 1–6 är rätt svar, Shift + siffra är fel svar, U ångrar och Esc går till spelplanen.
 addEventListener('keydown', e => {
-  if (isOpen()) { if (e.key === 'Escape') hide(); return; }
+  if (isOpen()) { if (e.key === 'Escape' && !overlay().dataset.lock) hide(); return; }
   if (state.mode === 'deck') {
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flip(1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip(-1); }

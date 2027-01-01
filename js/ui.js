@@ -1,12 +1,13 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20270101213510';
-import { $ } from './utils.js?v=20270101213510';
-import { renderLek, finalLek } from './lek.js?v=20270101213510';
-import { renderWheel } from './wheel.js?v=20270101213510';
-import { renderDeck } from './deck.js?v=20270101213510';
-import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101213510';
-import { renderMind, finalMind } from './mind.js?v=20270101213510';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101213510';
+import { state, save, MAX_PLAYERS } from './state.js?v=20270101220656';
+import { $ } from './utils.js?v=20270101220656';
+import { renderLek, finalLek } from './lek.js?v=20270101220656';
+import { renderWheel } from './wheel.js?v=20270101220656';
+import { renderDeck } from './deck.js?v=20270101220656';
+import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101220656';
+import { renderMind, mindViews, finalMind } from './mind.js?v=20270101220656';
+import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101220656';
+import { online, sync } from './host.js?v=20270101220656';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',
@@ -38,9 +39,37 @@ export function render() {
   if (m === 'wheel') renderWheel();
   if (m === 'deck') renderDeck();
   if (m === 'jeopardy') renderJeopardy();
-  broadcastJeopardy();
-  if (m === 'quiz') renderQuiz(); else if (m === 'mind') renderMind(); else broadcast();
+  if (m === 'quiz') renderQuiz();
+  if (m === 'mind') renderMind();
+  syncPhones();
   save();
+}
+
+// Skickar läget till alla mobiler som är anslutna
+export function syncPhones() {
+  const m = state.mode, all = online();
+  if (!all.length) return;
+  if (m === 'jeopardy') { const v = jeopardyView(); all.forEach(c => sync(c.pid, v)); return; }
+  const view = m === 'mind' ? mindViews() : quizViews();
+  const who = { t: 'who', g: m === 'mind' || m === 'quiz' ? m : 'menu', full: state.Q.p.length >= MAX_PLAYERS };
+  all.forEach(c => sync(c.pid, view[c.pid] || who));
+}
+
+// För det som kommer från mobilerna. Kommer mycket på en gång ritas skärmen bara en gång,
+// och aldrig mitt i ett klick, för då skulle knappen bytas ut under muspekaren.
+let soon = null, downAt = 0;
+const after = [];
+addEventListener('pointerdown', () => { downAt = Date.now(); }, true);
+for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { downAt = 0; }), true);
+export function renderSoon(fn) {
+  if (fn) after.push(fn);
+  soon ??= setTimeout(run);
+}
+function run() {
+  if (downAt && Date.now() - downAt < 1500) { soon = setTimeout(run, 30); return; }
+  soon = null;
+  render();
+  after.splice(0).forEach(f => f());
 }
 
 /* ---------- Dialogruta ---------- */

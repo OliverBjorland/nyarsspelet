@@ -11,13 +11,20 @@ Sex spel:
 - **Jeopardy** – sex kategorier om året 2026 med fem rutor var, 100–500 poäng, för 2–6 lag. Lagen skannar en QR-kod och får en röd knapp i mobilen. Klicka på en ruta för att visa ledtråden. Laget som trycker först svarar. **Rätt** ger laget poängen och visar svaret, **Fel** drar av poängen och de andra lagen får försöka. Laget som svarade rätt väljer nästa ruta. En ruta som öppnats av misstag går att stänga och spela senare. Frågorna ligger i `js/clues.js`. Spelledaren öppnar `facit.html` i sin egen mobil för att se alla svar.
 - **Snillen spekulerar** – alla får samma tema och skriver i mobilen det de tror att flest andra skriver. Vid avslöjandet samlas de som tänkt lika under samma tankebubbla, och var och en får 1 poäng för varje annan med samma svar. Spelledaren trycker på bubblor som betyder samma sak för att slå ihop dem, eller stryker ett svar. Klockan pausas med ett tryck. Det som är skrivet men inte skickat när tiden är slut följer med. Färdiga teman ligger i `js/themes.js` i två högar, Vardag och Fest, och ett tema kommer inte tillbaka förrän alla har använts. Spelarna kan önska teman i mobilen när som helst, och ett önsketema kommer högst varannan gång. Resultatet kan läggas till på Poängtavlan om alla får plats. Spelarna är desamma som i Musikquiz, så ingen behöver gå med två gånger.
 
-I musikquizet tar varje spelare en selfie när de går med. Ansiktet klipps ut i mobilen (Googles MediaPipe, körs lokalt i webbläsaren) och blir huvudet på en egenritad figur. Bilden skickas bara direkt till spelledarens dator, sparas aldrig på någon server och raderas vid Nollställ. Nekar man kameran får man en tecknad figur. Spelledarens skärm visar ett stapeldiagram där topp 3 står med sina figurer, med animationer. Den som kommer ikapp eller går om ledaren ger sig på ledaren med en slumpad attack (gummiarm med klubba, atombomb, bulldozer, rivningskula, städ, UFO, blixt, jättefinger, kanon, bananskal eller gräddtårta), och den som får poäng firar med en slumpad vinnaranimation (skutt, volt, dab, muskler, solglasögon, tornado, diskokula, gitarrsolo, raketryggsäck, breakdance, champagne eller fyrverkeri). Dessutom: krona, strålkastare, regnmoln, knuffar vid delad ledning, dans vid ny låt, ökenbuske för den som ligger sist och prispall på slutet.
+I musikquizet tar varje spelare en selfie när de går med. Ansiktet klipps ut i mobilen (Googles MediaPipe, körs lokalt i webbläsaren) och blir huvudet på en egenritad figur. Bilden skickas bara till spelledarens dator, sparas aldrig på någon server och raderas vid Nollställ. Nekar man kameran får man en tecknad figur. Spelledarens skärm visar ett stapeldiagram där topp 3 står med sina figurer, med animationer. Den som kommer ikapp eller går om ledaren ger sig på ledaren med en slumpad attack (gummiarm med klubba, atombomb, bulldozer, rivningskula, städ, UFO, blixt, jättefinger, kanon, bananskal eller gräddtårta), och den som får poäng firar med en slumpad vinnaranimation (skutt, volt, dab, muskler, solglasögon, tornado, diskokula, gitarrsolo, raketryggsäck, breakdance, champagne eller fyrverkeri). Dessutom: krona, strålkastare, regnmoln, knuffar vid delad ledning, dans vid ny låt, ökenbuske för den som ligger sist och prispall på slutet.
 
 Allt sparas i webbläsaren, så inget försvinner om sidan laddas om. Även telefonerna ansluter igen av sig själva.
 
 ## Så fungerar realtiden
 
-Telefonerna pratar direkt med spelledarens dator via WebRTC med biblioteket [PeerJS](https://peerjs.com). PeerJS gratis molntjänst används bara för att telefonerna ska hitta datorn, så inget konto eller egen server behövs. Spelledarens sida måste vara öppen under hela quizet, eftersom det är där all poäng hålls.
+Mobilerna når spelledarens skärm på två sätt, och appen väljer själv:
+
+1. **Egen förmedlingsserver** (mappen `relay/`, gratis på Cloudflare). Mobil och dator ansluter båda till servern, som skickar meddelandena vidare. Det fungerar på alla nät, även mobildata. Adressen står i `js/relay.js`. Är den tom används bara väg 2.
+2. **Direkt** via WebRTC med biblioteket [PeerJS](https://peerjs.com). PeerJS gratis molntjänst används för att mobilen ska hitta datorn. Det fungerar oftast på samma wifi, men ofta inte på mobildata.
+
+Mobilen hör av sig var 1,5:e sekund (`js/link.js`). Bryts kontakten visas ett band högst upp, och den ansluter igen av sig själv. Ett tryck eller svar som försvann just då skickas igen. Spelledarens sida (`js/host.js`) måste vara öppen under hela spelet, eftersom det är där alla poäng finns. Öppnas den i två flikar tar den senaste över.
+
+Mobilerna använder en och samma sida, `play.html`, i alla spel och följer med när spelledaren byter spel. Spelledarens skärm skickar hela läget till varje mobil när något har ändrats (`syncPhones` i `js/ui.js`).
 
 ## Grafisk profil
 
@@ -35,7 +42,7 @@ Nytt spel: lägg till en färgrad i `css/base.css`, en ruta i `index.html` namne
 ```
 index.html        Spelledarens skärm (skärmdelas till tv:n)
 play.html         Spelarens mobil (öppnas via QR-koden)
-buzzer.html       Lagens mobil i Jeopardy (öppnas via QR-koden)
+buzzer.html       Gammal adress, skickar vidare till play.html
 facit.html        Spelledarens facit till Jeopardy (öppnas i den egna mobilen)
 favicon.svg       Ikon i fliken
 css/
@@ -52,7 +59,6 @@ css/
   deck.css        Hur många i rummet: kortleken
   jeopardy.css    Jeopardy: spelplan, ledtråd och poäng
   mind.css        Snillen spekulerar: tema, tankebubblor
-  buzzer.css      Lagens mobil i Jeopardy
   facit.css       Facit till Jeopardy
   play.css        Spelarens mobil
   play-mind.css   Snillen spekulerar i mobilen
@@ -71,9 +77,11 @@ js/
   clues.js        Jeopardy: kategorierna och frågorna
   mind.js         Snillen spekulerar: teman, grupper och poäng
   themes.js       Snillen spekulerar: de färdiga temana
-  buzzer.js       Jeopardy: lagens röda knapp i mobilen
+  playjeopardy.js Jeopardy i mobilen: välj lag och röda knappen
   facit.js        Jeopardy: spelledarens facit
   host.js         Nätverk på spelledarens dator
+  link.js         Nätverk i mobilen: ansluter, märker avbrott och ansluter igen
+  relay.js        Adressen till förmedlingsservern
   avatar.js       Avatarfiguren (selfie + egenritad kropp)
   chart.js        Stapeldiagrammet
   fx.js           Animationerna
@@ -83,6 +91,8 @@ js/
   play.js         Spelarens mobil
   playmind.js     Snillen spekulerar i mobilen: svar och önsketeman
   utils.js        Små hjälpfunktioner
+lib/              PeerJS, QR-koder och typsnittet, så att inget hämtas från andra sajter
+relay/            Förmedlingsservern på Cloudflare, se relay/README.md
 ```
 
 Ingen byggprocess behövs. Det är vanlig HTML, CSS och JavaScript.

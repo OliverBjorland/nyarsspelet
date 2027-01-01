@@ -1,15 +1,15 @@
 // Snillen spekulerar: alla får samma tema och skriver i mobilen det de tror att flest andra skriver.
 // Vid avslöjandet samlas de som tänkt lika under samma tankebubbla.
 // Spelarna är desamma som i Musikquiz (state.Q.p), så ingen behöver gå med två gånger.
-import { state, freshMind } from './state.js?v=20270101213510';
-import { $, esc, randomInt, pop } from './utils.js?v=20270101213510';
-import { render, show, hide } from './ui.js?v=20270101213510';
-import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101213510';
-import { avatarHTML } from './avatar.js?v=20270101213510';
-import { renderLobby, qrSvg } from './quiz.js?v=20270101213510';
-import { boardFits, addToBoard } from './lek.js?v=20270101213510';
-import * as fx from './fx.js?v=20270101213510';
-import { PACKS } from './themes.js?v=20270101213510';
+import { state, freshMind } from './state.js?v=20270101220656';
+import { $, esc, randomInt, pop, setHTML } from './utils.js?v=20270101220656';
+import { render, renderSoon, show, hide } from './ui.js?v=20270101220656';
+import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101220656';
+import { avatarHTML } from './avatar.js?v=20270101220656';
+import { renderLobby, qrSvg } from './quiz.js?v=20270101220656';
+import { boardFits, addToBoard } from './lek.js?v=20270101220656';
+import * as fx from './fx.js?v=20270101220656';
+import { PACKS } from './themes.js?v=20270101220656';
 
 const MIN_PLAYERS = 2;
 const MAX_ANSWER = 40, MAX_WISH = 70, MAX_WISHES = 5; // väntande önsketeman per spelare
@@ -101,7 +101,7 @@ onPhone('mind-answer', (id, msg) => {
   const text = clean(msg.text, MAX_ANSWER);
   if (!text) return;
   g.ans[id] = text;
-  render();
+  renderSoon();
 });
 onPhone('mind-wish', (id, msg) => {
   const g = G(), t = clean(msg.text, MAX_WISH);
@@ -111,23 +111,23 @@ onPhone('mind-wish', (id, msg) => {
   if (g.wish.filter(w => w.by === id).length >= MAX_WISHES) text = 'Du har redan fem teman som väntar. Försök igen när något har kommit upp.';
   else if (!g.wish.some(w => same(w.t))) g.wish.push({ t, by: id });
   send(id, { t: 'mind-wished', ok: text.startsWith('Tack'), text });
-  if (state.mode === 'mind') render();
+  if (state.mode === 'mind') renderSoon();
 });
 
 const answered = () => players().filter(p => G().ans[p.id]);
-function broadcastMind() {
+export function mindViews() {
   const g = G(), st = standings();
   const active = players().filter(p => isOnline(p.id) || g.ans[p.id]);
-  for (const { p, s, rank } of st) {
+  return Object.fromEntries(st.map(({ p, s, rank }) => {
     const grp = g.phase === 'reveal' ? groupOf(p.id) : null;
-    send(p.id, {
+    return [p.id, {
       t: 'mind', st: g.phase, name: p.n, color: color(p), score: s, rank, n: g.n, tema: g.tema?.t || '',
       by: g.tema?.by ? (g.tema.by === p.id ? 'dig' : player(g.tema.by)?.n || '') : '',
       left: g.phase === 'write' ? timeLeft() : 0, paused: paused(), ms: g.secs * 1000,
       mine: g.ans[p.id] || '', done: answered().length, all: active.length,
       gain: gain(p.id), word: grp?.t || '', mates: grp ? grp.ids.filter(id => id !== p.id).map(id => player(id)?.n || '') : [],
-    });
-  }
+    }];
+  }));
 }
 
 /* ---------- Avslöjande ---------- */
@@ -222,11 +222,10 @@ export function renderMind() {
   $('hist').innerHTML = g.wish.length ? `<span class="chip"><b>${g.wish.length}</b> ${g.wish.length === 1 ? 'önsketema' : 'önsketeman'} väntar</span>` : '';
   if (lobby) {
     renderLobby({ url: joinUrl('mind'), hint: 'Skriv svaren i mobilen. Där kan du också önska teman.', min: MIN_PLAYERS });
-    $('packs').innerHTML = packPicker();
+    setHTML($('packs'), packPicker());
     drawn = '';
   } else if (write) drawAsk();
   else drawReveal();
-  broadcastMind();
 }
 
 const person = (p, extra = '') => `<div class="mp" data-pid="${esc(p.id)}">${extra}<div class="mav">${avatarHTML({ face: p.face, color: color(p) })}</div><b>${esc(p.n)}</b>`;
