@@ -14,7 +14,7 @@ export const WORDS = {
       'Djur på en bondgård',
       'Svenska städer',
       'Saker man köper på bensinmacken',
-      'Glassmaker',
+      'Glass-smaker',
       'Saker som låter högt',
       'Saker man tappar bort',
       'Pålägg på en macka',

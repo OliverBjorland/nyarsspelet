@@ -1,24 +1,24 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20270101224353';
-import { $, icon } from './utils.js?v=20270101224353';
-import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101224353';
-import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101224353';
+import { state, load } from './state.js?v=20270101225004';
+import { $, icon } from './utils.js?v=20270101225004';
+import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101225004';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101225004';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20270101224353';
-import { openSettings } from './settings.js?v=20270101224353';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101224353';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101224353';
+} from './quiz.js?v=20270101225004';
+import { openSettings } from './settings.js?v=20270101225004';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101225004';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101225004';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20270101224353';
+} from './jeopardy.js?v=20270101225004';
 
-import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101224353';
+import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101225004';
 import {
   startSolo, goSolo, swapSolo, undoSolo, clickSolo, pauseSolo, resetSolo, setSolo, setupSolo, adjustSolo, moveSolo, soloToBoard,
-} from './solo.js?v=20270101224353';
+} from './solo.js?v=20270101225004';
 
 // Farliga knappar kräver två klick så att ingen nollställer av misstag
 function sure(b) {

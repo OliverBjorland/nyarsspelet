@@ -1,6 +1,6 @@
 // Poängblock med vändblad, som på en gammal analog tavla. Varje siffra är ett kort delat på mitten.
 // När siffran ändras faller den övre halvan ner över den undre, och när poäng tas bort fälls den upp igen.
-import { reduced } from './fx.js?v=20270101224353';
+import { reduced } from './fx.js?v=20270101225004';
 
 const digits = n => String(n).padStart(2, '0');
 const half = (cls, d) => `<span class="${cls}"><b>${d}</b></span>`;

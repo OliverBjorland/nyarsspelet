@@ -1,7 +1,7 @@
 // Solo i mobilen: välj lag och fyll på lagets gemensamma lista med svar.
-import { avatarHTML } from './avatar.js?v=20270101224353';
-import { $, esc, setHTML, tidy, answerKey } from './utils.js?v=20270101224353';
-import { wishing, wishBar } from './playwish.js?v=20270101224353';
+import { avatarHTML } from './avatar.js?v=20270101225004';
+import { $, esc, setHTML, tidy, answerKey } from './utils.js?v=20270101225004';
+import { wishing, wishBar } from './playwish.js?v=20270101225004';
 
 let screen, send, busy, lobby; // från play.js
 let m = null, look = {};
