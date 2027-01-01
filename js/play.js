@@ -1,10 +1,12 @@
 // Spelarens mobil: skriv in namn, ta en selfie, anslut till spelledaren och tryck på den röda knappen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101214500';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20270101214500';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101213510';
+import { initMind, drawMind, lobbyMind, wished } from './playmind.js?v=20270101213510';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20270101213510';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const host = new URLSearchParams(location.search).get('h');
+const params = new URLSearchParams(location.search);
+const host = params.get('h');
 const MEKEY = 'nyarsspelet-me';
 
 // Samma id efter omladdning, så att poängen följer med
@@ -15,11 +17,23 @@ if (!me || !me.id) me = { id: 'p' + Math.random().toString(36).slice(2, 10), nam
 if (me.host !== host) me.auto = false;
 const saveMe = () => { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* ok */ } };
 
-let peer = null, conn = null, last = null, retry = null, joined = false;
+let peer = null, conn = null, retry = null, joined = false;
 
 function screen(id) {
-  ['join', 'cam', 'preview', 'info', 'game'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  ['join', 'cam', 'preview', 'info', 'game', 'mind', 'wish'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  $('wishBar').classList.toggle('hide', !(joined && game === 'mind' && ['info', 'mind', 'wish'].includes(id)));
   if (id !== 'cam') stopCamera();
+}
+// Samma sida används i flera spel. Spelledarens skärm talar om vilket som är igång.
+const GAMES = { menu: 'Spelhubben', quiz: 'Musikquiz', mind: 'Snillen spekulerar' };
+let game = '';
+function setGame(g) {
+  if (g === game || !GAMES[g]) return;
+  game = g;
+  document.body.dataset.mode = g;
+  $('gameName').textContent = GAMES[g];
+  document.title = GAMES[g];
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--game').trim();
 }
 const joinMsg = () => ({ t: 'join', id: me.id, name: me.name, face: me.face || null });
 let myColor = PALETTE[0];
@@ -72,24 +86,29 @@ function dial() {
 /* ---------- Meddelanden från spelledaren ---------- */
 function onMessage(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'removed') { joined = false; me.auto = false; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från quizet.', true); return; }
+  if (m.t === 'removed') { joined = false; me.auto = false; saveMe(); conn?.close(); conn = null; info('Du har tagits bort', 'Spelledaren tog bort dig från spelet.', true); return; }
   if (m.t === 'reset') { joined = false; me.auto = false; saveMe(); showJoin('Nytt spel!', 'Tryck på Gå med för att vara med igen.'); return; }
-  if (m.t === 'full') { info('Fullt', 'Quizet har redan max antal spelare.'); return; }
-  if (m.t !== 'state') return;
+  if (m.t === 'full') { info('Fullt', 'Spelet har redan max antal spelare.'); return; }
+  if (m.t === 'mind-wished') { wished(m); return; }
+  if (m.t !== 'state' && m.t !== 'mind') return;
   joined = true;
-  last = m;
+  setGame(m.t === 'mind' ? 'mind' : m.g || 'quiz');
   if (m.color) myColor = m.color;
-  $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.rank ? ` · ${m.rank} plats` : ''}`;
+  $('me').innerHTML = `<b>${esc(m.name)}</b><br><span class="pts">${m.score} p</span>${m.t === 'state' && m.rank ? ` · ${m.rank} plats` : ''}`;
 
   if (m.st === 'lobby') {
+    lobbyMind();
     // Rita inte om avataren i onödan, så att den kan fortsätta vinka
-    if ($('info').classList.contains('hide') || $('infoTitle').dataset.lobby !== m.name) {
+    if (m.t === 'mind' && !$('wish').classList.contains('hide')) return; // mitt i ett önsketema
+    const key = `${game} ${m.name}`;
+    if ($('info').classList.contains('hide') || $('infoTitle').dataset.lobby !== key) {
       info(`Hej ${esc(m.name)}!`, 'Du är med. Titta på den stora skärmen och vänta tills spelledaren startar spelet.', true, true);
-      $('infoTitle').dataset.lobby = m.name;
+      $('infoTitle').dataset.lobby = key;
     }
     return;
   }
   $('infoTitle').dataset.lobby = '';
+  if (m.t === 'mind') { drawMind(m, myColor, me.face); return; }
 
   screen('game');
   $('song').textContent = `Låt ${m.song}`;
@@ -192,6 +211,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Start ---------- */
+setGame(params.get('g') || 'quiz');
+initMind({ screen, send: m => { if (!conn?.open) return false; conn.send(m); return true; } });
 if (!host) info('Skanna QR-koden', 'Öppna den här sidan genom att skanna QR-koden på spelledarens skärm.');
 else if (me.auto) { keepAwake(); connect(); }
 else showJoin();

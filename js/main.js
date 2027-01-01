@@ -1,19 +1,28 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20270101214500';
-import { $, icon } from './utils.js?v=20270101214500';
-import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101214500';
-import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101214500';
+import { state, load } from './state.js?v=20270101213510';
+import { $, icon } from './utils.js?v=20270101213510';
+import { render, hide, isOpen, final, box, overlay } from './ui.js?v=20270101213510';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101213510';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20270101214500';
-import { openSettings } from './settings.js?v=20270101214500';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101214500';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101214500';
+} from './quiz.js?v=20270101213510';
+import { openSettings } from './settings.js?v=20270101213510';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101213510';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101213510';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20270101214500';
+} from './jeopardy.js?v=20270101213510';
+
+import { startMind, goMind, swapTheme, undoMind, clickMind, pauseMind, resetMind, setMind, setupMind, adjustMind, mindToBoard } from './mind.js?v=20270101213510';
+
+// Farliga knappar kräver två klick så att ingen nollställer av misstag
+function sure(b) {
+  if (b.dataset.sure) return true;
+  b.dataset.sure = 1; b.classList.add('sure'); (b.querySelector('span') || b).textContent = 'Säker? Tryck igen';
+  return false;
+}
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
@@ -22,6 +31,8 @@ box().addEventListener('click', e => {
   if (b.dataset.rm) return removePlayer(b.dataset.rm);
   if (b.dataset.fq) return followUp(b.dataset.fq);
   if (b.dataset.minus) { namesQuiz(); minus(b.dataset.minus); return setupQuiz(); }
+  if (b.dataset.adj) { namesQuiz(); adjustMind(b.dataset.id, +b.dataset.adj); return setupMind(); }
+  if (b.dataset.mind) { setMind(b.dataset.mind); openSettings(); return box().querySelector(`[data-mind="${b.dataset.mind}"]`).focus(); }
   if (b.dataset.t) { setTimer(+b.dataset.t); openSettings(); return box().querySelector(`[data-t="${b.dataset.t}"]`).focus(); }
   switch (b.dataset.act) {
     case 'close': return hide();
@@ -30,7 +41,7 @@ box().addEventListener('click', e => {
     case 'rmTeam': return state.mode === 'jeopardy' ? removeJeopardyTeam() : removeTeam();
     case 'saveQuiz': namesQuiz(); hide(); return render();
     case 'lobby': namesQuiz(); return backToLobby();
-    case 'setup': return state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : setupLek();
+    case 'setup': return state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : state.mode === 'mind' ? setupMind() : setupLek();
     case 'askEndWheel': return askEndWheel();
     case 'askRestartDeck': return askRestartDeck();
     case 'fs': hide(); return fullscreen();
@@ -38,9 +49,12 @@ box().addEventListener('click', e => {
     case 'endWheel': return endWheel();
     case 'buzzerCode': return showBuzzerCode();
     case 'restartDeck': return restartDeck();
+    case 'toBoard': return mindToBoard(b);
+    case 'againMind': return resetMind();
+    case 'clearAll': if (!sure(b)) return; resetQuiz(); return resetMind();
     case 'reset':
-      // Kräver två klick så att ingen nollställer av misstag
-      if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('sure'); (b.querySelector('span') || b).textContent = 'Säker? Tryck igen'; return; }
+      if (!sure(b)) return;
+      if (state.mode === 'mind') return resetMind();
       if (state.mode === 'jeopardy') return resetJeopardy();
       return state.mode === 'quiz' ? resetQuiz() : resetLek();
   }
@@ -65,7 +79,13 @@ $('stage').addEventListener('click', e => { const b = e.target.closest('button')
 // Staplarna räknas om när fönstret ändrar storlek
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state.mode === 'quiz') render(); }, 150); });
-$('start').onclick = startGame;
+$('start').onclick = () => (state.mode === 'mind' ? startMind() : startGame());
+
+// Snillen spekulerar
+$('mind').addEventListener('click', clickMind);
+$('packs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setMind(b.dataset.mind); $('packs').querySelector(`[data-mind="${b.dataset.mind}"]`).focus(); } });
+$('mindSwap').onclick = swapTheme;
+$('mindGo').onclick = goMind;
 
 // Randomizer: mitten av hjulet, och klick var som helst för att stänga bokstaven
 $('hub').onclick = pressHub;
@@ -91,10 +111,11 @@ $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
 $('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
 $('goDeck').onclick = () => { state.mode = 'deck'; render(); };
 $('goJeopardy').onclick = () => { state.mode = 'jeopardy'; initNetwork(); render(); if (!state.J.used.length && !state.J.open) setupJeopardy(); };
-const home = () => { stopWheel(); state.mode = 'menu'; render(); };
+$('goMind').onclick = () => { state.mode = 'mind'; initNetwork(); render(); };
+const home = () => { stopWheel(); pauseMind(); state.mode = 'menu'; render(); };
 $('home').onclick = home;
 $('gear').onclick = openSettings;
-$('undo').onclick = () => { state.mode === 'lek' ? undoLek() : state.mode === 'jeopardy' ? undoJeopardy() : undoQuiz(); render(); };
+$('undo').onclick = () => { state.mode === 'lek' ? undoLek() : state.mode === 'jeopardy' ? undoJeopardy() : state.mode === 'mind' ? undoMind() : undoQuiz(); render(); };
 $('next').onclick = nextSong;
 function fullscreen() {
   try {
@@ -133,5 +154,5 @@ document.querySelectorAll('[data-icon]').forEach(b => b.insertAdjacentHTML('afte
 document.querySelectorAll('[data-icon-end]').forEach(b => b.insertAdjacentHTML('beforeend', icon(b.dataset.iconEnd)));
 
 load();
-if (state.mode === 'quiz' || state.mode === 'jeopardy' || state.Q.p.length) initNetwork();
+if (['quiz', 'jeopardy', 'mind'].includes(state.mode) || state.Q.p.length) initNetwork();
 render();

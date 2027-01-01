@@ -33,7 +33,7 @@
   .mode strong { font-size: 30px; }
 }
 
-/* Varje bild har en egen rörelse. Den går av sig själv var 10:e sekund, en ruta i taget,
+/* Varje bild har en egen rörelse. Den går av sig själv var 12:e sekund, en ruta i taget,
    och även när man pekar på rutan.
    --loop är den upprepade rörelsen och --point är pekningen, båda från 0 (vila) till 1. */
 @property --loop { syntax: '<number>'; inherits: true; initial-value: 0; }
@@ -42,20 +42,20 @@
 .mode:is(:hover, :focus-visible) { --point: 1; transform: translateY(-5px); }
 
 /* Poängtavla: siffran vänds från 2 till 3 */
-.mode[data-mode=lek] { animation: menu-score 10s 1s ease-in-out infinite; }
+.mode[data-mode=lek] { animation: menu-score 12s 1s ease-in-out infinite; }
 .num-a { transform: scaleY(clamp(0, 1 - 2 * var(--move), 1)); }
 .num-b { transform: scaleY(clamp(0, 2 * var(--move) - 1, 1)); }
 @keyframes menu-score { 0%, 18%, 100% { --loop: 0; } 4%, 14% { --loop: 1; } }
 
 /* Musikquiz: skivan snurrar ett varv och knappen trycks in två gånger */
-.mode[data-mode=quiz] { animation: menu-press 10s 3s ease-in-out infinite; }
-.mode[data-mode=quiz] .spin { animation: menu-record 10s 3s infinite; }
+.mode[data-mode=quiz] { animation: menu-press 12s 3s ease-in-out infinite; }
+.mode[data-mode=quiz] .spin { animation: menu-record 12s 3s infinite; }
 .push { transform: translateY(calc(9px * var(--move))); }
 @keyframes menu-press { 0%, 4%, 8%, 12%, 100% { --loop: 0; } 6%, 10% { --loop: 1; } }
 @keyframes menu-record { 0% { rotate: 0deg; animation-timing-function: ease-in-out; } 20%, 100% { rotate: 360deg; } }
 
 /* Randomizer: hjulet snurrar tre varv och bromsar in */
-.mode[data-mode=wheel] .spin { animation: menu-wheel 10s 5s infinite; }
+.mode[data-mode=wheel] .spin { animation: menu-wheel 12s 5s infinite; }
 @keyframes menu-wheel { 0% { rotate: 0deg; animation-timing-function: cubic-bezier(.3, .1, .15, 1); } 25.6%, 100% { rotate: 1080deg; } }
 
 /* Skivan och hjulet vrids även när man pekar */
@@ -63,14 +63,22 @@
 .mode:is(:hover, :focus-visible) .spin { transform: rotate(210deg); }
 
 /* Hur många i rummet: korten breds ut som en solfjäder */
-.mode[data-mode=deck] { animation: menu-fan 10s 7s ease-in-out infinite; }
+.mode[data-mode=deck] { animation: menu-fan 12s 7s ease-in-out infinite; }
 .fan-l { transform: rotate(calc(-12deg - 10deg * var(--move))); }
 .fan-r { transform: rotate(calc(12deg + 10deg * var(--move))); }
 .fan-m { transform: translateY(calc(-10px * var(--move))); }
 @keyframes menu-fan { 0%, 19.2%, 100% { --loop: 0; } 5.6%, 12.8% { --loop: 1; } }
 
 /* Jeopardy: rutan i mitten vänds och visar ett frågetecken */
-.mode[data-mode=jeopardy] { animation: menu-tile 10s 9s ease-in-out infinite; }
+.mode[data-mode=jeopardy] { animation: menu-tile 12s 9s ease-in-out infinite; }
 .tile-f { transform: scaleX(clamp(0, 1 - 2 * var(--move), 1)); }
 .tile-b { transform: scaleX(clamp(0, 2 * var(--move) - 1, 1)); }
 @keyframes menu-tile { 0%, 19%, 100% { --loop: 0; } 5%, 14% { --loop: 1; } }
+
+/* Snillen spekulerar: tanken tänds i den ena hjärnan, slår över och tänder den andra */
+.mode[data-mode=mind] { animation: menu-mind 12s 11s linear infinite; }
+.brain-a .hot { opacity: clamp(0, 5 * var(--move), 1); }
+.brain-b .hot { opacity: clamp(0, 6 * (var(--move) - .55), 1); }
+.zap { --len: clamp(0, 2.6 * (var(--move) - .18), 1); stroke-dasharray: var(--len) 3; opacity: clamp(0, 20 * (var(--move) - .18), 1); }
+.zap-2 { --len: clamp(0, 2.6 * (var(--move) - .3), 1); }
+@keyframes menu-mind { 0%, 20%, 100% { --loop: 0; } 7.5%, 10.5%, 13%, 17% { --loop: 1; } 9%, 11.7% { --loop: .65; } }

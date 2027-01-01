@@ -1,5 +1,5 @@
 // Lagens mobil i Jeopardy: välj lag och tryck på den röda knappen. Ansluter till spelledarens skärm.
-import { $, esc } from './utils.js?v=20270101214500';
+import { $, esc } from './utils.js?v=20270101213510';
 
 const host = new URLSearchParams(location.search).get('h');
 const KEY = 'nyarsspelet-buzzer';

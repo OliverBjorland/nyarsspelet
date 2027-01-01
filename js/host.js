@@ -5,6 +5,7 @@ const HKEY = 'spelhubben-host-id';
 let peer = null;
 let handlers = {};
 let buzzers = {}; // Jeopardys egna: onJoin och onBuzz
+const phone = {}; // övriga spel: meddelandets namn -> funktion(spelar-id, meddelande)
 let status = 'off'; // off | connecting | online | offline
 const conns = new Map(); // spelar-id -> anslutning
 
@@ -17,9 +18,11 @@ export function hostId() {
   return id;
 }
 
-export const joinUrl = () => new URL('play.html?h=' + encodeURIComponent(hostId()), location.href).href;
+// game väljer vilket spel mobilen visar innan den har fått kontakt
+export const joinUrl = (game = '') => new URL('play.html?h=' + encodeURIComponent(hostId()) + (game && '&g=' + game), location.href).href;
 export const buzzerUrl = () => new URL('buzzer.html?h=' + encodeURIComponent(hostId()), location.href).href;
 export const onBuzzers = h => { buzzers = h; };
+export const onPhone = (type, fn) => { phone[type] = fn; };
 export const buzzerConns = () => [...conns.values()].filter(c => c.jeopardy && c.open);
 export const netStatus = () => status;
 export const isOnline = pid => !!conns.get(pid)?.open;
@@ -73,6 +76,8 @@ function connect() {
         buzzers.onBuzz?.(conn.team);
       } else if (msg.t === 'buzz' && conn.pid && !conn.jeopardy) {
         handlers.onBuzz?.(conn.pid);
+      } else if (conn.pid && !conn.jeopardy && Object.hasOwn(phone, msg.t)) {
+        phone[msg.t](conn.pid, msg);
       }
     });
     conn.on('close', () => {

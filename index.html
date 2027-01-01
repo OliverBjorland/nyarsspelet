@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spelhubben</title>
-<meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek och Jeopardy.">
+<meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek, Jeopardy och Snillen spekulerar.">
 <meta name="theme-color" content="#EFF1F4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck', 'jeopardy'];
+  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck', 'jeopardy', 'mind'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -57,12 +57,16 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
         <strong>Randomizer</strong>
       </button>
       <button class="mode" data-mode="deck" id="goDeck">
-        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(270 244)"><g class="fan-l"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#C92A63"/></g><g class="fan-r"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#2456E6"/></g><g class="fan-m"><rect x="-68" y="-200" width="136" height="190" rx="12" fill="#fff"/><text y="-56" fill="#15181E" font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="142">?</text></g></g></svg>
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(300 244)"><g class="fan-l"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#C92A63"/></g><g class="fan-r"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#2456E6"/></g><g class="fan-m"><rect x="-68" y="-200" width="136" height="190" rx="12" fill="#fff"/><text y="-56" fill="#15181E" font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="142">?</text></g></g></svg>
         <strong>Hur många i&nbsp;rummet</strong>
       </button>
       <button class="mode" data-mode="jeopardy" id="goJeopardy">
         <svg viewBox="0 0 400 300" aria-hidden="true"><g font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle"><rect x="52" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="43" fill="#fff" font-size="38">100</text><rect x="164" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="216" y="43" fill="#fff" font-size="38">100</text><rect x="276" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="43" fill="#fff" font-size="38">100</text><rect x="52" y="78" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="131" fill="#fff" font-size="38">200</text><rect x="276" y="78" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="131" fill="#fff" font-size="38">200</text><rect x="52" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="219" fill="#fff" font-size="38">300</text><rect x="164" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="216" y="219" fill="#fff" font-size="38">300</text><rect x="276" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="219" fill="#fff" font-size="38">300</text><g transform="translate(216 118)"><g class="tile-f"><rect x="-52" y="-40" width="104" height="80" rx="9" fill="#2A1760"/><text y="13" fill="#fff" font-size="38">200</text></g><g class="tile-b"><rect x="-52" y="-40" width="104" height="80" rx="9" fill="#FFC233"/><text y="23" fill="#15181E" font-size="66">?</text></g></g></g></svg>
         <strong>Jeopardy</strong>
+      </button>
+      <button class="mode" data-mode="mind" id="goMind">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(96 26) scale(1.13)" class="brain-a"><path d="M20 150C23 132 24 118 21 106C7 92 0 72 2 50C5 18 29 0 56 0C82 0 97 17 97 39C97 45 95 49 96 54L108 73C110 77 106 79 101 79L103 86L98 90L101 95C102 99 98 101 97 104C99 114 92 119 82 118L72 117C70 128 73 140 80 150Z" fill="#0B2E4F" stroke="#B9F1F8" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 86c-7-5-5-16 3-15s8 9 3 14-2 8-6 6" fill="none" stroke="#35C4D7" stroke-width="3" stroke-linecap="round" opacity=".7"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8FB7FF" stroke-width="3.4"><path d="M52 44L40 30L43 15M40 30L24 26"/><path d="M52 44L34 50L16 44M34 50L21 58"/><path d="M52 44L53 60L66 69M53 60L48 71"/><path d="M52 44L66 32L62 14M66 32L80 20"/><path d="M66 32L82 36L95 33"/></g><g class="hot" stroke-width="5"><path d="M52 44L40 30L43 15M40 30L24 26" stroke="#FFC233"/><path d="M52 44L34 50L16 44M34 50L21 58" stroke="#FF6FA3"/><path d="M52 44L53 60L66 69M53 60L48 71" stroke="#FFC233"/><path d="M52 44L66 32L62 14M66 32L80 20" stroke="#FF6FA3"/><path d="M66 32L82 36L95 33" stroke="#FFC233"/></g></g><circle cx="52" cy="44" r="6" fill="#fff"/></g><g transform="translate(428 2) scale(-1.5 1.5)" class="brain-b"><path d="M-12 200V158C12 150 25 134 21 106C7 92 0 72 2 50C5 18 29 0 56 0C82 0 97 17 97 39C97 45 95 49 96 54L108 73C110 77 106 79 101 79L103 86L98 90L101 95C102 99 98 101 97 104C99 114 92 119 82 118L72 117C71 136 82 144 98 151C112 158 117 176 118 200Z" fill="#0B2E4F" stroke="#B9F1F8" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 86c-7-5-5-16 3-15s8 9 3 14-2 8-6 6" fill="none" stroke="#35C4D7" stroke-width="3" stroke-linecap="round" opacity=".7"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8FB7FF" stroke-width="3.4"><path d="M52 44L40 30L43 15M40 30L24 26"/><path d="M52 44L34 50L16 44M34 50L21 58"/><path d="M52 44L53 60L66 69M53 60L48 71"/><path d="M52 44L66 32L62 14M66 32L80 20"/><path d="M66 32L82 36L95 33"/></g><g class="hot" stroke-width="5"><path d="M52 44L40 30L43 15M40 30L24 26" stroke="#FFC233"/><path d="M52 44L34 50L16 44M34 50L21 58" stroke="#FF6FA3"/><path d="M52 44L53 60L66 69M53 60L48 71" stroke="#FFC233"/><path d="M52 44L66 32L62 14M66 32L80 20" stroke="#FF6FA3"/><path d="M66 32L82 36L95 33" stroke="#FFC233"/></g></g><circle cx="52" cy="44" r="6" fill="#fff"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M206 62L226 50L240 66L258 52L282 58" stroke="#fff" stroke-width="5"/><path d="M206 62L224 74L244 62L262 78L282 58" stroke="#fff" stroke-width="3" opacity=".7"/><path class="zap" d="M206 62L226 50L240 66L258 52L282 58" pathLength="1" stroke="#FFC233" stroke-width="9"/><path class="zap zap-2" d="M206 62L224 74L244 62L262 78L282 58" pathLength="1" stroke="#C92A63" stroke-width="6"/></g></svg>
+        <strong>Snillen spekulerar</strong>
       </button>
     </div>
   </section>
@@ -75,9 +79,10 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <div class="qrcard"><div id="qr" aria-label="QR-kod för att gå med"></div><div id="joinUrl"></div></div>
     <div class="lobbyside">
       <h2>Skanna koden och skriv ditt namn</h2>
-      <p class="muted">Mobilen blir din röda knapp.</p>
+      <p class="muted" id="lobbyHint"></p>
       <div id="joined" aria-live="polite"></div>
       <div id="netStatus" class="muted"></div>
+      <div id="packs" class="picks hide"></div>
       <button id="start" class="primary big">Starta spelet</button>
     </div>
   </section>
@@ -85,6 +90,9 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
   <!-- Musikquiz: vem som svarar och spelledarens knappar -->
   <section id="stage" class="hide" aria-live="polite"></section>
   <section id="chart" class="hide" aria-label="Ställning"><div id="cols"></div><div id="fx" aria-hidden="true"></div></section>
+
+  <!-- Snillen spekulerar: temat, eller svaren i tankebubblor -->
+  <section id="mind" class="hide" aria-label="Snillen spekulerar"></section>
 
   <!-- Randomizer: bokstavshjulet -->
   <section id="wheel" class="hide" aria-label="Bokstavshjul">
@@ -113,9 +121,11 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <button id="gear" class="iconbtn" aria-label="Inställningar" title="Inställningar" data-icon="gear"></button>
     <div class="play">
       <button id="undo" data-icon="undo">Ångra</button>
+      <button id="mindSwap">Byt tema</button>
       <button id="prevCard" data-icon="left">Föregående</button>
       <button id="nextCard" class="primary" data-icon-end="right">Nästa kort</button>
       <button id="next" class="primary" data-icon-end="right">Nästa låt</button>
+      <button id="mindGo" class="primary" data-icon-end="right"><span>Avslöja</span></button>
     </div>
     <div id="hist"></div>
   </section>

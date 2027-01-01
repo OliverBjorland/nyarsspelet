@@ -1,14 +1,15 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101214500';
-import { $, esc, pop, leaderScore } from './utils.js?v=20270101214500';
-import { render, show, hide, box } from './ui.js?v=20270101214500';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20270101214500';
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101214500';
-import { renderChart, clearChart } from './chart.js?v=20270101214500';
-import * as fx from './fx.js?v=20270101214500';
-import { attack, winFx } from './show.js?v=20270101214500';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101213510';
+import { $, esc, pop, leaderScore } from './utils.js?v=20270101213510';
+import { render, show, hide, box } from './ui.js?v=20270101213510';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20270101213510';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101213510';
+import { renderChart, clearChart } from './chart.js?v=20270101213510';
+import * as fx from './fx.js?v=20270101213510';
+import { setupMind } from './mind.js?v=20270101213510';
+import { attack, winFx } from './show.js?v=20270101213510';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -39,7 +40,7 @@ export function initNetwork() {
       render();
       if (!before && current() === id) { pop('who'); fx.spotlight(id); }
     },
-    onStatus() { if (state.mode === 'quiz' || state.mode === 'jeopardy') render(); else broadcast(); },
+    onStatus() { if (['quiz', 'jeopardy', 'mind'].includes(state.mode)) render(); else broadcast(); },
   });
 }
 
@@ -119,8 +120,9 @@ function statusText() {
 
 // Spelarna i väntrummet visas som vinkande avatarer. Befintliga ritas inte om, så att nya syns.
 const lobbyEls = new Map();
-function renderLobby() {
-  const url = joinUrl();
+// Snillen spekulerar har samma väntrum, med egen adress och text
+export function renderLobby({ url = joinUrl(), hint = 'Mobilen blir din röda knapp.', min = 1 } = {}) {
+  $('lobbyHint').textContent = hint;
   const qr = $('qr');
   if (qr.dataset.url !== url) { qr.innerHTML = qrSvg(url); qr.dataset.url = url; }
   $('joinUrl').textContent = url.replace(/^https?:\/\//, '');
@@ -142,7 +144,7 @@ function renderLobby() {
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
   });
   if (!ps.length) box.innerHTML = '<span class="muted">Inga spelare ännu</span>';
-  $('start').disabled = !ps.length;
+  $('start').disabled = ps.length < min;
 }
 
 function renderStage() {
@@ -182,18 +184,18 @@ function renderStage() {
 
 /* ---------- Skicka läget till varje telefon ---------- */
 export function broadcast() {
-  const q = Q(), b = q.b, cur = current();
+  const q = Q(), b = q.b, cur = current(), here = state.mode === 'quiz';
   const { rank } = ranks();
   for (const p of q.p) {
     let st;
-    if (q.phase !== 'game') st = 'lobby';
+    if (q.phase !== 'game' || !here) st = 'lobby';
     else if (b.done) st = 'done';
     else if (p.id === cur) st = 'answer';
     else if (b.answered.includes(p.id)) st = 'used';
     else if (b.queue.includes(p.id)) st = 'queued';
     else st = 'open';
     send(p.id, {
-      t: 'state', st, song: q.song, name: p.n, score: p.s, color: p.c,
+      t: 'state', g: here ? 'quiz' : 'menu', st, song: q.song, name: p.n, score: p.s, color: p.c,
       rank: p.s > 0 ? place(rank[p.id]) : '', pos: waiting().indexOf(p.id) + 1,
       order: b.queue.indexOf(p.id) + 1, time: timeOf(p.id),
       answering: cur ? player(cur).n : '',
@@ -343,7 +345,8 @@ export function removePlayer(id) {
   Q().p = Q().p.filter(p => p.id !== id);
   Q().log = Q().log.filter(l => l.id !== id);
   kick(id);
-  render(); setupQuiz();
+  render();
+  if (state.mode === 'mind') setupMind(); else setupQuiz();
 }
 
 export function backToLobby() { Q().phase = 'lobby'; hide(); render(); }

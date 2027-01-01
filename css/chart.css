@@ -181,7 +181,7 @@
 .podium .step { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(30%, 170px); }
 .podium .step .av { --s: min(130px, 22vw); }
 .podium .step.first .av { --s: min(160px, 26vw); }
-.podium .block { width: 100%; border-radius: 12px 12px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-family: var(--font); font-weight: 700; font-size: 34px; color: var(--ink); background: var(--game); color: #fff; }
+.podium .block { width: 100%; border-radius: 12px 12px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-family: var(--font); font-weight: 700; font-size: 34px; color: var(--ink); background: var(--game); color: var(--on); }
 .podium .first .block { height: 130px; }
 .podium .second .block { height: 90px; background: color-mix(in srgb, var(--game) 45%, #fff); color: var(--ink); }
 .podium .third .block { height: 64px; background: color-mix(in srgb, var(--game) 22%, #fff); color: var(--ink); }
