@@ -1,8 +1,8 @@
 // Poängtavla: lag med poäng, inget mer. Passar till vilken lek som helst.
-import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101214500';
-import { $, esc, crown, leaderScore } from './utils.js?v=20270101214500';
-import { render, show, hide } from './ui.js?v=20270101214500';
-import { blocks, flipBlocks } from './flip.js?v=20270101214500';
+import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101213510';
+import { $, esc, crown, leaderScore } from './utils.js?v=20270101213510';
+import { render, show, hide } from './ui.js?v=20270101213510';
+import { blocks, flipBlocks } from './flip.js?v=20270101213510';
 
 let shown = []; // poängen som syns nu, så att bara ändrade siffror vänds
 
@@ -33,6 +33,25 @@ export function addLek(i, d) {
 export function undoLek() {
   const l = state.S.log.pop();
   if (l && state.S.teams[l[0]]) state.S.teams[l[0]].t -= l[1];
+}
+
+/* ---------- Resultat från andra spel ---------- */
+// Lag med samma namn får poängen på sitt kort, övriga läggs till. En orörd tavla (Lag 1, Lag 2 …) byts ut.
+const same = (a, b) => a.trim().toLocaleLowerCase('sv') === b.trim().toLocaleLowerCase('sv');
+const keep = () => state.S.teams.filter(t => t.t > 0 || !/^Lag \d$/.test(t.n));
+export const boardFits = names => keep().length + names.filter(n => !keep().some(t => same(t.n, n))).length <= MAX_TEAMS;
+export function addToBoard(list) {
+  const S = state.S, teams = keep();
+  if (!boardFits(list.map(([n]) => n))) return;
+  for (const [n, pts] of list) {
+    const t = teams.find(x => same(x.n, n));
+    if (t) t.t += pts; else teams.push({ n, t: pts });
+  }
+  S.teams = teams;
+  while (S.teams.length < MIN_TEAMS) S.teams.push({ n: `Lag ${S.teams.length + 1}`, t: 0 });
+  S.log = [];
+  shown = [];
+  render();
 }
 
 /* ---------- Slutskärm ---------- */

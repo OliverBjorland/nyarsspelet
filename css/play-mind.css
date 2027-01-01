@@ -1,0 +1,20 @@
+/* Snillen spekulerar i mobilen */
+#mind { justify-content: flex-start; padding-top: 24px; gap: 14px; }
+#mind h1 { font-size: clamp(30px, 9vw, 42px); }
+#mind p, #wish p { max-width: 360px; }
+.tbar { width: 100%; max-width: 360px; height: 10px; flex: none; border-radius: 5px; background: var(--line); overflow: hidden; }
+.tbar i { display: block; height: 100%; background: var(--ink); transition: width .2s linear; }
+.mbig { font-size: clamp(72px, 24vw, 110px); font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+#mForm { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+#mAns, #wText { font-size: 24px; font-weight: 600; min-height: 68px; border-width: 3px; border-color: var(--ink); border-radius: 14px; }
+#wText { font: inherit; font-size: 22px; font-weight: 600; width: 100%; max-width: 360px; padding: 12px 14px; border: 3px solid var(--ink); background: var(--panel); color: var(--ink); resize: none; }
+.mbub { position: relative; width: 100%; max-width: 360px; margin-bottom: 46px; padding: 22px 24px; border-radius: 32px; background: var(--b, #fff); font-size: clamp(26px, 8vw, 36px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.mbub::before, .mbub::after { content: ''; position: absolute; left: 50%; border-radius: 50%; background: var(--b, #fff); }
+.mbub::before { width: 26px; height: 26px; top: calc(100% - 3px); margin-left: -13px; }
+.mbub::after { width: 14px; height: 14px; top: calc(100% + 28px); margin-left: -2px; }
+.mbub.same { --b: var(--sun); }
+#mind .av { --s: min(34vw, 20dvh, 140px); }
+#mWho { font-weight: 600; }
+#mEdit { min-height: 56px; font-size: 19px; padding-inline: 28px; }
+#wishBar { padding: 10px 20px max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+#wishBar button { width: 100%; max-width: 360px; min-height: 56px; font-size: 19px; }

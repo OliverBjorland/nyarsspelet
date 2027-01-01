@@ -1,9 +1,10 @@
 // Kugghjulet: allt som inte behövs medan man spelar ligger i den här panelen.
 // Varje rad har ett data-act som main.js tar hand om.
-import { state } from './state.js?v=20270101214500';
-import { show } from './ui.js?v=20270101214500';
-import { icon } from './utils.js?v=20270101214500';
-import { timerPicker, wheelStarted } from './wheel.js?v=20270101214500';
+import { state } from './state.js?v=20270101213510';
+import { show } from './ui.js?v=20270101213510';
+import { icon } from './utils.js?v=20270101213510';
+import { mindSettings } from './mind.js?v=20270101213510';
+import { timerPicker, wheelStarted } from './wheel.js?v=20270101213510';
 
 const row = (act, ic, label, { off = false, cls = '' } = {}) =>
   `<button data-act="${act}" class="${cls}"${off ? ' disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
@@ -19,13 +20,15 @@ function rows() {
     deck: () => row('askRestartDeck', 'restart', 'Blanda om och börja om', { off: state.K.i === 0 }),
     jeopardy: () => row('setup', 'people', 'Lag och namn') + row('buzzerCode', 'qr', 'QR-kod till mobilerna')
       + row('final', 'trophy', 'Visa resultat') + row('reset', 'restart', 'Nollställ Jeopardy'),
+    mind: () => row('setup', 'people', 'Spelare, poäng och QR-kod') + (state.G.phase === 'lobby' ? '' : row('final', 'trophy', 'Visa ställningen') + row('reset', 'restart', 'Nollställ och börja om'))
+      + row('clearAll', 'close', 'Ta bort alla spelare och deras bilder'),
   }[state.mode]();
 }
 
 export function openSettings() {
   const full = !!document.fullscreenElement;
   show(`<div class="set-head"><h2>Inställningar</h2><button data-act="close" class="iconbtn" aria-label="Stäng">${icon('close')}</button></div>
-  ${state.mode === 'wheel' ? timerPicker() : ''}
+  ${state.mode === 'wheel' ? timerPicker() : state.mode === 'mind' ? mindSettings() : ''}
   <div class="set-rows">${rows()}</div>
   <div class="set-rows">${row('fs', full ? 'shrink' : 'expand', full ? 'Avsluta helskärm' : 'Helskärm')}${row('home', 'home', 'Byt spel')}</div>`);
 }

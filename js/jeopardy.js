@@ -1,11 +1,11 @@
 // Jeopardy: lagen väljer rutor på spelplanen, trycker på buzzern i mobilen och får plus- eller minuspoäng.
 // Utan mobiler går det lika bra att klicka på Rätt eller Fel för laget som svarade.
-import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101214500';
-import { $, esc, pop, leaderScore } from './utils.js?v=20270101214500';
-import { render, show, hide } from './ui.js?v=20270101214500';
-import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101214500';
-import { qrSvg } from './quiz.js?v=20270101214500';
-import { CLUES } from './clues.js?v=20270101214500';
+import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101213510';
+import { $, esc, pop, leaderScore } from './utils.js?v=20270101213510';
+import { render, show, hide } from './ui.js?v=20270101213510';
+import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101213510';
+import { qrSvg } from './quiz.js?v=20270101213510';
+import { CLUES } from './clues.js?v=20270101213510';
 
 const TOTAL = CLUES.reduce((n, c) => n + c.rows.length, 0);
 const points = r => (r + 1) * 100;

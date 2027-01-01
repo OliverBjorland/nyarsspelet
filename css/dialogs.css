@@ -54,3 +54,8 @@
 .set-rows .sure .ic { color: #fff; }
 .prow { align-items: center; }
 .prow b { flex: none; min-width: 3em; text-align: right; }
+
+/* Val med flera knappar i rad, där en är vald */
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.times button { min-height: 56px; padding: 8px 4px; font-size: 19px; }
+.times [aria-pressed=true] { background: var(--game); border-color: var(--game); color: var(--on); font-weight: 700; }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Musikquiz – gå med</title>
+<title>Spelhubben – gå med</title>
 <meta name="theme-color" content="#C92A63">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'avatar', 'play'];
+  const css = ['base', 'avatar', 'play', 'play-mind'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -34,7 +34,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 <body data-mode="quiz">
 <main id="phone">
   <header class="top">
-    <div class="name">Musikquiz</div>
+    <div class="name" id="gameName">Musikquiz</div>
     <div id="me" class="me"></div>
   </header>
 
@@ -77,6 +77,28 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     <button id="rename" class="link hide" type="button">Byt namn</button>
   </section>
 
+  <!-- Snillen spekulerar: svara på temat, skickat svar och resultat -->
+  <section id="mind" class="screen hide">
+    <div class="tbar" id="mBar"><i></i></div>
+    <div id="mBig" class="mbig"></div>
+    <h1 id="mTitle"></h1>
+    <p id="mSub" class="muted"></p>
+    <form id="mForm"><input id="mAns" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Ditt svar" aria-labelledby="mTitle"><button class="primary big" type="submit">Skicka</button></form>
+    <div id="mBub" class="mbub"></div>
+    <div id="mAv" class="avstage"></div>
+    <p id="mWho"></p>
+    <button id="mEdit" type="button">Ändra svaret</button>
+  </section>
+
+  <!-- Snillen spekulerar: önska ett tema, när som helst -->
+  <form id="wish" class="screen hide">
+    <h1>Önska ett tema</h1>
+    <p class="muted">Ditt tema blandas in bland de andra. Välj något som har flera rimliga svar.</p>
+    <textarea id="wText" maxlength="70" rows="3" placeholder="t.ex. Något man glömmer på festivalen" aria-label="Ditt tema"></textarea>
+    <button class="primary big" type="submit">Skicka temat</button>
+    <p id="wMsg" class="status" aria-live="polite"></p>
+  </form>
+
   <!-- Röda knappen -->
   <section id="game" class="screen hide">
     <div id="song" class="song"></div>
@@ -85,6 +107,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
     </button>
     <p id="buzzText" class="status"></p>
   </section>
+  <footer id="wishBar" class="hide"><button id="wishBtn" type="button">Önska ett tema</button></footer>
 </main>
 </body>
 </html>

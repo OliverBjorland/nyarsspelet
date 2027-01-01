@@ -35,9 +35,6 @@
 #timerPick { display: flex; flex-direction: column; gap: 10px; text-align: left; }
 #timerPick h3 { font-size: 22px; }
 #timerPick label { font-size: 16px; font-weight: 600; margin-top: 4px; }
-.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
-.times button { min-height: 56px; padding: 8px 4px; font-size: 19px; }
-.times [aria-pressed=true] { background: var(--game); border-color: var(--game); color: var(--on); font-weight: 700; }
 
 /* Nedräkning och bokstav över hela skärmen */
 #reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: var(--game); color: #fff; overflow: hidden; }

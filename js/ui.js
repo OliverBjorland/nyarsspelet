@@ -1,14 +1,16 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20270101214500';
-import { $ } from './utils.js?v=20270101214500';
-import { renderLek, finalLek } from './lek.js?v=20270101214500';
-import { renderWheel } from './wheel.js?v=20270101214500';
-import { renderDeck } from './deck.js?v=20270101214500';
-import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101214500';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101214500';
+import { state, save } from './state.js?v=20270101213510';
+import { $ } from './utils.js?v=20270101213510';
+import { renderLek, finalLek } from './lek.js?v=20270101213510';
+import { renderWheel } from './wheel.js?v=20270101213510';
+import { renderDeck } from './deck.js?v=20270101213510';
+import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101213510';
+import { renderMind, finalMind } from './mind.js?v=20270101213510';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101213510';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',
+  mind: 'Snillen spekulerar',
 };
 
 export function render() {
@@ -22,6 +24,7 @@ export function render() {
   const playing = m === 'quiz' && state.Q.phase === 'game';
   $('undo').classList.toggle('hide', !(m === 'lek' || m === 'jeopardy' || playing));
   ['prevCard', 'nextCard'].forEach(id => $(id).classList.toggle('hide', m !== 'deck'));
+  if (m !== 'mind') ['mind', 'packs', 'mindSwap', 'mindGo'].forEach(id => $(id).classList.add('hide'));
   $('gear').disabled = false;
   if (m !== 'quiz') ['lobby', 'stage', 'chart', 'next'].forEach(id => $(id).classList.add('hide'));
   $('bar').classList.toggle('hide', m === 'menu');
@@ -36,7 +39,7 @@ export function render() {
   if (m === 'deck') renderDeck();
   if (m === 'jeopardy') renderJeopardy();
   broadcastJeopardy();
-  if (m === 'quiz') renderQuiz(); else broadcast();
+  if (m === 'quiz') renderQuiz(); else if (m === 'mind') renderMind(); else broadcast();
   save();
 }
 
@@ -57,5 +60,6 @@ export const isOpen = () => overlay().classList.contains('on');
 export function final() {
   if (state.mode === 'quiz') return finalQuiz();
   if (state.mode === 'jeopardy') return finalJeopardy();
+  if (state.mode === 'mind') return finalMind();
   return finalLek();
 }
