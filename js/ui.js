@@ -1,14 +1,14 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save, MAX_PLAYERS } from './state.js?v=20270101224353';
-import { $ } from './utils.js?v=20270101224353';
-import { renderLek, finalLek } from './lek.js?v=20270101224353';
-import { renderWheel } from './wheel.js?v=20270101224353';
-import { renderDeck } from './deck.js?v=20270101224353';
-import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101224353';
-import { renderMind, mindViews, finalMind } from './mind.js?v=20270101224353';
-import { renderSolo, soloViews, finalSolo } from './solo.js?v=20270101224353';
-import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101224353';
-import { online, sync } from './host.js?v=20270101224353';
+import { state, save, MAX_PLAYERS } from './state.js?v=20270101225004';
+import { $ } from './utils.js?v=20270101225004';
+import { renderLek, finalLek } from './lek.js?v=20270101225004';
+import { renderWheel } from './wheel.js?v=20270101225004';
+import { renderDeck } from './deck.js?v=20270101225004';
+import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101225004';
+import { renderMind, mindViews, finalMind } from './mind.js?v=20270101225004';
+import { renderSolo, soloViews, finalSolo } from './solo.js?v=20270101225004';
+import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101225004';
+import { online, sync } from './host.js?v=20270101225004';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',

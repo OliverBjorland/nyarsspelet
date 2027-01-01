@@ -1,7 +1,7 @@
 // Nätverk på spelledarens skärm. Mobilerna når hit på två sätt, och båda är öppna samtidigt:
 // via den egna förmedlingsservern (om RELAY är satt i relay.js) eller direkt med WebRTC (PeerJS).
 // Resten av appen ser bara spelar-id:n och märker inte vilken väg en mobil kom.
-import { RELAY, ICE } from './relay.js?v=20270101224353';
+import { RELAY, ICE } from './relay.js?v=20270101225004';
 
 const HKEY = 'spelhubben-host-id', TKEY = 'spelhubben-host-token';
 const BEAT = 2000; // så ofta hör mobilerna av sig

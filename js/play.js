@@ -1,14 +1,14 @@
 // Spelarens mobil, samma sida i alla spel. Spelledarens skärm talar om vilket spel som är igång.
 // Musikquiz, Snillen spekulerar och Solo: namn och selfie. Jeopardy: välj lag. Sedan följer mobilen med mellan spelen.
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101224353';
-import { initMind, drawMind, lobbyMind, backMind } from './playmind.js?v=20270101224353';
-import { initSolo, drawSolo, backSolo, gotSolo } from './playsolo.js?v=20270101224353';
-import { initWish, setWish, wishBar, wished } from './playwish.js?v=20270101224353';
-import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101224353';
-import { startCamera, stopCamera, snap } from './selfie.js?v=20270101224353';
-import { startLink, resume, send, linked, session } from './link.js?v=20270101224353';
-import { RELAY } from './relay.js?v=20270101224353';
-import { $, esc, faceKey, setHTML } from './utils.js?v=20270101224353';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101225004';
+import { initMind, drawMind, lobbyMind, backMind } from './playmind.js?v=20270101225004';
+import { initSolo, drawSolo, backSolo, gotSolo } from './playsolo.js?v=20270101225004';
+import { initWish, setWish, wishBar, wished } from './playwish.js?v=20270101225004';
+import { initJeopardy, drawJeopardy, pressJeopardy } from './playjeopardy.js?v=20270101225004';
+import { startCamera, stopCamera, snap } from './selfie.js?v=20270101225004';
+import { startLink, resume, send, linked, session } from './link.js?v=20270101225004';
+import { RELAY } from './relay.js?v=20270101225004';
+import { $, esc, faceKey, setHTML } from './utils.js?v=20270101225004';
 
 const params = new URLSearchParams(location.search);
 const host = params.get('h');

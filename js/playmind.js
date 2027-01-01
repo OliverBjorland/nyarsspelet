@@ -1,7 +1,7 @@
 // Snillen spekulerar i mobilen: skriv svaret, och se vilka som tänkte lika. Önsketeman ligger i playwish.js.
-import { avatarHTML } from './avatar.js?v=20270101224353';
-import { $, tidy as clean } from './utils.js?v=20270101224353';
-import { wishing, wishBar } from './playwish.js?v=20270101224353';
+import { avatarHTML } from './avatar.js?v=20270101225004';
+import { $, tidy as clean } from './utils.js?v=20270101225004';
+import { wishing, wishBar } from './playwish.js?v=20270101225004';
 
 let screen, send; // från play.js
 let m = null, look = {}; // senaste läget från tv:n, och den egna figuren

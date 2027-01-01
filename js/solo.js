@@ -1,15 +1,15 @@
 // Solo: lagen får samma kategori och skriver så många svar de kan i mobilen. Alla i laget fyller på samma lista.
 // Vid avslöjandet stryks allt som två lag har skrivit, och varje svar som laget är ensamt om ger 1 poäng.
 // Spelarna är desamma som i Musikquiz (state.Q.p). Spelets namn står i TITLES i ui.js, GAMES i play.js och på rutan i index.html.
-import { state, freshSolo, MAX_TEAMS } from './state.js?v=20270101224353';
-import { $, esc, pop, setHTML, tidy, answerKey, capital, nextPrompt } from './utils.js?v=20270101224353';
-import { render, renderSoon, show, hide } from './ui.js?v=20270101224353';
-import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101224353';
-import { avatarHTML } from './avatar.js?v=20270101224353';
-import { renderLobby, qrSvg } from './quiz.js?v=20270101224353';
-import { boardFits, addToBoard } from './lek.js?v=20270101224353';
-import * as fx from './fx.js?v=20270101224353';
-import { WORDS } from './words.js?v=20270101224353';
+import { state, freshSolo, MAX_TEAMS } from './state.js?v=20270101225004';
+import { $, esc, pop, setHTML, tidy, answerKey, capital, nextPrompt } from './utils.js?v=20270101225004';
+import { render, renderSoon, show, hide } from './ui.js?v=20270101225004';
+import { joinUrl, isOnline, send, onPhone } from './host.js?v=20270101225004';
+import { avatarHTML } from './avatar.js?v=20270101225004';
+import { renderLobby, qrSvg } from './quiz.js?v=20270101225004';
+import { boardFits, addToBoard } from './lek.js?v=20270101225004';
+import * as fx from './fx.js?v=20270101225004';
+import { WORDS } from './words.js?v=20270101225004';
 
 export const MAX_ANSWERS = 12; // per lag och kategori
 const MAX_ANSWER = 30, MAX_WISH = 70, MAX_WISHES = 5, MAX_NAME = 16;

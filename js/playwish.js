@@ -1,5 +1,5 @@
 // Önska ett tema eller en kategori i mobilen, när som helst. Samma skärm i alla spel som har önskningar.
-import { $, tidy } from './utils.js?v=20270101224353';
+import { $, tidy } from './utils.js?v=20270101225004';
 
 const GAMES = {
   mind: { type: 'mind-wish', btn: 'Önska ett tema', title: 'Önska ett tema', hint: 'Ditt tema blandas in bland de andra. Välj något som har flera rimliga svar.', ph: 't.ex. Något man glömmer på festivalen', go: 'Skicka temat', now: 'Nytt tema på tv:n! Svara nu' },
