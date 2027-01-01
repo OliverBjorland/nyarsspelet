@@ -1,11 +1,11 @@
 // Jeopardy: lagen väljer rutor på spelplanen, trycker på buzzern i mobilen och får plus- eller minuspoäng.
 // Utan mobiler går det lika bra att klicka på Rätt eller Fel för laget som svarade.
-import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101210000';
-import { $, esc, pop, leaderScore } from './utils.js?v=20270101210000';
-import { render, show, hide } from './ui.js?v=20270101210000';
-import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101210000';
-import { qrSvg } from './quiz.js?v=20270101210000';
-import { CLUES } from './clues.js?v=20270101210000';
+import { state, MAX_TEAMS, MIN_TEAMS, freshJeopardy } from './state.js?v=20270101213000';
+import { $, esc, pop, leaderScore } from './utils.js?v=20270101213000';
+import { render, show, hide } from './ui.js?v=20270101213000';
+import { buzzerConns, buzzerUrl, netStatus, onBuzzers } from './host.js?v=20270101213000';
+import { qrSvg } from './quiz.js?v=20270101213000';
+import { CLUES } from './clues.js?v=20270101213000';
 
 const TOTAL = CLUES.reduce((n, c) => n + c.rows.length, 0);
 const points = r => (r + 1) * 100;
@@ -29,7 +29,6 @@ export function renderJeopardy() {
   $('catName').textContent = o ? `${points(o.r)} poäng` : `${left} av ${TOTAL}`;
   $('hist').innerHTML = '';
   $('undo').disabled = !J.log.length;
-  $('end').textContent = 'Visa resultat';
 }
 
 function renderBoard() {
@@ -179,8 +178,7 @@ export function setupJeopardy() {
   show(`<h2>Lag i Jeopardy</h2>
   <form class="form" id="f">${teams.map((t, i) => `<label for="n${i}">Lag ${i + 1}</label><input id="n${i}" value="${esc(t.n)}" maxlength="24">`).join('')}
   <div class="row">${teams.length < MAX_TEAMS ? '<button type="button" data-act="addTeam">+ Lägg till lag</button>' : ''}${teams.length > MIN_TEAMS ? '<button type="button" data-act="rmTeam">− Ta bort sista laget</button>' : ''}</div>
-  <div class="row"><button type="submit" class="primary">${state.J.used.length || state.J.open ? 'Spara' : 'Nästa: anslut mobilerna'}</button><button type="button" data-act="close">Avbryt</button></div>
-  <div class="row"><button type="button" data-act="buzzerCode">Visa QR-koden</button><button type="button" data-act="reset">Nollställ Jeopardy</button></div></form>`);
+  <div class="row"><button type="submit" class="primary">${state.J.used.length || state.J.open ? 'Spara' : 'Nästa: anslut mobilerna'}</button><button type="button" data-act="close">Avbryt</button></div></form>`);
   $('f').addEventListener('submit', e => { 
     e.preventDefault();
     readNames(); hide(); render();

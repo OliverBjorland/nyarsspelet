@@ -1,7 +1,7 @@
 // Poängtavla: lag med poäng, inget mer. Passar till vilken lek som helst.
-import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101210000';
-import { $, esc, crown, pop, leaderScore } from './utils.js?v=20270101210000';
-import { render, show, hide } from './ui.js?v=20270101210000';
+import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101213000';
+import { $, esc, crown, pop, leaderScore } from './utils.js?v=20270101213000';
+import { render, show, hide } from './ui.js?v=20270101213000';
 
 export function renderLek() {
   const { teams, log } = state.S;
@@ -14,7 +14,6 @@ export function renderLek() {
   $('roundLbl').textContent = max > 0 ? (lead === null ? 'Ställning' : 'Leder') : '';
   $('catName').textContent = max > 0 ? (lead === null ? 'Lika i topp' : teams.find(t => t.t === lead).n) : '';
   $('undo').disabled = !log.length;
-  $('end').textContent = 'Visa resultat';
   $('hist').innerHTML = '';
 }
 
@@ -49,8 +48,7 @@ export function setupLek() {
   show(`<h2>Vilka lag är med?</h2>
   <form class="form" id="f">${teams.map((t, i) => `<label for="n${i}">Lag ${i + 1}</label><input id="n${i}" value="${esc(t.n)}" maxlength="24">`).join('')}
   <div class="row">${teams.length < MAX_TEAMS ? '<button type="button" data-act="addTeam">+ Lägg till lag</button>' : ''}${teams.length > MIN_TEAMS ? '<button type="button" data-act="rmTeam">− Ta bort sista laget</button>' : ''}</div>
-  <div class="row"><button type="submit" class="primary">Spara</button><button type="button" data-act="close">Avbryt</button></div>
-  <div class="row"><button type="button" data-act="reset">Nollställ poängen</button></div></form>`);
+  <div class="row"><button type="submit" class="primary">Spara</button><button type="button" data-act="close">Avbryt</button></div></form>`);
   $('f').addEventListener('submit', e => {
     e.preventDefault();
     namesLek(); hide(); render();

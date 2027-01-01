@@ -1,6 +1,6 @@
 /* Randomizer: lyckohjulet, nedräkningen och bokstaven */
 #wheel { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
-.wheelbox { container-type: inline-size; position: relative; width: max(280px, min(100vh - 260px, 88vw)); aspect-ratio: 1; }
+.wheelbox { container-type: inline-size; position: relative; width: max(280px, min(100vh - 280px, 88vw)); aspect-ratio: 1; }
 #wheelSvg { display: block; width: 100%; height: 100%; border-radius: 50%; }
 #wheelColors path { stroke: var(--bg); stroke-width: .8; }
 #wheelSvg circle { fill: none; stroke: var(--ink); stroke-width: 4; }
@@ -31,18 +31,13 @@
 #hub:active:enabled { transform: scale(.96); }
 #hub:disabled { opacity: 1; cursor: default; }
 
-/* Val av timer: bredvid hjulet på breda skärmar, annars under */
-#timerPick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(250px, 21vw); display: flex; flex-direction: column; gap: 10px; }
-#timerPick h2 { font-size: 30px; }
-#timerPick label { color: var(--mute); font-size: 16px; margin-top: 6px; }
-.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
-.times button { padding: 8px 4px; }
+/* Val av timer, under kugghjulet */
+#timerPick { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+#timerPick h3 { font-size: 22px; }
+#timerPick label { font-size: 16px; font-weight: 600; margin-top: 4px; }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.times button { min-height: 56px; padding: 8px 4px; font-size: 19px; }
 .times [aria-pressed=true] { background: var(--game); border-color: var(--game); color: var(--on); font-weight: 700; }
-@media (max-aspect-ratio: 1/1) {
-  #wheel { flex-direction: column; gap: 28px; }
-  .wheelbox { width: max(260px, min(100vh - 560px, 88vw)); }
-  #timerPick { position: static; transform: none; width: min(100%, 420px); }
-}
 
 /* Nedräkning och bokstav över hela skärmen */
 #reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: var(--game); color: #fff; overflow: hidden; }

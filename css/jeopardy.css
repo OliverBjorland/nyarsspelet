@@ -61,7 +61,6 @@
 
 /* Låga fönster: tätare, så att spelplan, lag och knappar syns utan att skrolla */
 @media (max-height: 740px) and (min-width: 901px) {
-  #app:has(#jeopardy:not(.hide)) { padding-block: 14px; gap: 12px; }
   #jeopardy { gap: 10px; }
   #jBoard h2 { padding-block: 2px 4px; }
   #jClue { min-height: 200px; gap: 12px; }

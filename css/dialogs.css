@@ -41,3 +41,16 @@
 .stand div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 18px; background: var(--bg); border-radius: 10px; font-size: 20px; font-weight: 600; text-align: left; }
 .stand div span:last-child { white-space: nowrap; }
 .stand div.top { background: var(--game); color: var(--on); }
+
+/* Kugghjulets panel: stora rader med ikon */
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.set-head h2 { font-size: clamp(28px, 3vw, 42px); }
+.set-head .iconbtn { width: 52px; min-height: 52px; border-color: transparent; background: var(--bg); }
+.set-rows { display: flex; flex-direction: column; gap: 8px; }
+.set-rows + .set-rows { border-top: 2px solid var(--line); padding-top: 20px; }
+.set-rows button { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 20px; border-radius: 12px; border-color: transparent; background: var(--bg); font-size: 20px; line-height: 1.2; text-align: left; }
+.set-rows .ic { color: var(--text); font-size: 22px; }
+.set-rows .sure { background: var(--red); color: #fff; }
+.set-rows .sure .ic { color: #fff; }
+.prow { align-items: center; }
+.prow b { flex: none; min-width: 3em; text-align: right; }

@@ -1,7 +1,7 @@
 // Stapeldiagrammet på spelledarens skärm. En stapel per spelare i fast ordning.
 // De tre som leder står med hela sin figur ovanpå stapeln, övriga visas med bara huvudet.
 // Elementen återanvänds mellan omritningar så att animationer inte avbryts.
-import { avatarHTML, CROWN } from './avatar.js?v=20270101210000';
+import { avatarHTML, CROWN } from './avatar.js?v=20270101213000';
 
 const els = new Map(); // spelar-id -> element
 const $cols = () => document.getElementById('cols');
@@ -16,7 +16,7 @@ function create(p) {
   col.dataset.id = p.id;
   col.innerHTML = `<div class="col-top"><div class="crown">${CROWN}</div><div class="avwrap"></div></div>
     <div class="sbar"><span class="sbar-score"></span><span class="sbar-rank"></span></div>
-    <div class="col-name"><span class="nm"></span><button class="minus-sm" data-minus="" aria-label="">−1</button></div>`;
+    <div class="col-name"><span class="nm"></span></div>`;
   return {
     col,
     avwrap: col.querySelector('.avwrap'),
@@ -24,7 +24,6 @@ function create(p) {
     score: col.querySelector('.sbar-score'),
     rank: col.querySelector('.sbar-rank'),
     name: col.querySelector('.nm'),
-    minus: col.querySelector('.minus-sm'),
     sig: '',
   };
 }
@@ -62,8 +61,6 @@ export function renderChart({ players, rank, place, current, leaderId, hold = {}
     e.score.textContent = shown(p);
     e.rank.textContent = p.s > 0 ? place(rank[p.id]) : '';
     e.name.textContent = p.n;
-    e.minus.dataset.minus = p.id;
-    e.minus.setAttribute('aria-label', `Ta bort en poäng från ${p.n}`);
     e.col.classList.toggle('top3', top3);
     e.col.classList.toggle('lead', p.id === leaderId);
     e.col.classList.toggle('now', p.id === current);

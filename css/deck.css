@@ -1,6 +1,6 @@
 /* Hur många i rummet: kortleken */
 #deck { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(32px, 5.5vh, 60px); }
-#pile { position: relative; isolation: isolate; width: min(1060px, 100%, max(440px, (100vh - 360px) * 1.6)); aspect-ratio: 8 / 5; }
+#pile { position: relative; isolation: isolate; width: min(1060px, 100%, max(440px, (100vh - 310px) * 1.6)); aspect-ratio: 8 / 5; }
 .card, .under { position: absolute; inset: 0; border-radius: 22px; background: var(--game); }
 .under:nth-child(1) { transform: translate(5px, 8px) rotate(.8deg); background: #F0AE14; }
 .under:nth-child(2) { transform: translate(-6px, 14px) rotate(-1.1deg); background: #DD9C08; z-index: -1; }
@@ -24,6 +24,4 @@
 @keyframes card-out { 65% { opacity: 1; } to { transform: translateX(-70vw) rotate(-16deg); opacity: 0; } }
 @keyframes card-in { from { transform: translateX(-70vw) rotate(-16deg); opacity: 0; } 35% { opacity: 1; } }
 
-.flip { display: flex; gap: 14px; }
-.flip button { min-height: 62px; min-width: min(220px, 40vw); font-size: 21px; }
 @media (max-width: 600px) { #pile { width: min(100%, 340px); aspect-ratio: 4 / 5; } }

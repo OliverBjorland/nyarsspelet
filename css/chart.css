@@ -2,7 +2,7 @@
 #chart {
   position: relative;
   flex: 1;
-  min-height: 200px;
+  min-height: 230px;
   display: flex;
   /* Mörk scen, så att strålkastare, blixtar och konfetti syns */
   background: var(--deep);
@@ -12,7 +12,8 @@
 }
 #cols {
   --avs: 120px;
-  flex: 1;
+  position: absolute;
+  inset: 0 clamp(8px, 2vw, 28px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -59,8 +60,6 @@
 .col-name .nm { font-weight: 600; font-size: clamp(14px, calc(var(--avs) * .14), 22px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .col.now .col-name .nm { color: var(--sun); }
 .col.off .col-name .nm { opacity: .5; }
-.col .minus-sm { min-height: 26px; padding: 0 8px; font-size: 14px; background: transparent; border-color: rgba(255, 255, 255, .35); color: #fff; opacity: .8; }
-.col .minus-sm:hover { opacity: 1; }
 
 /* ---------- Effektlagret ---------- */
 #fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 5; }

@@ -1,10 +1,10 @@
 // Randomizer: ett lyckohjul med alla svenska bokstäver.
 // Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
 // och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
-import { state, LETTERS, freshWheel } from './state.js?v=20270101210000';
-import { $, randomInt } from './utils.js?v=20270101210000';
-import { render, show, hide } from './ui.js?v=20270101210000';
-import { confetti, reduced } from './fx.js?v=20270101210000';
+import { state, LETTERS, freshWheel } from './state.js?v=20270101213000';
+import { $, randomInt } from './utils.js?v=20270101213000';
+import { render, show, hide } from './ui.js?v=20270101213000';
+import { confetti, reduced } from './fx.js?v=20270101213000';
 
 const N = LETTERS.length;
 const SLICE = 360 / N;
@@ -54,17 +54,10 @@ export function renderWheel() {
 
   $('roundLbl').textContent = !W.active ? 'Nytt spel' : busy() ? `Bokstav ${W.used.length + 1} av ${N}` : W.used.length ? `Bokstav ${W.used.length} av ${N}` : 'Spelet är igång';
   $('catName').textContent = !W.active ? `${N} bokstäver` : busy() ? '?' : last || 'Snurra hjulet';
-  $('hist').innerHTML = !W.active ? '<span class="muted">Tryck på Starta i mitten av hjulet.</span>'
-    : full ? '<span class="muted">Alla bokstäver är dragna. Avsluta spelet för att börja om.</span>'
-      : W.used.map(l => `<span class="chip"><b>${l}</b></span>`).join('');
-  $('end').textContent = 'Avsluta spelet';
-  $('end').classList.toggle('hide', !W.active);
-  $('end').disabled = busy();
-
-  const picks = [...$('timerPick').querySelectorAll('button')];
-  picks.forEach(b => { b.setAttribute('aria-pressed', +b.dataset.t === timer()); b.disabled = busy(); });
-  $('timerOwn').value = picks.some(b => +b.dataset.t === timer()) ? '' : timer();
-  $('timerOwn').disabled = busy();
+  $('hist').innerHTML = !W.active ? '<span class="muted">Tryck på Starta i mitten av hjulet</span>'
+    : full ? '<span class="muted">Alla bokstäver är dragna. Börja om under kugghjulet.</span>'
+      : '';
+  $('gear').disabled = busy();
 }
 
 /* ---------- Snurra ---------- */
@@ -113,6 +106,18 @@ async function spin() {
 /* ---------- Timer ---------- */
 const timer = () => state.W.timer || 0;
 const clockText = s => (s < 60 ? String(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+
+export const wheelStarted = () => state.W.active;
+
+// Valet av timer visas under kugghjulet
+const TIMES = [[0, 'Av'], [10, '10 s'], [20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '1 min']];
+export function timerPicker() {
+  const own = TIMES.some(([s]) => s === timer()) ? '' : timer();
+  return `<div id="timerPick" role="group" aria-labelledby="timerLbl"><h3 id="timerLbl">Timer</h3>
+    <div class="times">${TIMES.map(([s, l]) => `<button data-t="${s}" aria-pressed="${s === timer()}">${l}</button>`).join('')}</div>
+    <label for="timerOwn">Egen tid i sekunder</label>
+    <input id="timerOwn" type="number" inputmode="numeric" min="1" max="600" placeholder="t.ex. 25" value="${own}"></div>`;
+}
 
 export function setTimer(s) {
   if (busy()) return;

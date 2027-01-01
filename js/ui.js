@@ -1,11 +1,11 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20270101210000';
-import { $ } from './utils.js?v=20270101210000';
-import { renderLek, finalLek } from './lek.js?v=20270101210000';
-import { renderWheel } from './wheel.js?v=20270101210000';
-import { renderDeck } from './deck.js?v=20270101210000';
-import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101210000';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101210000';
+import { state, save } from './state.js?v=20270101213000';
+import { $ } from './utils.js?v=20270101213000';
+import { renderLek, finalLek } from './lek.js?v=20270101213000';
+import { renderWheel } from './wheel.js?v=20270101213000';
+import { renderDeck } from './deck.js?v=20270101213000';
+import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101213000';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101213000';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',
@@ -18,11 +18,14 @@ export function render() {
   $('wheel').classList.toggle('hide', m !== 'wheel');
   $('deck').classList.toggle('hide', m !== 'deck');
   $('jeopardy').classList.toggle('hide', m !== 'jeopardy');
-  ['undo', 'setup'].forEach(id => $(id).classList.toggle('hide', m === 'wheel' || m === 'deck'));
-  if (m !== 'wheel') { $('end').classList.remove('hide'); $('end').disabled = false; }
-  if (m !== 'jeopardy' && m !== 'lek') $('undo').disabled = false;
+  // Bara knapparna man spelar med. Resten ligger under kugghjulet (settings.js).
+  const playing = m === 'quiz' && state.Q.phase === 'game';
+  $('undo').classList.toggle('hide', !(m === 'lek' || m === 'jeopardy' || playing));
+  ['prevCard', 'nextCard'].forEach(id => $(id).classList.toggle('hide', m !== 'deck'));
+  $('gear').disabled = false;
   if (m !== 'quiz') ['lobby', 'stage', 'chart', 'next'].forEach(id => $(id).classList.add('hide'));
   $('bar').classList.toggle('hide', m === 'menu');
+  $('home').disabled = m === 'menu';
   $('roundBox').classList.toggle('hide', m === 'menu');
   $('title').textContent = TITLES[m];
   document.title = m === 'menu' ? TITLES.menu : `${TITLES[m]} – ${TITLES.menu}`;
