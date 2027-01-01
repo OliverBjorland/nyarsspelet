@@ -1,10 +1,11 @@
 // Kugghjulet: allt som inte behövs medan man spelar ligger i den här panelen.
 // Varje rad har ett data-act som main.js tar hand om.
-import { state } from './state.js?v=20270101222105';
-import { show } from './ui.js?v=20270101222105';
-import { icon } from './utils.js?v=20270101222105';
-import { mindSettings } from './mind.js?v=20270101222105';
-import { timerPicker, wheelStarted } from './wheel.js?v=20270101222105';
+import { state } from './state.js?v=20270101224353';
+import { show } from './ui.js?v=20270101224353';
+import { icon } from './utils.js?v=20270101224353';
+import { mindSettings } from './mind.js?v=20270101224353';
+import { soloSettings } from './solo.js?v=20270101224353';
+import { timerPicker, wheelStarted } from './wheel.js?v=20270101224353';
 
 const row = (act, ic, label, { off = false, cls = '' } = {}) =>
   `<button data-act="${act}" class="${cls}"${off ? ' disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
@@ -22,13 +23,15 @@ function rows() {
       + row('final', 'trophy', 'Visa resultat') + row('reset', 'restart', 'Nollställ Jeopardy'),
     mind: () => row('setup', 'people', 'Spelare, poäng och QR-kod') + (state.G.phase === 'lobby' ? '' : row('final', 'trophy', 'Visa ställningen') + row('reset', 'restart', 'Nollställ och börja om'))
       + row('clearAll', 'close', 'Ta bort alla spelare och deras bilder'),
+    solo: () => row('setup', 'people', 'Lag, spelare och QR-kod') + (state.E.phase === 'lobby' ? '' : row('final', 'trophy', 'Visa ställningen') + row('reset', 'restart', 'Nollställ och börja om'))
+      + row('clearAll', 'close', 'Ta bort alla spelare och deras bilder'),
   }[state.mode]();
 }
 
 export function openSettings() {
   const full = !!document.fullscreenElement;
   show(`<div class="set-head"><h2>Inställningar</h2><button data-act="close" class="iconbtn" aria-label="Stäng">${icon('close')}</button></div>
-  ${state.mode === 'wheel' ? timerPicker() : state.mode === 'mind' ? mindSettings() : ''}
+  ${state.mode === 'wheel' ? timerPicker() : state.mode === 'mind' ? mindSettings() : state.mode === 'solo' ? soloSettings() : ''}
   <div class="set-rows">${rows()}</div>
   <div class="set-rows">${row('fs', full ? 'shrink' : 'expand', full ? 'Avsluta helskärm' : 'Helskärm')}${row('home', 'home', 'Byt spel')}</div>`);
 }

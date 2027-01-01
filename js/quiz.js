@@ -1,15 +1,16 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101222105';
-import { $, esc, pop, leaderScore, faceKey, setHTML } from './utils.js?v=20270101222105';
-import { render, renderSoon, show, hide, box, isOpen, overlay } from './ui.js?v=20270101222105';
-import { startHost, joinUrl, netStatus, isOnline, send, kick, onPhone } from './host.js?v=20270101222105';
-import { avatarHTML, PALETTE } from './avatar.js?v=20270101222105';
-import { renderChart, clearChart } from './chart.js?v=20270101222105';
-import * as fx from './fx.js?v=20270101222105';
-import { setupMind } from './mind.js?v=20270101222105';
-import { attack, winFx } from './show.js?v=20270101222105';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101224353';
+import { $, esc, pop, leaderScore, faceKey, setHTML } from './utils.js?v=20270101224353';
+import { render, renderSoon, show, hide, box, isOpen, overlay } from './ui.js?v=20270101224353';
+import { startHost, joinUrl, netStatus, isOnline, send, kick, onPhone } from './host.js?v=20270101224353';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101224353';
+import { renderChart, clearChart } from './chart.js?v=20270101224353';
+import * as fx from './fx.js?v=20270101224353';
+import { setupMind } from './mind.js?v=20270101224353';
+import { setupSolo, namesSolo } from './solo.js?v=20270101224353';
+import { attack, winFx } from './show.js?v=20270101224353';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -65,10 +66,12 @@ onPhone('buzz', (id, { song }) => {
 });
 // Listan med spelare under kugghjulet fylls på medan den är öppen, men inte mitt i ett namn
 function refreshPlayers() {
-  if (!isOpen() || !box().querySelector('[data-act=saveQuiz]') || document.activeElement?.matches('#box input')) return;
+  if (!isOpen() || !box().querySelector('[data-act=saveQuiz]') || document.activeElement?.matches('#box input, #box select')) return;
   namesQuiz();
-  if (state.mode === 'mind') setupMind(); else setupQuiz();
+  setup();
 }
+// Spelarna är gemensamma, men varje spel har sin egen lista under kugghjulet
+const setup = () => (state.mode === 'mind' ? setupMind() : state.mode === 'solo' ? setupSolo() : setupQuiz());
 
 /* ---------- Turordning ---------- */
 // Den som svarar nu: först i kön av dem som inte redan haft sin tur
@@ -146,7 +149,7 @@ function statusText() {
 // Spelarna i väntrummet visas som vinkande avatarer. Befintliga ritas inte om, så att nya syns.
 const lobbyEls = new Map();
 // Snillen spekulerar har samma väntrum, med egen adress och text
-export function renderLobby({ url = joinUrl(), hint = 'Mobilen blir din röda knapp.', min = 1 } = {}) {
+export function renderLobby({ url = joinUrl(), hint = 'Mobilen blir din röda knapp.', min = 1, ready = Q().p.length >= min, wait = 'Väntar på fler spelare' } = {}) {
   $('lobbyHint').textContent = hint;
   const qr = $('qr');
   if (qr.dataset.url !== url) { qr.innerHTML = qrSvg(url); qr.dataset.url = url; }
@@ -169,8 +172,8 @@ export function renderLobby({ url = joinUrl(), hint = 'Mobilen blir din röda kn
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
   });
   if (!ps.length) box.innerHTML = '<span class="muted">Inga spelare ännu</span>';
-  $('start').disabled = ps.length < min;
-  $('start').textContent = ps.length >= min ? 'Starta spelet' : ps.length ? 'Väntar på fler spelare' : 'Väntar på spelare';
+  $('start').disabled = !ready;
+  $('start').textContent = ready ? 'Starta spelet' : ps.length ? wait : 'Väntar på spelare';
 }
 
 function renderStage() {
@@ -364,6 +367,7 @@ export function namesQuiz() {
     const p = player(el.dataset.name);
     if (p) p.n = el.value.trim().slice(0, 20) || p.n;
   });
+  namesSolo();
 }
 
 export function removePlayer(id) {
@@ -373,7 +377,7 @@ export function removePlayer(id) {
   Q().log = Q().log.filter(l => l.id !== id);
   kick(id);
   render();
-  if (state.mode === 'mind') setupMind(); else setupQuiz();
+  setup();
 }
 
 export function backToLobby() { Q().phase = 'lobby'; hide(); render(); }

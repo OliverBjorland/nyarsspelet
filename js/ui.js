@@ -1,17 +1,18 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save, MAX_PLAYERS } from './state.js?v=20270101222105';
-import { $ } from './utils.js?v=20270101222105';
-import { renderLek, finalLek } from './lek.js?v=20270101222105';
-import { renderWheel } from './wheel.js?v=20270101222105';
-import { renderDeck } from './deck.js?v=20270101222105';
-import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101222105';
-import { renderMind, mindViews, finalMind } from './mind.js?v=20270101222105';
-import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101222105';
-import { online, sync } from './host.js?v=20270101222105';
+import { state, save, MAX_PLAYERS } from './state.js?v=20270101224353';
+import { $ } from './utils.js?v=20270101224353';
+import { renderLek, finalLek } from './lek.js?v=20270101224353';
+import { renderWheel } from './wheel.js?v=20270101224353';
+import { renderDeck } from './deck.js?v=20270101224353';
+import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101224353';
+import { renderMind, mindViews, finalMind } from './mind.js?v=20270101224353';
+import { renderSolo, soloViews, finalSolo } from './solo.js?v=20270101224353';
+import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101224353';
+import { online, sync } from './host.js?v=20270101224353';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',
-  mind: 'Snillen spekulerar',
+  mind: 'Snillen spekulerar', solo: 'Udda fågel',
 };
 
 export function render() {
@@ -25,7 +26,9 @@ export function render() {
   const playing = m === 'quiz' && state.Q.phase === 'game';
   $('undo').classList.toggle('hide', !(m === 'lek' || m === 'jeopardy' || playing));
   ['prevCard', 'nextCard'].forEach(id => $(id).classList.toggle('hide', m !== 'deck'));
-  if (m !== 'mind') ['mind', 'packs', 'mindSwap', 'mindGo'].forEach(id => $(id).classList.add('hide'));
+  if (m !== 'mind') ['mind', 'mindSwap', 'mindGo'].forEach(id => $(id).classList.add('hide'));
+  if (m !== 'solo') ['solo', 'soloTeams', 'soloSwap', 'soloGo'].forEach(id => $(id).classList.add('hide'));
+  if (m !== 'mind' && m !== 'solo') $('packs').classList.add('hide');
   $('gear').disabled = false;
   if (m !== 'quiz') ['lobby', 'stage', 'chart', 'next'].forEach(id => $(id).classList.add('hide'));
   $('bar').classList.toggle('hide', m === 'menu');
@@ -41,6 +44,7 @@ export function render() {
   if (m === 'jeopardy') renderJeopardy();
   if (m === 'quiz') renderQuiz();
   if (m === 'mind') renderMind();
+  if (m === 'solo') renderSolo();
   syncPhones();
   save();
 }
@@ -50,8 +54,8 @@ export function syncPhones() {
   const m = state.mode, all = online();
   if (!all.length) return;
   if (m === 'jeopardy') { const v = jeopardyView(); all.forEach(c => sync(c.pid, v)); return; }
-  const view = m === 'mind' ? mindViews() : quizViews();
-  const who = { t: 'who', g: m === 'mind' || m === 'quiz' ? m : 'menu', full: state.Q.p.length >= MAX_PLAYERS };
+  const view = m === 'mind' ? mindViews() : m === 'solo' ? soloViews() : quizViews();
+  const who = { t: 'who', g: ['mind', 'solo', 'quiz'].includes(m) ? m : 'menu', full: state.Q.p.length >= MAX_PLAYERS };
   all.forEach(c => sync(c.pid, view[c.pid] || who));
 }
 
@@ -90,5 +94,6 @@ export function final() {
   if (state.mode === 'quiz') return finalQuiz();
   if (state.mode === 'jeopardy') return finalJeopardy();
   if (state.mode === 'mind') return finalMind();
+  if (state.mode === 'solo') return finalSolo();
   return finalLek();
 }

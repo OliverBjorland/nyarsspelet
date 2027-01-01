@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spelhubben</title>
-<meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek, Jeopardy och Snillen spekulerar.">
+<meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek, Jeopardy, Snillen spekulerar och Udda fågel.">
 <meta name="theme-color" content="#EFF1F4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="lib/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,7 +18,7 @@
 (async () => {
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
-  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck', 'jeopardy', 'mind'];
+  const css = ['base', 'layout', 'menu', 'board', 'dialogs', 'quiz', 'avatar', 'chart', 'show', 'wheel', 'deck', 'jeopardy', 'mind', 'solo'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -66,6 +66,10 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
         <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(96 26) scale(1.13)" class="brain-a"><path d="M20 150C23 132 24 118 21 106C7 92 0 72 2 50C5 18 29 0 56 0C82 0 97 17 97 39C97 45 95 49 96 54L108 73C110 77 106 79 101 79L103 86L98 90L101 95C102 99 98 101 97 104C99 114 92 119 82 118L72 117C70 128 73 140 80 150Z" fill="#0B2E4F" stroke="#B9F1F8" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 86c-7-5-5-16 3-15s8 9 3 14-2 8-6 6" fill="none" stroke="#35C4D7" stroke-width="3" stroke-linecap="round" opacity=".7"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8FB7FF" stroke-width="3.4"><path d="M52 44L40 30L43 15M40 30L24 26"/><path d="M52 44L34 50L16 44M34 50L21 58"/><path d="M52 44L53 60L66 69M53 60L48 71"/><path d="M52 44L66 32L62 14M66 32L80 20"/><path d="M66 32L82 36L95 33"/></g><g class="hot" stroke-width="5"><path d="M52 44L40 30L43 15M40 30L24 26" stroke="#FFC233"/><path d="M52 44L34 50L16 44M34 50L21 58" stroke="#FF6FA3"/><path d="M52 44L53 60L66 69M53 60L48 71" stroke="#FFC233"/><path d="M52 44L66 32L62 14M66 32L80 20" stroke="#FF6FA3"/><path d="M66 32L82 36L95 33" stroke="#FFC233"/></g></g><circle cx="52" cy="44" r="6" fill="#fff"/></g><g transform="translate(428 2) scale(-1.5 1.5)" class="brain-b"><path d="M-12 200V158C12 150 25 134 21 106C7 92 0 72 2 50C5 18 29 0 56 0C82 0 97 17 97 39C97 45 95 49 96 54L108 73C110 77 106 79 101 79L103 86L98 90L101 95C102 99 98 101 97 104C99 114 92 119 82 118L72 117C71 136 82 144 98 151C112 158 117 176 118 200Z" fill="#0B2E4F" stroke="#B9F1F8" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 86c-7-5-5-16 3-15s8 9 3 14-2 8-6 6" fill="none" stroke="#35C4D7" stroke-width="3" stroke-linecap="round" opacity=".7"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8FB7FF" stroke-width="3.4"><path d="M52 44L40 30L43 15M40 30L24 26"/><path d="M52 44L34 50L16 44M34 50L21 58"/><path d="M52 44L53 60L66 69M53 60L48 71"/><path d="M52 44L66 32L62 14M66 32L80 20"/><path d="M66 32L82 36L95 33"/></g><g class="hot" stroke-width="5"><path d="M52 44L40 30L43 15M40 30L24 26" stroke="#FFC233"/><path d="M52 44L34 50L16 44M34 50L21 58" stroke="#FF6FA3"/><path d="M52 44L53 60L66 69M53 60L48 71" stroke="#FFC233"/><path d="M52 44L66 32L62 14M66 32L80 20" stroke="#FF6FA3"/><path d="M66 32L82 36L95 33" stroke="#FFC233"/></g></g><circle cx="52" cy="44" r="6" fill="#fff"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M206 62L226 50L240 66L258 52L282 58" stroke="#fff" stroke-width="5"/><path d="M206 62L224 74L244 62L262 78L282 58" stroke="#fff" stroke-width="3" opacity=".7"/><path class="zap" d="M206 62L226 50L240 66L258 52L282 58" pathLength="1" stroke="#FFC233" stroke-width="9"/><path class="zap zap-2" d="M206 62L224 74L244 62L262 78L282 58" pathLength="1" stroke="#C92A63" stroke-width="6"/></g></svg>
         <strong>Snillen spekulerar</strong>
       </button>
+      <button class="mode" data-mode="solo" id="goSolo">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><path d="M-400 176Q200 190 400 168" fill="none" stroke="#15181E" stroke-width="6"/><g transform="translate(44 174)"><g class="same s1"><g transform="scale(1 1)"><path d="M-9-4V6M8-4V6" stroke="#15181E" stroke-width="5" stroke-linecap="round"/><path d="M-30-30L-58-8L-26-10Z" fill="#C4E4D3"/><path d="M-34-34C-34-62-22-94 6-94C30-94 38-76 36-56C34-22 20-2-2-2C-22-2-34-14-34-34Z" fill="#fff"/><path d="M33-78L54-69L33-60Z" fill="#15181E"/><path class="wing" d="M-30-44C-12-52 8-46 10-32C4-16-18-12-32-22Z" fill="#C4E4D3"/><circle cx="16" cy="-72" r="5.5" fill="#15181E"/></g></g></g><g transform="translate(112 174)"><g class="same s2"><g transform="scale(1 1)"><path d="M-9-4V6M8-4V6" stroke="#15181E" stroke-width="5" stroke-linecap="round"/><path d="M-30-30L-58-8L-26-10Z" fill="#C4E4D3"/><path d="M-34-34C-34-62-22-94 6-94C30-94 38-76 36-56C34-22 20-2-2-2C-22-2-34-14-34-34Z" fill="#fff"/><path d="M33-78L54-69L33-60Z" fill="#15181E"/><path class="wing" d="M-30-44C-12-52 8-46 10-32C4-16-18-12-32-22Z" fill="#C4E4D3"/><circle cx="16" cy="-72" r="5.5" fill="#15181E"/></g></g></g><g transform="translate(180 174)"><g class="same s3"><g transform="scale(1 1)"><path d="M-9-4V6M8-4V6" stroke="#15181E" stroke-width="5" stroke-linecap="round"/><path d="M-30-30L-58-8L-26-10Z" fill="#C4E4D3"/><path d="M-34-34C-34-62-22-94 6-94C30-94 38-76 36-56C34-22 20-2-2-2C-22-2-34-14-34-34Z" fill="#fff"/><path d="M33-78L54-69L33-60Z" fill="#15181E"/><path class="wing" d="M-30-44C-12-52 8-46 10-32C4-16-18-12-32-22Z" fill="#C4E4D3"/><circle cx="16" cy="-72" r="5.5" fill="#15181E"/></g></g></g><g transform="translate(326 169)"><g class="alone"><g transform="scale(-1 1)"><path d="M-9-4V6M8-4V6" stroke="#15181E" stroke-width="5" stroke-linecap="round"/><path d="M-30-30L-58-8L-26-10Z" fill="#E39A00"/><path d="M-34-34C-34-62-22-94 6-94C30-94 38-76 36-56C34-22 20-2-2-2C-22-2-34-14-34-34Z" fill="#FFC233"/><path d="M33-78L54-69L33-60Z" fill="#15181E"/><path class="wing" d="M-30-44C-12-52 8-46 10-32C4-16-18-12-32-22Z" fill="#E39A00"/><circle cx="16" cy="-72" r="5.5" fill="#15181E"/></g></g></g></svg>
+        <strong>Udda fågel</strong>
+      </button>
     </div>
   </section>
 
@@ -78,6 +82,7 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
     <div class="lobbyside">
       <h2>Skanna koden och skriv ditt namn</h2>
       <p class="muted" id="lobbyHint"></p>
+      <div id="soloTeams" class="hide" aria-live="polite"></div>
       <div id="joined" aria-live="polite"></div>
       <div id="netStatus" class="muted"></div>
       <div id="packs" class="picks hide"></div>
@@ -91,6 +96,9 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
 
   <!-- Snillen spekulerar: temat, eller svaren i tankebubblor -->
   <section id="mind" class="hide" aria-label="Snillen spekulerar"></section>
+
+  <!-- Solo: kategorin, och lagens svar på lappar -->
+  <section id="solo" class="hide" aria-label="Lagens svar"></section>
 
   <!-- Randomizer: bokstavshjulet -->
   <section id="wheel" class="hide" aria-label="Bokstavshjul">
@@ -120,10 +128,12 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
     <div class="play">
       <button id="undo" data-icon="undo">Ångra</button>
       <button id="mindSwap">Byt tema</button>
+      <button id="soloSwap">Byt kategori</button>
       <button id="prevCard" data-icon="left">Föregående</button>
       <button id="nextCard" class="primary" data-icon-end="right">Nästa kort</button>
       <button id="next" class="primary" data-icon-end="right">Nästa låt</button>
       <button id="mindGo" class="primary" data-icon-end="right"><span>Avslöja</span></button>
+      <button id="soloGo" class="primary" data-icon-end="right"><span>Avslöja</span></button>
     </div>
     <div id="hist"></div>
   </section>

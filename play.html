@@ -16,12 +16,12 @@
   let v = String(Date.now());
   try { v = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch (e) { /* använd tidsstämpel */ }
   // Hämta alla moduler på en gång i stället för en i taget, det märks på mobildata
-  for (const n of ['play', 'link', 'relay', 'avatar', 'playmind', 'playjeopardy', 'selfie', 'utils']) {
+  for (const n of ['play', 'link', 'relay', 'avatar', 'playmind', 'playsolo', 'playwish', 'playjeopardy', 'selfie', 'utils']) {
     const l = document.createElement('link');
     l.rel = 'modulepreload'; l.href = `js/${n}.js?v=${v}`;
     document.head.append(l);
   }
-  const css = ['base', 'avatar', 'play', 'play-mind'];
+  const css = ['base', 'avatar', 'play', 'play-mind', 'play-solo'];
   await Promise.all(css.map(n => new Promise(ok => {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = `css/${n}.css?v=${v}`;
@@ -77,6 +77,7 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
     <div id="infoAv" class="avstage"></div>
     <h1 id="infoTitle"></h1>
     <p id="infoText" class="muted"></p>
+    <button id="teamBtn" class="hide" type="button">Byt lag</button>
     <button id="rename" class="link hide" type="button">Byt namn</button>
     <button id="again" class="primary big hide" type="button">Spela här</button>
   </section>
@@ -94,12 +95,32 @@ setTimeout(() => { if (document.body) document.body.style.visibility = 'visible'
     <button id="mEdit" type="button">Ändra svaret</button>
   </section>
 
-  <!-- Snillen spekulerar: önska ett tema, när som helst -->
+  <!-- Solo: lagets lista med svar, och resultatet -->
+  <section id="solo" class="screen hide">
+    <div class="tbar" id="sBar"><i></i></div>
+    <div id="sBig" class="mbig"></div>
+    <h1 id="sTitle"></h1>
+    <p id="sSub" class="muted"></p>
+    <form id="sForm"><input id="sAns" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="Ett svar" aria-labelledby="sTitle"><button id="sAdd" class="primary" type="submit">Lägg till</button></form>
+    <p id="sNote" role="status"></p>
+    <div id="sCount"></div>
+    <ul id="sList"></ul>
+    <div id="sAv" class="avstage"></div>
+    <button id="sSwap" type="button">Byt lag</button>
+  </section>
+
+  <!-- Solo: välj lag eller skapa ett nytt -->
+  <section id="soloTeam" class="screen hide">
+    <div id="sPick"><h1>Välj lag</h1><div id="sTeams"></div><button id="sNewBtn" type="button">Nytt lag</button></div>
+    <form id="sNew" class="hide"><h1>Vad ska laget heta?</h1><input id="sName" maxlength="16" autocomplete="off" aria-label="Lagets namn" required><button class="primary" type="submit">Skapa laget</button><button id="sBack" type="button">Tillbaka</button></form>
+  </section>
+
+  <!-- Önska ett tema eller en kategori, när som helst. Texterna sätts i playwish.js. -->
   <form id="wish" class="screen hide">
-    <h1>Önska ett tema</h1>
-    <p class="muted">Ditt tema blandas in bland de andra. Välj något som har flera rimliga svar.</p>
-    <textarea id="wText" maxlength="70" rows="3" placeholder="t.ex. Något man glömmer på festivalen" aria-label="Ditt tema"></textarea>
-    <button class="primary big" type="submit">Skicka temat</button>
+    <h1 id="wishTitle"></h1>
+    <p class="muted" id="wishHint"></p>
+    <textarea id="wText" maxlength="70" rows="3"></textarea>
+    <button id="wishGo" class="primary big" type="submit"></button>
     <p id="wMsg" class="status" aria-live="polite"></p>
   </form>
 

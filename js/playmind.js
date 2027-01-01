@@ -1,13 +1,12 @@
-// Snillen spekulerar i mobilen: skriv svaret, se vilka som tänkte lika och önska teman.
-import { avatarHTML } from './avatar.js?v=20270101222105';
-import { $ } from './utils.js?v=20270101222105';
+// Snillen spekulerar i mobilen: skriv svaret, och se vilka som tänkte lika. Önsketeman ligger i playwish.js.
+import { avatarHTML } from './avatar.js?v=20270101224353';
+import { $, tidy as clean } from './utils.js?v=20270101224353';
+import { wishing, wishBar } from './playwish.js?v=20270101224353';
 
-const clean = s => s.replace(/\s+/g, ' ').trim();
 let screen, send; // från play.js
 let m = null, look = {}; // senaste läget från tv:n, och den egna figuren
 let round = '', editing = false, buzzed = '';
 let sent = null; // { key, text, at } svaret som skickats härifrån
-const wishing = () => !$('wish').classList.contains('hide');
 let end = 0; // när tiden är slut, enligt mobilens egen klocka
 
 export function initMind(o) { ({ screen, send } = o); }
@@ -24,12 +23,13 @@ export function drawMind(msg, color, face) {
   end = performance.now() + m.left;
   // Tiden är ute: skicka det som redan är skrivet
   if (m.st === 'closed') submit();
-  if (wishing()) wishBar(); else paint();
+  if (wishing()) wishBar(m.st === 'write' && !m.mine); else paint();
   if (m.st === 'reveal' && m.gain && buzzed !== key) { buzzed = key; navigator.vibrate?.([60, 40, 60]); }
 }
 
 // Väntrummet sköts av play.js
-export function lobbyMind() { m = null; round = ''; if (wishing()) wishBar(); }
+export function lobbyMind() { m = null; round = ''; wishBar(); }
+export function backMind() { if (m) paint(); else screen('info'); }
 
 const put = (id, text) => { $(id).textContent = text; $(id).classList.toggle('hide', !text); };
 function paint() {
@@ -49,9 +49,8 @@ function paint() {
   $('mEdit').classList.toggle('hide', !(write && m.mine && !editing));
   $('mBar').classList.toggle('hide', !write);
   bar();
-  $('wishBtn').textContent = 'Önska ett tema';
-  $('wishBtn').classList.remove('primary');
   screen('mind');
+  wishBar();
 }
 
 function bar() {
@@ -79,23 +78,3 @@ $('mForm').addEventListener('submit', e => {
   paint();
 });
 $('mEdit').onclick = () => { editing = true; $('mAns').value = m.mine; paint(); $('mAns').focus(); };
-
-/* ---------- Önsketeman ---------- */
-function wishBar() {
-  const now = m?.st === 'write' && !m.mine;
-  $('wishBtn').textContent = now ? 'Nytt tema på tv:n! Svara nu' : 'Tillbaka';
-  $('wishBtn').classList.toggle('primary', now);
-}
-$('wishBtn').onclick = () => {
-  if (!wishing()) { $('wMsg').textContent = ''; wishBar(); screen('wish'); $('wText').focus(); } else if (m) paint(); else screen('info');
-};
-$('wish').addEventListener('submit', e => {
-  e.preventDefault();
-  const text = clean($('wText').value);
-  if (!text) return;
-  $('wMsg').textContent = send({ t: 'mind-wish', text }) ? 'Skickar…' : 'Ingen kontakt just nu. Försök igen om en stund.';
-});
-export function wished(msg) {
-  $('wMsg').textContent = msg.text;
-  if (msg.ok) $('wText').value = '';
-}
