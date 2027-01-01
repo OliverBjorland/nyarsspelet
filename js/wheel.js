@@ -1,10 +1,10 @@
 // Randomizer: ett lyckohjul med alla svenska bokstäver.
 // Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
 // och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
-import { state, LETTERS, freshWheel } from './state.js?v=20270101213000';
-import { $, randomInt } from './utils.js?v=20270101213000';
-import { render, show, hide } from './ui.js?v=20270101213000';
-import { confetti, reduced } from './fx.js?v=20270101213000';
+import { state, LETTERS, freshWheel } from './state.js?v=20270101214500';
+import { $, randomInt } from './utils.js?v=20270101214500';
+import { render, show, hide } from './ui.js?v=20270101214500';
+import { confetti, reduced } from './fx.js?v=20270101214500';
 
 const N = LETTERS.length;
 const SLICE = 360 / N;
@@ -60,6 +60,28 @@ export function renderWheel() {
   $('gear').disabled = busy();
 }
 
+/* ---------- Dra en bokstav ---------- */
+// Ren slump ger ofta grannar på hjulet, och det känns inte slumpmässigt. Därför sprids dragen:
+// minst fyra steg från förra bokstaven, och helst inte fler än tre dragna bredvid varandra.
+// När det finns för få bokstäver kvar släpps reglerna, så att ingen kan räkna ut nästa.
+const MIN_STEPS = 4, MAX_RUN = 3, MIN_CHOICES = 5;
+
+export function pickLetter(used) {
+  const at = l => LETTERS.indexOf(l);
+  const taken = new Set(used.map(at));
+  const left = LETTERS.filter(l => !used.includes(l));
+  const steps = l => { const d = Math.abs(at(l) - at(used.at(-1))); return Math.min(d, N - d); };
+  const run = l => {
+    let n = 1;
+    for (const way of [1, -1]) for (let i = at(l) + way; taken.has((i + N) % N) && n < N; i += way) n++;
+    return n;
+  };
+  const far = used.length ? left.filter(l => steps(l) >= MIN_STEPS) : left;
+  const spread = far.filter(l => run(l) <= MAX_RUN);
+  const from = [spread, far, left].find(a => a.length >= MIN_CHOICES) || left;
+  return from[randomInt(from.length)];
+}
+
 /* ---------- Snurra ---------- */
 export function pressHub() {
   if (busy() || phase === 'shown') return;
@@ -73,9 +95,8 @@ export function pressHub() {
 }
 
 async function spin() {
-  const left = LETTERS.filter(l => !state.W.used.includes(l));
-  if (!left.length) return;
-  const letter = left[randomInt(left.length)];
+  const letter = pickLetter(state.W.used);
+  if (!letter) return;
   const me = ++run;
   phase = 'spin';
   render();

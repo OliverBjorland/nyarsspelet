@@ -4,9 +4,9 @@ Partylekar att visa på tv:n och styra från mobilen eller datorn.
 
 Fem spel:
 
-- **Poängtavla** – en enkel tavla för vilken lek som helst. 2–6 lag, +1 och −1, ångra och slutställning. Laget som leder får spelets färg och en krona.
+- **Poängtavla** – en enkel tavla för vilken lek som helst. 2–6 lag, +1 och −1, ångra och slutställning. Siffrorna är vändblad som på en gammal poängtavla och faller ner när poängen ändras. Laget som leder får spelets färg och en krona.
 - **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen. Knappen **Rätt på följdfråga** ger +1 till den spelare man väljer, hur många gånger som helst innan nästa låt (för extrafrågor om låten). Alla ser i vilken ordning de tryckte och efter hur många sekunder (räknat från att spelledaren tryckte Nästa låt).
-- **Randomizer** – ett lyckohjul med alla 29 svenska bokstäver. Tryck på Starta i mitten, sedan Snurra. Bokstäverna göms medan hjulet snurrar, och bokstaven visas först efter nedräkningen 3, 2, 1. Samma bokstav kommer aldrig två gånger i samma spel. Man kan välja en timer innan man snurrar. Den startar 1 sekund efter att bokstaven visats, och skärmen blinkar rött när tiden är slut. Timern och **Avsluta spelet**, som nollställer bokstäverna, finns under kugghjulet.
+- **Randomizer** – ett lyckohjul med alla 29 svenska bokstäver. Tryck på Starta i mitten, sedan Snurra. Bokstäverna göms medan hjulet snurrar, och bokstaven visas först efter nedräkningen 3, 2, 1. Samma bokstav kommer aldrig två gånger i samma spel, och dragen sprids så att två grannar på hjulet inte kommer direkt efter varandra (reglerna ligger i `pickLetter` i `js/wheel.js`). Man kan välja en timer innan man snurrar. Den startar 1 sekund efter att bokstaven visats, och skärmen blinkar rött när tiden är slut. Timern och **Avsluta spelet**, som nollställer bokstäverna, finns under kugghjulet.
 - **Hur många i rummet** – en kortlek med påståenden. Lagen gissar hur många i rummet påståendet stämmer in på, och sedan räcker de det gäller upp handen. Spelledaren bläddrar med **Nästa** och **Föregående** eller med piltangenterna. Leken blandas för varje nytt spel, och varje kort kommer en gång. **Blanda om** finns under kugghjulet. Korten ligger i `js/cards.js`, ett per rad.
 - **Jeopardy** – sex kategorier om året 2026 med fem rutor var, 100–500 poäng, för 2–6 lag. Lagen skannar en QR-kod och får en röd knapp i mobilen. Klicka på en ruta för att visa ledtråden. Laget som trycker först svarar. **Rätt** ger laget poängen och visar svaret, **Fel** drar av poängen och de andra lagen får försöka. Laget som svarade rätt väljer nästa ruta. En ruta som öppnats av misstag går att stänga och spela senare. Frågorna ligger i `js/clues.js`. Spelledaren öppnar `facit.html` i sin egen mobil för att se alla svar.
 
@@ -61,6 +61,7 @@ js/
   lek.js          Poängtavla
   quiz.js         Musikquiz: turordning och poäng
   wheel.js        Randomizer: bokstavshjulet
+  flip.js         Poängtavla: vändbladen
   deck.js         Hur många i rummet: bläddra i kortleken
   cards.js        Hur många i rummet: texterna på korten
   jeopardy.js     Jeopardy: rutor, svar och poäng

@@ -1,11 +1,11 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save } from './state.js?v=20270101213000';
-import { $ } from './utils.js?v=20270101213000';
-import { renderLek, finalLek } from './lek.js?v=20270101213000';
-import { renderWheel } from './wheel.js?v=20270101213000';
-import { renderDeck } from './deck.js?v=20270101213000';
-import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101213000';
-import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101213000';
+import { state, save } from './state.js?v=20270101214500';
+import { $ } from './utils.js?v=20270101214500';
+import { renderLek, finalLek } from './lek.js?v=20270101214500';
+import { renderWheel } from './wheel.js?v=20270101214500';
+import { renderDeck } from './deck.js?v=20270101214500';
+import { renderJeopardy, broadcastJeopardy, finalJeopardy } from './jeopardy.js?v=20270101214500';
+import { renderQuiz, broadcast, finalQuiz } from './quiz.js?v=20270101214500';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',

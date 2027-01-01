@@ -1,7 +1,10 @@
 // Poängtavla: lag med poäng, inget mer. Passar till vilken lek som helst.
-import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101213000';
-import { $, esc, crown, pop, leaderScore } from './utils.js?v=20270101213000';
-import { render, show, hide } from './ui.js?v=20270101213000';
+import { state, MAX_TEAMS, MIN_TEAMS, freshLek } from './state.js?v=20270101214500';
+import { $, esc, crown, leaderScore } from './utils.js?v=20270101214500';
+import { render, show, hide } from './ui.js?v=20270101214500';
+import { blocks, flipBlocks } from './flip.js?v=20270101214500';
+
+let shown = []; // poängen som syns nu, så att bara ändrade siffror vänds
 
 export function renderLek() {
   const { teams, log } = state.S;
@@ -9,12 +12,14 @@ export function renderLek() {
   const max = Math.max(...teams.map(t => t.t));
   $('teams').dataset.n = teams.length;
   $('teams').innerHTML = teams.map((t, i) => `<article class="team${t.t === lead ? ' lead' : ''}">${crown}
-    <h2>${esc(t.n)}</h2><div class="score" id="s${i}" data-d="${String(t.t).length}">${t.t}</div>
+    <h2>${esc(t.n)}</h2><div class="score" id="s${i}" role="img" aria-label="${t.t} poäng" style="--n:${Math.max(2, String(t.t).length)}">${blocks(t.t)}</div>
     <div class="btns"><button class="minus" data-m="${i}" aria-label="Ta bort poäng från ${esc(t.n)}">−1</button><button class="plus primary" data-p="${i}" aria-label="Ge poäng till ${esc(t.n)}">+1</button></div></article>`).join('');
   $('roundLbl').textContent = max > 0 ? (lead === null ? 'Ställning' : 'Leder') : '';
   $('catName').textContent = max > 0 ? (lead === null ? 'Lika i topp' : teams.find(t => t.t === lead).n) : '';
   $('undo').disabled = !log.length;
   $('hist').innerHTML = '';
+  teams.forEach((t, i) => { if (i in shown) flipBlocks($('s' + i), shown[i], t.t); });
+  shown = teams.map(t => t.t);
 }
 
 export function addLek(i, d) {
@@ -23,7 +28,6 @@ export function addLek(i, d) {
   t.t += d;
   state.S.log.push([i, d]);
   render();
-  if (d > 0) pop('s' + i);
 }
 
 export function undoLek() {
