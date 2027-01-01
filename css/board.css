@@ -1,47 +1,43 @@
-/* Poängkort (lagkorten i Nyårsleken, grunden återanvänds i Musikquiz) */
+/* Poängtavla: ett kort per lag. Laget som leder får spelets färg. */
 .grid {
   display: grid;
-  gap: clamp(12px, 2vw, 28px);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(12px, 1.3vw, 22px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   flex: 1;
-  align-content: start;
 }
+/* Fyra lag ligger bäst två och två, fem och sex i två rader */
+#teams[data-n="4"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 40%)), 1fr)); }
+#teams:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 28%)), 1fr)); }
 
 .team {
+  container-type: inline-size;
   position: relative;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: clamp(18px, 2.5vw, 32px);
+  border-radius: 18px;
+  padding: clamp(16px, 1.8vw, 30px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  text-align: center;
-  transition: border-color .25s, box-shadow .25s;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background .25s, color .25s;
 }
-.team.lead { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 20px 60px rgba(226, 194, 122, .18); }
-.team .crown { position: absolute; top: 14px; right: 18px; color: var(--gold); opacity: 0; transition: opacity .25s; }
+.team h2 { font-size: clamp(24px, 2.4vw, 42px); overflow-wrap: anywhere; padding-right: 1.2em; }
+.team .crown { position: absolute; top: clamp(16px, 1.8vw, 30px); right: clamp(16px, 1.8vw, 30px); width: clamp(28px, 2.6vw, 44px); height: auto; color: var(--sun); opacity: 0; transition: opacity .25s; }
+.team.lead { background: var(--game); color: var(--on); }
 .team.lead .crown { opacity: 1; }
-.team h2 { font-size: clamp(28px, 3.4vw, 46px); }
 
-.score {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 700;
-  font-size: clamp(96px, 14vw, 210px);
-  line-height: .95;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.score.pop { animation: pop .45s ease; }
-@keyframes pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.18); color: var(--gold); }
-  100% { transform: scale(1); }
-}
+.score { font-weight: 700; font-size: clamp(96px, min(68cqw, 42vh), 480px); line-height: .9; letter-spacing: -.05em; text-align: center; }
+#teams:is([data-n="4"], [data-n="5"], [data-n="6"]) .score { font-size: clamp(80px, min(50cqw, 20vh), 240px); }
+.score:not([data-d="1"], [data-d="2"]) { font-size: clamp(72px, min(46cqw, 30vh), 320px); }
+@media (max-width: 600px) { #teams .score { font-size: 96px; } }
+.score.pop { animation: pop .35s ease-out; }
+@keyframes pop { 40% { transform: scale(1.14); } }
 
-.rs { color: var(--mute); font-size: 15px; }
-.rs b { color: var(--gold); }
-.btns { display: flex; gap: 10px; width: 100%; margin-top: auto; }
-.btns .plus { flex: 3; font-size: 22px; font-weight: 700; min-height: 64px; }
-.btns .minus { flex: 1; font-size: 20px; min-height: 64px; }
-.key { font-size: 12px; color: var(--mute); }
+.btns { display: flex; gap: 10px; }
+.btns button { min-height: 62px; font-size: 24px; font-weight: 700; }
+.btns .plus { flex: 3; }
+.btns .minus { flex: 1; }
+.team.lead .minus { background: transparent; border-color: rgba(255, 255, 255, .5); }
+.team.lead .minus:hover { border-color: #fff; }
+.team.lead .plus { background: #fff; border-color: #fff; color: var(--game); }
+.team.lead button:focus-visible { outline-color: #fff; }

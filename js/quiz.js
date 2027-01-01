@@ -1,14 +1,14 @@
 // Musikquiz: spelarna går med via QR-kod, tar en selfie och buzzar med en röd knapp i mobilen.
 // Spelledarens skärm visar vem som svarar, poängknapparna och ett stapeldiagram med avatarer.
 // Staplarna ligger i fast ordning (den ordning man gick med i).
-import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20261228025817';
-import { $, esc, pop, leaderScore } from './utils.js?v=20261228025817';
-import { render, show, hide, box } from './ui.js?v=20261228025817';
-import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20261228025817';
-import { avatarHTML, PALETTE } from './avatar.js?v=20261228025817';
-import { renderChart, clearChart } from './chart.js?v=20261228025817';
-import * as fx from './fx.js?v=20261228025817';
-import { attack, winFx } from './show.js?v=20261228025817';
+import { state, MAX_PLAYERS, freshBuzz, freshQuiz } from './state.js?v=20270101210000';
+import { $, esc, pop, leaderScore } from './utils.js?v=20270101210000';
+import { render, show, hide, box } from './ui.js?v=20270101210000';
+import { startHost, joinUrl, netStatus, isOnline, send, kick } from './host.js?v=20270101210000';
+import { avatarHTML, PALETTE } from './avatar.js?v=20270101210000';
+import { renderChart, clearChart } from './chart.js?v=20270101210000';
+import * as fx from './fx.js?v=20270101210000';
+import { attack, winFx } from './show.js?v=20270101210000';
 
 const Q = () => state.Q;
 // Under en omkörning visas anfallarens gamla poäng och den gamla ledaren tills klubban slår
@@ -166,8 +166,8 @@ function renderStage() {
     const claimedNow = b.title === cur || b.artist === cur;
     info = `<div class="lbl">Svarar nu</div><div class="who" id="who">${name(cur)}</div><div class="time">tryckte efter ${timeOf(cur)}</div>${parts}${queueHtml}`;
     actions = `<div class="actions">
-        <button class="gold" data-a="title"${b.title ? ' disabled' : ''}>Rätt titel<small>+${b.artist === cur ? 2 : 1}</small></button>
-        <button class="gold" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
+        <button class="primary" data-a="title"${b.title ? ' disabled' : ''}>Rätt titel<small>+${b.artist === cur ? 2 : 1}</small></button>
+        <button class="primary" data-a="artist"${b.artist ? ' disabled' : ''}>Rätt artist<small>+${b.title === cur ? 2 : 1}</small></button>
         <button class="two" data-a="both"${b.title || b.artist || claimedNow ? ' disabled' : ''}>Båda rätt<small>+3</small></button>
         <button class="pass" data-a="pass">Vidare till nästa →</button>
         ${followBtn}
@@ -315,7 +315,7 @@ export function finalQuiz() {
   if (!st.length) { hide(); return; }
   const step = (p, cls, n) => p ? `<div class="step ${cls}">${avatarHTML({ face: p.face, color: p.c })}<div class="pname">${esc(p.n)}</div><div class="ppts">${p.s} poäng</div><div class="block">${n}</div></div>` : '';
   show(`<div class="celebrate" id="celebrate"></div>
-  <div class="date">GOTT NYTT 2027</div><h2><span class="win">${esc(st[0].n)}</span> vinner musikquizet!</h2>
+  <h2><span class="win">${esc(st[0].n)}</span> vinner musikquizet!</h2>
   <div class="podium">${step(st[1], 'second', 2)}${step(st[0], 'first', 1)}${step(st[2], 'third', 3)}</div>
   ${st.length > 3 ? `<div class="stand rest">${st.slice(3).map((p, i) => `<div><span>${i + 4}. ${esc(p.n)}</span><span>${p.s} poäng</span></div>`).join('')}</div>` : ''}
   <div class="row"><button data-act="close">Tillbaka till tavlan</button><button data-act="reset">Nollställ och spela igen</button></div>`);
@@ -329,7 +329,7 @@ export function setupQuiz() {
   show(`<h2>Spelare</h2><div class="sub">Fler kan gå med när som helst genom att skanna koden.</div>
   <div class="qrsmall">${qrSvg(joinUrl())}</div>
   <div class="form">${q.p.map(p => `<div class="prow"><input data-name="${esc(p.id)}" value="${esc(p.n)}" maxlength="20" aria-label="Namn"><button type="button" data-rm="${esc(p.id)}" aria-label="Ta bort ${esc(p.n)}">✕</button></div>`).join('') || '<div class="sub">Inga spelare ännu.</div>'}</div>
-  <div class="row"><button class="gold" data-act="saveQuiz">Klar</button>${q.phase === 'game' ? '<button data-act="lobby">Tillbaka till QR-koden</button>' : ''}</div>
+  <div class="row"><button class="primary" data-act="saveQuiz">Klar</button>${q.phase === 'game' ? '<button data-act="lobby">Tillbaka till QR-koden</button>' : ''}</div>
   <div class="row"><button data-act="reset">Nollställ quizet (alla spelare tas bort)</button></div>`);
 }
 

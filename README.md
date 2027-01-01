@@ -1,10 +1,10 @@
-# Nyårsspelet
+# Spelhubben
 
-Poängtavla för nyårsafton, gjord för att visas på tv:n och styras från mobilen eller datorn.
+Partylekar att visa på tv:n och styra från mobilen eller datorn.
 
-Fem lägen:
+Fem spel:
 
-- **Nyårsleken** – lag mot lag (2–6 lag). Vinnaren av varje omgång väljer nästa kategori.
+- **Poängtavla** – en enkel tavla för vilken lek som helst. 2–6 lag, +1 och −1, ångra och slutställning. Laget som leder får spelets färg och en krona.
 - **Musikquiz** – var och en för sig. Spelarna skannar en QR-kod, skriver sitt namn och får en stor röd knapp i mobilen. Den som trycker först svarar. Spelledaren ger +1 för titel, +1 för artist eller +3 för båda, eller skickar frågan vidare till nästa i turordningen. Knappen **Rätt på följdfråga** ger +1 till den spelare man väljer, hur många gånger som helst innan nästa låt (för extrafrågor om låten). Alla ser i vilken ordning de tryckte och efter hur många sekunder (räknat från att spelledaren tryckte Nästa låt).
 - **Randomizer** – ett lyckohjul med alla 29 svenska bokstäver. Tryck på Starta i mitten, sedan Snurra. Bokstäverna göms medan hjulet snurrar, och bokstaven visas först efter nedräkningen 3, 2, 1. Samma bokstav kommer aldrig två gånger i samma spel. Man kan välja en timer innan man snurrar. Den startar 1 sekund efter att bokstaven visats, och skärmen blinkar rött när tiden är slut. **Avsluta spelet** nollställer bokstäverna.
 - **Hur många i rummet** – en kortlek med påståenden. Lagen gissar hur många i rummet påståendet stämmer in på, och sedan räcker de det gäller upp handen. Spelledaren bläddrar med **Nästa** och **Föregående** eller med piltangenterna. Leken blandas för varje nytt spel, och varje kort kommer en gång. **Börja om** blandar om leken. Korten ligger i `js/cards.js`, ett per rad.
@@ -18,6 +18,15 @@ Allt sparas i webbläsaren, så inget försvinner om sidan laddas om. Även tele
 
 Telefonerna pratar direkt med spelledarens dator via WebRTC med biblioteket [PeerJS](https://peerjs.com). PeerJS gratis molntjänst används bara för att telefonerna ska hitta datorn, så inget konto eller egen server behövs. Spelledarens sida måste vara öppen under hela quizet, eftersom det är där all poäng hålls.
 
+## Grafisk profil
+
+- Typsnitt: Familjen Grotesk, i alla storlekar.
+- Ytan är neutral (ljusgrå botten, vita paneler, nästan svart text). Varje spel har en egen färg: poängtavlan är blå, musikquizet rosa, Randomizer grön, Hur många i rummet gul och Jeopardy lila.
+- Färgen används för det som är viktigast just nu: laget som leder, den som svarar, kortet eller rutan. Gult betyder "din tur" och krona, rött är svarsknappen i mobilen.
+- Färgerna ligger överst i `css/base.css`. `data-mode` på `body` väljer spelets färg, så samma knappar och dialogrutor får rätt färg i alla spel.
+
+Nytt spel: lägg till en färgrad i `css/base.css`, en ruta i `index.html` och namnet i `TITLES` i `js/ui.js`. Rutorna på startsidan fyller raderna själva.
+
 ## Filstruktur
 
 ```
@@ -27,10 +36,10 @@ buzzer.html       Lagens mobil i Jeopardy (öppnas via QR-koden)
 facit.html        Spelledarens facit till Jeopardy (öppnas i den egna mobilen)
 favicon.svg       Ikon i fliken
 css/
-  base.css        Färger, typsnitt, knappar
+  base.css        Grafisk profil: färger, typsnitt, knappar
   layout.css      Sidhuvud, verktygsrad
-  menu.css        Startskärm: spelkorten
-  board.css       Poängkort för lag och spelare
+  menu.css        Startskärm: en ruta per spel
+  board.css       Poängtavla: lagens kort
   dialogs.css     Dialogrutor och slutskärm
   quiz.css        Musikquiz: QR-kod, svarsruta
   avatar.css      Avatarfiguren
@@ -46,7 +55,7 @@ js/
   main.js         Startpunkt: knappar och tangentbord
   state.js        Speldata och sparande
   ui.js           Ritar om skärmen, dialogruta, slutskärm
-  lek.js          Nyårsleken
+  lek.js          Poängtavla
   quiz.js         Musikquiz: turordning och poäng
   wheel.js        Randomizer: bokstavshjulet
   deck.js         Hur många i rummet: bläddra i kortleken
@@ -78,7 +87,7 @@ python3 -m http.server 8000
 
 Öppna sedan http://localhost:8000. QR-koden pekar då på localhost och fungerar bara på samma dator. Testa riktiga telefoner på den publicerade adressen.
 
-## Tangentbord (Nyårsleken)
+## Tangentbord (Poängtavla)
 
 - `1`–`6`: +1 poäng till lag 1–6
 - `Shift` + siffra: −1 poäng

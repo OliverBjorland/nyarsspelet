@@ -1,12 +1,12 @@
 // Tokiga animationer på spelledarens skärm.
 // Allt är CSS-animationer på avatarerna plus små tillfälliga element i #fx-lagret.
-import { HAMMER, CROWN } from './avatar.js?v=20261228025817';
-import { avEl, colEl, allAvatars } from './chart.js?v=20261228025817';
+import { HAMMER, CROWN } from './avatar.js?v=20270101210000';
+import { avEl, colEl, allAvatars } from './chart.js?v=20270101210000';
 
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const layer = () => document.getElementById('fx');
 export const rand = (a, b) => a + Math.random() * (b - a);
-const COLORS = ['#E2C27A', '#F4EEDF', '#E85D75', '#4FB3BF', '#7A6FF0', '#5CC97B', '#F2A541'];
+const COLORS = ['#FFC233', '#FFFFFF', '#F0507F', '#3E7BFF', '#8F66F0', '#2FB985'];
 
 // Position relativt diagrammet
 export function rel(el) {
@@ -144,7 +144,7 @@ export function bonk(attacker, victim, { onImpact } = {}) {
   const chart = document.getElementById('chart');
   const a = rel(A), vh = rel(VH);
   const dir = vh.x + vh.w / 2 >= a.x + a.w / 2 ? 1 : -1; // åt vilket håll ledaren står
-  const color = getComputedStyle(A).getPropertyValue('--c').trim() || '#E2C27A';
+  const color = getComputedStyle(A).getPropertyValue('--c').trim() || '#FFC233';
   const len = Math.max(90, Math.min(190, vh.w * 1.5)); // klubbans längd
   const thick = Math.max(10, a.w * 0.12);
 

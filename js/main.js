@@ -1,25 +1,23 @@
 // Startpunkt för spelledarens skärm: kopplar knappar och tangentbord till spelets funktioner.
-import { state, load } from './state.js?v=20261228025817';
-import { $ } from './utils.js?v=20261228025817';
-import { render, hide, isOpen, final, box } from './ui.js?v=20261228025817';
-import { addLek, undoLek, pickCat, endRound, roundWon, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20261228025817';
+import { state, load } from './state.js?v=20270101210000';
+import { $ } from './utils.js?v=20270101210000';
+import { render, hide, isOpen, final, box } from './ui.js?v=20270101210000';
+import { addLek, undoLek, setupLek, addTeam, removeTeam, resetLek } from './lek.js?v=20270101210000';
 import {
   initNetwork, act, followUp, minus, undoQuiz, startGame, nextSong, setupQuiz, namesQuiz,
   removePlayer, backToLobby, resetQuiz,
-} from './quiz.js?v=20261228025817';
-import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20261228025817';
-import { flip, askRestartDeck, restartDeck } from './deck.js?v=20261228025817';
+} from './quiz.js?v=20270101210000';
+import { pressHub, closeReveal, clickReveal, setTimer, stopWheel, askEndWheel, endWheel } from './wheel.js?v=20270101210000';
+import { flip, askRestartDeck, restartDeck } from './deck.js?v=20270101210000';
 import {
   openClue, showAnswer, answerJeopardy, closeClue, undoJeopardy, setupJeopardy,
   addJeopardyTeam, removeJeopardyTeam, resetJeopardy, showBuzzerCode,
-} from './jeopardy.js?v=20261228025817';
+} from './jeopardy.js?v=20270101210000';
 
 // Knappar i dialogrutan
 box().addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.cat) return pickCat(b.dataset.cat);
-  if (b.dataset.win) return roundWon(b.dataset.win);
   if (b.dataset.rm) return removePlayer(b.dataset.rm);
   if (b.dataset.fq) return followUp(b.dataset.fq);
   switch (b.dataset.act) {
@@ -40,7 +38,7 @@ box().addEventListener('click', e => {
   }
 });
 
-// Nyårsleken: poängknappar på lagkorten
+// Poängtavla: poängknappar på lagkorten
 $('teams').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -78,7 +76,7 @@ $('jTeams').addEventListener('click', e => {
 });
 
 // Startskärm och verktygsrad
-$('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.cat && !state.S.hist.length) setupLek(); };
+$('goLek').onclick = () => { state.mode = 'lek'; render(); if (!state.S.log.length && state.S.teams.every(t => !t.t)) setupLek(); };
 $('goQuiz').onclick = () => { state.mode = 'quiz'; initNetwork(); render(); };
 $('goWheel').onclick = () => { state.mode = 'wheel'; render(); $('hub').focus(); };
 $('goDeck').onclick = () => { state.mode = 'deck'; render(); };
@@ -87,11 +85,9 @@ $('back').onclick = () => { stopWheel(); state.mode = 'menu'; render(); };
 $('undo').onclick = () => { state.mode === 'lek' ? undoLek() : state.mode === 'jeopardy' ? undoJeopardy() : undoQuiz(); render(); };
 $('setup').onclick = () => state.mode === 'quiz' ? setupQuiz() : state.mode === 'jeopardy' ? setupJeopardy() : setupLek();
 $('end').onclick = () => {
-  if (state.mode === 'lek') return endRound();
   if (state.mode === 'wheel') return askEndWheel();
   if (state.mode === 'deck') return askRestartDeck();
-  if (state.mode === 'jeopardy') return final();
-  return state.Q.phase === 'game' ? final() : startGame();
+  return state.mode === 'quiz' && state.Q.phase !== 'game' ? startGame() : final();
 };
 $('next').onclick = nextSong;
 $('fs').onclick = () => {
@@ -102,7 +98,7 @@ $('fs').onclick = () => {
   } catch (e) { /* vissa webbläsare saknar helskärm */ }
 };
 
-// Tangentbord. Nyårsleken: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar.
+// Tangentbord. Poängtavla: 1–6 ger poäng, Shift/Alt + siffra tar bort, U ångrar.
 // Hur många i rummet: pilarna (eller en presentationskontroll) bläddrar.
 // Jeopardy: 1–6 är rätt svar, Shift + siffra är fel svar, U ångrar och Esc går till spelplanen.
 addEventListener('keydown', e => {

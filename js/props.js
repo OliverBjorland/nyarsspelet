@@ -50,7 +50,7 @@ export const LEVER = `<svg viewBox="0 0 60 80" aria-hidden="true">
 export const ANVIL = `<svg viewBox="0 0 140 90" aria-hidden="true">
   <path d="M4 10 L110 10 Q136 12 136 30 Q116 30 104 36 L96 52 L104 62 L112 86 L28 86 L36 62 L44 52 L40 36 Q18 30 4 10Z" fill="#4a5068" stroke="#1c1f2c" stroke-width="4" stroke-linejoin="round"/>
   <path d="M10 14 L104 14" stroke="#9aa3b8" stroke-width="4" opacity=".7"/>
-  <text x="74" y="76" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="18" fill="#9aa3b8" text-anchor="middle">1000 KG</text>
+  <text x="74" y="76" font-family="Familjen Grotesk,Arial,sans-serif" font-weight="900" font-size="18" fill="#9aa3b8" text-anchor="middle">1000 KG</text>
 </svg>`;
 
 export const UFO = `<svg viewBox="0 0 160 80" aria-hidden="true">

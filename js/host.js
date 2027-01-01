@@ -1,7 +1,7 @@
 // Nätverk för tv-sidan (spelledaren). Telefonerna ansluter direkt hit via WebRTC (PeerJS).
 // Inget konto behövs: PeerJS gratis molntjänst används bara för att hitta varandra.
 
-const HKEY = 'nyarsspelet-host-id';
+const HKEY = 'spelhubben-host-id';
 let peer = null;
 let handlers = {};
 let buzzers = {}; // Jeopardys egna: onJoin och onBuzz
@@ -13,7 +13,7 @@ const rand = () => Math.random().toString(36).slice(2, 8);
 // Samma id varje gång, så att QR-koden fungerar även om tv-sidan laddas om
 export function hostId() {
   let id = localStorage.getItem(HKEY);
-  if (!id) { id = 'nyarsspelet-' + rand() + rand(); localStorage.setItem(HKEY, id); }
+  if (!id) { id = 'spelhubben-' + rand() + rand(); localStorage.setItem(HKEY, id); }
   return id;
 }
 

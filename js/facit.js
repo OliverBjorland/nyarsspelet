@@ -1,6 +1,6 @@
 // Spelledarens facit till Jeopardy, för den egna mobilen.
-import { CLUES } from './clues.js?v=20261228025817';
-import { $, esc } from './utils.js?v=20261228025817';
+import { CLUES } from './clues.js?v=20270101210000';
+import { $, esc } from './utils.js?v=20270101210000';
 
 $('nav').innerHTML = CLUES.map((c, i) => `<a href="#k${i}">${esc(c.name)}</a>`).join('');
 $('list').innerHTML = CLUES.map((c, i) => `<section id="k${i}"><h2>${esc(c.name)}</h2>

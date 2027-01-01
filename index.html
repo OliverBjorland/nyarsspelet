@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nyårsleken – poängtavla</title>
-<meta name="description" content="Poängtavla för nyårsafton med fem lägen: Nyårsleken (lag mot lag), Musikquiz (var och en för sig), Randomizer (bokstavshjul), Hur många i rummet (kortlek) och Jeopardy (frågor om 2026).">
-<meta name="theme-color" content="#0E1424">
+<title>Spelhubben</title>
+<meta name="description" content="Partylekar för tv:n och mobilen: poängtavla, musikquiz, bokstavshjul, kortlek och Jeopardy.">
+<meta name="theme-color" content="#EFF1F4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- PeerJS: realtid mellan telefonerna och spelledarens skärm. qrcode-generator: QR-koden. -->
 <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -34,87 +34,40 @@
 setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 </script>
 </head>
-<body>
+<body data-mode="menu">
 <div id="app">
   <header>
-    <div class="brand"><div class="date">31 DECEMBER 2026</div><h1 id="title">Nyårsafton</h1></div>
-    <div class="round" id="roundBox"><div class="lbl" id="roundLbl"></div><div class="cat serif" id="catName"></div></div>
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#15181E"/><circle cx="18" cy="18" r="7" fill="#3E7BFF"/><circle cx="46" cy="18" r="7" fill="#F0507F"/><circle cx="32" cy="32" r="7" fill="#FFC233"/><circle cx="18" cy="46" r="7" fill="#2FB985"/><circle cx="46" cy="46" r="7" fill="#9B73F5"/></svg><h1 id="title">Spelhubben</h1></div>
+    <div class="round" id="roundBox"><div class="lbl" id="roundLbl"></div><div class="cat" id="catName"></div></div>
   </header>
 
-  <!-- Startskärm -->
-  <section id="menu">
-    <p>Vad ska vi spela?</p>
+  <!-- Startskärm: en ruta per spel -->
+  <section id="menu" aria-label="Välj spel">
     <div class="modes">
-      <button class="mode m-lek" id="goLek">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <clipPath id="flute"><path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/></clipPath>
-          <g fill="none" stroke="#F4EEDF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <g transform="translate(91 188) rotate(16)"><g class="glass-l">
-            <path d="M0 0V84M-28 86H28"/>
-            <g clip-path="url(#flute)" stroke="none"><path d="M-27-124H27V4H-27z" fill="#F4EEDF" opacity=".14"/><path d="M-60-78H60V40H-60z" fill="#E2C27A" transform="rotate(-16)"/></g>
-            <path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/>
-          </g></g>
-          <g transform="translate(209 188) rotate(-16)"><g class="glass-r">
-            <path d="M0 0V84M-28 86H28"/>
-            <g clip-path="url(#flute)" stroke="none"><path d="M-27-124H27V4H-27z" fill="#F4EEDF" opacity=".14"/><path d="M-60-78H60V40H-60z" fill="#E58A92" transform="rotate(16)"/></g>
-            <path d="M-25-122C-28-48-19-10 0 0 19-10 28-48 25-122z"/>
-          </g></g>
-          </g>
-          <path class="clink" d="M150 48V22M128 53 114 31M172 53 186 31" fill="none" stroke="#E2C27A" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-        <strong>Nyårsleken</strong>
+      <button class="mode" data-mode="lek" id="goLek">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle" fill="#15181E"><g transform="translate(185 118)"><g class="num-a"><rect x="-55" y="-80" width="110" height="160" rx="12" fill="#fff"/><text y="45" font-size="132">2</text></g><g class="num-b"><rect x="-55" y="-80" width="110" height="160" rx="12" fill="#fff"/><text y="45" font-size="132">3</text></g><path d="M-55 0H55" stroke="#2456E6" stroke-width="4"/></g><g transform="translate(307 118)"><g><rect x="-55" y="-80" width="110" height="160" rx="12" fill="#fff"/><text y="45" font-size="132">1</text></g><path d="M-55 0H55" stroke="#2456E6" stroke-width="4"/></g></g></svg>
+        <strong>Poängtavla</strong>
       </button>
-      <button class="mode m-quiz" id="goQuiz">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g transform="translate(176 142)">
-            <g class="spin"><circle r="158" fill="#0B0F1C"/>
-              <g fill="none" stroke="#F4EEDF" stroke-opacity=".16" stroke-width="1.5"><circle r="146"/><circle r="133"/><circle r="120"/><circle r="107"/><circle r="94"/><circle r="81"/></g>
-              <path d="M0 0-150-50A158 158 0 0 1-118-105zM0 0 150 50A158 158 0 0 1 118 105z" fill="#F4EEDF" opacity=".13"/>
-            </g>
-            <circle r="64" fill="#E2C27A"/><circle r="50" cy="5" fill="#8E1220"/><circle class="push" r="50" cy="-3" fill="#E0323F"/>
-          </g>
-        </svg>
+      <button class="mode" data-mode="quiz" id="goQuiz">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(286 92) scale(.9)"><g class="spin"><circle r="158" fill="#15181E"/><g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"><circle r="142"/><circle r="124"/><circle r="106"/><circle r="88"/></g><path d="M0 0-150-50A158 158 0 0 1-118-105zM0 0 150 50A158 158 0 0 1 118 105z" fill="#fff" opacity=".14"/></g><circle r="66" fill="#fff"/><circle r="48" cy="6" fill="#A31D15"/><circle class="push" r="48" cy="-4" fill="#E5352B"/></g></svg>
         <strong>Musikquiz</strong>
       </button>
-      <button class="mode m-wheel" id="goWheel">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g transform="translate(150 160)">
-            <g class="spin"><circle r="56" pathLength="12" stroke="#2B3A6B" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="0" fill="none"/><circle r="56" pathLength="12" stroke="#7A2E45" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-1" fill="none"/><circle r="56" pathLength="12" stroke="#1F5F66" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-2" fill="none"/><circle r="56" pathLength="12" stroke="#86662A" stroke-width="112" stroke-dasharray="1 3" stroke-dashoffset="-3" fill="none"/>
-              <g stroke="#E2C27A" stroke-width="1.5"><path d="M0 0V-112" transform="rotate(0)"/><path d="M0 0V-112" transform="rotate(30)"/><path d="M0 0V-112" transform="rotate(60)"/><path d="M0 0V-112" transform="rotate(90)"/><path d="M0 0V-112" transform="rotate(120)"/><path d="M0 0V-112" transform="rotate(150)"/><path d="M0 0V-112" transform="rotate(180)"/><path d="M0 0V-112" transform="rotate(210)"/><path d="M0 0V-112" transform="rotate(240)"/><path d="M0 0V-112" transform="rotate(270)"/><path d="M0 0V-112" transform="rotate(300)"/><path d="M0 0V-112" transform="rotate(330)"/></g>
-              <g fill="#F4EEDF" font-family="Inter, system-ui, sans-serif" font-size="25" font-weight="700" text-anchor="middle"><text y="-82" transform="rotate(15)">A</text><text y="-82" transform="rotate(45)">B</text><text y="-82" transform="rotate(75)">D</text><text y="-82" transform="rotate(105)">E</text><text y="-82" transform="rotate(135)">G</text><text y="-82" transform="rotate(165)">H</text><text y="-82" transform="rotate(195)">K</text><text y="-82" transform="rotate(225)">M</text><text y="-82" transform="rotate(255)">R</text><text y="-82" transform="rotate(285)">S</text><text y="-82" transform="rotate(315)">T</text><text y="-82" transform="rotate(345)">Ö</text></g>
-            </g>
-            <circle r="114" fill="none" stroke="#E2C27A" stroke-width="7"/><circle r="30" fill="#E2C27A"/>
-            <path d="M-17-134H17L0-100z" fill="#F4EEDF"/>
-          </g>
-        </svg>
+      <button class="mode" data-mode="wheel" id="goWheel">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(284 124) scale(.86)"><g class="spin"><path d="M0 0L0.0 -118.0A118 118 0 0 1 59.0 -102.2Z" fill="#2456E6"/><path d="M0 0L59.0 -102.2A118 118 0 0 1 102.2 -59.0Z" fill="#C92A63"/><path d="M0 0L102.2 -59.0A118 118 0 0 1 118.0 0.0Z" fill="#FFC233"/><path d="M0 0L118.0 0.0A118 118 0 0 1 102.2 59.0Z" fill="#6A3FC8"/><path d="M0 0L102.2 59.0A118 118 0 0 1 59.0 102.2Z" fill="#2456E6"/><path d="M0 0L59.0 102.2A118 118 0 0 1 0.0 118.0Z" fill="#C92A63"/><path d="M0 0L0.0 118.0A118 118 0 0 1 -59.0 102.2Z" fill="#FFC233"/><path d="M0 0L-59.0 102.2A118 118 0 0 1 -102.2 59.0Z" fill="#6A3FC8"/><path d="M0 0L-102.2 59.0A118 118 0 0 1 -118.0 0.0Z" fill="#2456E6"/><path d="M0 0L-118.0 0.0A118 118 0 0 1 -102.2 -59.0Z" fill="#C92A63"/><path d="M0 0L-102.2 -59.0A118 118 0 0 1 -59.0 -102.2Z" fill="#FFC233"/><path d="M0 0L-59.0 -102.2A118 118 0 0 1 -0.0 -118.0Z" fill="#6A3FC8"/><g font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="28"><text y="-82" transform="rotate(15)" fill="#fff">A</text><text y="-82" transform="rotate(45)" fill="#fff">B</text><text y="-82" transform="rotate(75)" fill="#15181E">D</text><text y="-82" transform="rotate(105)" fill="#fff">E</text><text y="-82" transform="rotate(135)" fill="#fff">G</text><text y="-82" transform="rotate(165)" fill="#fff">H</text><text y="-82" transform="rotate(195)" fill="#15181E">K</text><text y="-82" transform="rotate(225)" fill="#fff">M</text><text y="-82" transform="rotate(255)" fill="#fff">R</text><text y="-82" transform="rotate(285)" fill="#fff">S</text><text y="-82" transform="rotate(315)" fill="#15181E">T</text><text y="-82" transform="rotate(345)" fill="#fff">Ö</text></g></g><circle r="118" fill="none" stroke="#fff" stroke-width="8"/><circle r="32" fill="#fff"/><path d="M-20-142H20L0-102z" fill="#15181E"/></g></svg>
         <strong>Randomizer</strong>
       </button>
-      <button class="mode m-deck" id="goDeck">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g transform="translate(150 250)">
-            <g class="fan-l"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#D2C3A3"/></g>
-            <g class="fan-r"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#E6DAC0"/></g>
-            <g class="fan-m"><rect x="-68" y="-196" width="136" height="196" rx="13" fill="#F7F0E0"/><rect x="-59" y="-187" width="118" height="178" rx="7" fill="none" stroke="#B8934A" stroke-width="1.5"/>
-              <text y="-48" fill="#0E1424" font-family="'Cormorant Garamond', Georgia, serif" font-size="150" font-weight="700" text-anchor="middle">?</text></g>
-          </g>
-        </svg>
-        <strong>Hur många i rummet</strong>
+      <button class="mode" data-mode="deck" id="goDeck">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="translate(270 244)"><g class="fan-l"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#C92A63"/></g><g class="fan-r"><rect x="-68" y="-196" width="136" height="190" rx="12" fill="#2456E6"/></g><g class="fan-m"><rect x="-68" y="-200" width="136" height="190" rx="12" fill="#fff"/><text y="-56" fill="#15181E" font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="142">?</text></g></g></svg>
+        <strong>Hur många i&nbsp;rummet</strong>
       </button>
-      <button class="mode m-jeopardy" id="goJeopardy">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g fill="#1A2656"><rect x="16" y="22" width="84" height="80" rx="9"/><rect x="108" y="22" width="84" height="80" rx="9"/><rect x="200" y="22" width="84" height="80" rx="9"/><rect x="16" y="110" width="84" height="80" rx="9"/><rect x="200" y="110" width="84" height="80" rx="9"/><rect x="16" y="198" width="84" height="80" rx="9"/><rect x="108" y="198" width="84" height="80" rx="9"/><rect x="200" y="198" width="84" height="80" rx="9"/></g>
-          <g fill="#E2C27A" font-family="'Cormorant Garamond', Georgia, serif" font-size="42" font-weight="700" text-anchor="middle" style="font-variant-numeric:lining-nums"><text x="58" y="76">100</text><text x="150" y="76">100</text><text x="242" y="76">100</text><text x="58" y="164">200</text><text x="242" y="164">200</text><text x="58" y="252">300</text><text x="150" y="252">300</text><text x="242" y="252">300</text></g>
-          <g transform="translate(150 150)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" text-anchor="middle" style="font-variant-numeric:lining-nums">
-            <g class="tile-f"><rect x="-42" y="-40" width="84" height="80" rx="9" fill="#1A2656"/><text y="14" font-size="42" fill="#E2C27A">200</text></g>
-            <g class="tile-b"><rect x="-42" y="-40" width="84" height="80" rx="9" fill="#F7F0E0"/><text y="22" font-size="66" fill="#0E1424">?</text></g>
-          </g>
-        </svg>
+      <button class="mode" data-mode="jeopardy" id="goJeopardy">
+        <svg viewBox="0 0 400 300" aria-hidden="true"><g font-family="Familjen Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle"><rect x="52" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="43" fill="#fff" font-size="38">100</text><rect x="164" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="216" y="43" fill="#fff" font-size="38">100</text><rect x="276" y="-10" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="43" fill="#fff" font-size="38">100</text><rect x="52" y="78" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="131" fill="#fff" font-size="38">200</text><rect x="276" y="78" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="131" fill="#fff" font-size="38">200</text><rect x="52" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="104" y="219" fill="#fff" font-size="38">300</text><rect x="164" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="216" y="219" fill="#fff" font-size="38">300</text><rect x="276" y="166" width="104" height="80" rx="9" fill="#2A1760"/><text x="328" y="219" fill="#fff" font-size="38">300</text><g transform="translate(216 118)"><g class="tile-f"><rect x="-52" y="-40" width="104" height="80" rx="9" fill="#2A1760"/><text y="13" fill="#fff" font-size="38">200</text></g><g class="tile-b"><rect x="-52" y="-40" width="104" height="80" rx="9" fill="#FFC233"/><text y="23" fill="#15181E" font-size="66">?</text></g></g></g></svg>
         <strong>Jeopardy</strong>
       </button>
     </div>
   </section>
 
-  <!-- Poängkort -->
+  <!-- Poängtavla: ett kort per lag -->
   <section id="teams" class="grid hide" aria-label="Lagens poäng"></section>
 
   <!-- Musikquiz: QR-kod medan spelarna går med -->
@@ -125,7 +78,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
       <p class="muted">Mobilen blir din röda knapp.</p>
       <div id="joined" aria-live="polite"></div>
       <div id="netStatus" class="muted"></div>
-      <button id="start" class="gold big">Starta spelet</button>
+      <button id="start" class="primary big">Starta spelet</button>
     </div>
   </section>
 
@@ -135,7 +88,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 
   <!-- Randomizer: bokstavshjulet -->
   <section id="wheel" class="hide" aria-label="Bokstavshjul">
-    <div class="wheelbox"><div class="pointer"></div><svg id="wheelSvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><button id="hub" class="gold"></button></div>
+    <div class="wheelbox"><div class="pointer"></div><svg id="wheelSvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg><button id="hub"></button></div>
     <div id="timerPick" role="group" aria-labelledby="timerLbl">
       <h2 id="timerLbl">Timer</h2>
       <div class="times"><button data-t="0">Av</button><button data-t="10">10 s</button><button data-t="20">20 s</button><button data-t="30">30 s</button><button data-t="45">45 s</button><button data-t="60">1 min</button></div>
@@ -147,7 +100,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
   <!-- Hur många i rummet: kortleken -->
   <section id="deck" class="hide" aria-label="Kortlek">
     <div id="pile"><div class="under"></div><div class="under"></div><div class="under"></div><div class="under"></div><div class="card" id="card" aria-live="polite"></div></div>
-    <div class="flip"><button id="prevCard">← Föregående</button><button id="nextCard" class="gold">Nästa →</button></div>
+    <div class="flip"><button id="prevCard">← Föregående</button><button id="nextCard" class="primary">Nästa →</button></div>
   </section>
 
   <!-- Jeopardy: spelplan eller öppen ledtråd, och lagens poäng -->
@@ -157,7 +110,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
       <p id="jText" aria-live="polite"></p>
       <p id="jWho" aria-live="assertive"></p>
       <p id="jAnswer" aria-live="polite"></p>
-      <div class="row"><button id="jShow" class="gold">Visa svaret</button><button id="jBack">Till spelplanen</button></div>
+      <div class="row"><button id="jShow" class="primary">Visa svaret</button><button id="jBack">Till spelplanen</button></div>
     </div>
     <div id="jTeams"></div>
   </section>
@@ -171,7 +124,7 @@ setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
       <button id="setup">Inställningar</button>
       <button id="fs">Helskärm</button>
       <button id="next" class="hide">Nästa låt</button>
-      <button id="end" class="gold"></button>
+      <button id="end" class="primary"></button>
     </div>
   </section>
 </div>

@@ -2,9 +2,9 @@
 // attack(): den som kommer ikapp eller går om ledaren ger sig på ledaren (11 varianter).
 // winFx(): den som får poäng firar (12 varianter).
 // Allt räknas från var avatarerna står just nu, så det fungerar oavsett avstånd och placering.
-import * as P from './props.js?v=20261228025817';
-import { avEl, colEl } from './chart.js?v=20261228025817';
-import * as fx from './fx.js?v=20261228025817';
+import * as P from './props.js?v=20270101210000';
+import { avEl, colEl } from './chart.js?v=20270101210000';
+import * as fx from './fx.js?v=20270101210000';
 
 const { rel, once, spawn, layer, headOf, reduced, rand } = fx;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -498,7 +498,7 @@ const WINS = {
     const by = Math.max(bw * 0.6, g.a.y - g.a.h * 0.45);
     const ball = spawn(`<div class="string"></div>${P.DISCO}`, 'discoball', g.c.x, by, 3600);
     ball.style.width = bw + 'px';
-    ball.querySelector('.string').style.height = (by + 400) + 'px';
+    ball.querySelector('.string').style.height = Math.max(0, by) + 'px';
     ball.animate([{ transform: `translateY(${-by - bw * 2}px)` }, { transform: 'none', offset: 0.18, easing: 'cubic-bezier(.3,1.4,.6,1)' }, { transform: 'none', offset: 0.85 }, { transform: `translateY(${-by - bw * 2}px)` }],
       { duration: 3600, easing: 'ease-in' });
     await wait(500);

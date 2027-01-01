@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeopardy – buzzer</title>
-<meta name="theme-color" content="#0E1424">
+<meta name="theme-color" content="#6A3FC8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>body{opacity:0;transition:opacity .2s}</style>
 <script>
@@ -31,10 +31,10 @@
 setTimeout(() => { if (document.body) document.body.style.opacity = 1; }, 3000);
 </script>
 </head>
-<body>
+<body data-mode="jeopardy">
 <main id="phone">
   <header class="top">
-    <div class="date">JEOPARDY</div>
+    <div class="name">Jeopardy</div>
     <div id="me" class="me"></div>
   </header>
 

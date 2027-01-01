@@ -1,58 +1,77 @@
-/* Grund: färger, typsnitt, knappar och fält */
+/* Grund: färger, typsnitt, knappar och fält.
+   Ytan är alltid neutral. Varje spel har en egen färg, och den sätts av data-mode på body.
+   Nytt spel: lägg till en rad med --game, --deep, --on och --text, så följer resten med. */
 :root {
-  color-scheme: dark;
-  --bg: #0E1424;
-  --panel: #161E33;
-  --line: rgba(226, 194, 122, .35);
-  --gold: #E2C27A;
-  --ink: #F4EEDF;
-  --mute: #B9B3A5;
+  color-scheme: light;
+  --font: 'Familjen Grotesk', system-ui, sans-serif;
+  --bg: #EFF1F4;
+  --panel: #FFFFFF;
+  --line: #CDD2DA;
+  --ink: #15181E;
+  --mute: #565D69;
+  --sun: #FFC233;
+  --red: #E5352B;
+
+  --blue: #2456E6;
+  --pink: #C92A63;
+  --green: #0E7A55;
+  --yellow: #FFC233;
+  --violet: #6A3FC8;
+
+  /* --game = spelets färg, --deep = mörk variant, --on = text på färgen, --text = färgen som text på ljus botten */
+  --game: var(--ink);
+  --deep: var(--ink);
+  --on: #FFFFFF;
+  --text: var(--ink);
 }
+[data-mode=lek] { --game: var(--blue); --deep: #12296B; --text: var(--blue); }
+[data-mode=quiz] { --game: var(--pink); --deep: #3A1022; --text: var(--pink); }
+[data-mode=wheel] { --game: var(--green); --deep: #083B2A; --text: var(--green); }
+[data-mode=deck] { --game: var(--yellow); --deep: #4A3300; --on: var(--ink); --text: #7A5200; }
+[data-mode=jeopardy] { --game: var(--violet); --deep: #2A1760; --text: var(--violet); }
 
 * { box-sizing: border-box; min-width: 0; }
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% -10%, #1d2747 0%, var(--bg) 60%) fixed, var(--bg);
+  background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 Inter, system-ui, sans-serif;
+  font: 17px/1.5 var(--font);
   min-height: 100vh;
   overflow-x: clip;
 }
 
-h1, h2, h3, .serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 600;
-  margin: 0;
-  line-height: 1.05;
-}
+h1, h2, h3 { font-weight: 700; margin: 0; line-height: 1.08; letter-spacing: -.02em; }
 
 button {
   font: inherit;
+  font-weight: 600;
   color: inherit;
   cursor: pointer;
   border-radius: 10px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
   background: var(--panel);
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: 46px;
+  padding: 8px 18px;
 }
-button:hover { border-color: var(--gold); }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-button.gold { background: var(--gold); color: #0E1424; border-color: var(--gold); font-weight: 700; }
+button:hover:enabled { border-color: var(--game); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+button.primary { background: var(--game); color: var(--on); border-color: var(--game); font-weight: 700; }
+button.primary:hover:enabled { background: color-mix(in srgb, var(--game) 88%, #000); }
+button:disabled { opacity: .4; cursor: not-allowed; }
 
 input {
   font: inherit;
-  font-size: 16px;
   color: var(--ink);
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
   border-radius: 10px;
   padding: 10px 14px;
-  min-height: 44px;
+  min-height: 46px;
   width: 100%;
 }
 
+.muted { color: var(--mute); }
 .hide { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

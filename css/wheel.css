@@ -1,40 +1,43 @@
 /* Randomizer: lyckohjulet, nedräkningen och bokstaven */
 #wheel { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
-.wheelbox { container-type: inline-size; position: relative; width: max(280px, min(100vh - 300px, 88vw)); aspect-ratio: 1; }
-#wheelSvg { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px var(--gold), 0 30px 90px rgba(226, 194, 122, .22); }
-#wheelSvg path { stroke: var(--gold); stroke-width: .5; }
-#wheelSvg circle { fill: none; stroke: var(--gold); stroke-width: 1; }
+.wheelbox { container-type: inline-size; position: relative; width: max(280px, min(100vh - 260px, 88vw)); aspect-ratio: 1; }
+#wheelSvg { display: block; width: 100%; height: 100%; border-radius: 50%; }
+#wheelColors path { stroke: var(--bg); stroke-width: .8; }
+#wheelSvg circle { fill: none; stroke: var(--ink); stroke-width: 4; }
 #wheelLetters { transition: opacity .15s; }
 #wheelLetters path { fill: transparent; stroke: none; }
-#wheelLetters text { fill: var(--ink); font: 700 12px Inter, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; user-select: none; }
-#wheelLetters .used path { fill: rgba(10, 14, 27, .82); }
-#wheelLetters .used text { opacity: .28; }
+#wheelLetters text { fill: #fff; font: 700 13px var(--font); text-anchor: middle; dominant-baseline: central; user-select: none; }
+#wheelLetters .used path { fill: #D9DDE3; }
+#wheelLetters .used text { fill: #9097A3; }
 /* Inga bokstäver syns medan hjulet snurrar och räknar ner */
 #wheel.blank #wheelLetters { opacity: 0; }
 
-.pointer { position: absolute; top: -20px; left: 50%; width: 38px; height: 38px; margin-left: -19px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 1; }
+.pointer { position: absolute; top: -12px; left: 50%; width: 44px; height: 44px; margin-left: -22px; background: var(--sun); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 1; }
 #hub {
   position: absolute;
   inset: 34%;
   border-radius: 50%;
   padding: 0;
-  border: 4px solid var(--bg);
-  box-shadow: 0 0 0 4px var(--gold), 0 10px 40px rgba(0, 0, 0, .5);
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 9cqw;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 1.6cqw var(--bg);
+  font-size: 7cqw;
+  font-weight: 700;
+  letter-spacing: -.02em;
   line-height: 1;
 }
-#hub:hover:enabled { filter: brightness(1.08); }
+#hub:hover:enabled { background: #2C313B; }
 #hub:active:enabled { transform: scale(.96); }
 #hub:disabled { opacity: 1; cursor: default; }
 
 /* Val av timer: bredvid hjulet på breda skärmar, annars under */
-#timerPick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(230px, 20vw); display: flex; flex-direction: column; gap: 10px; }
-#timerPick h2 { font-size: 34px; }
-#timerPick label { color: var(--mute); font-size: 14px; margin-top: 6px; }
+#timerPick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(250px, 21vw); display: flex; flex-direction: column; gap: 10px; }
+#timerPick h2 { font-size: 30px; }
+#timerPick label { color: var(--mute); font-size: 16px; margin-top: 6px; }
 .times { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
 .times button { padding: 8px 4px; }
-.times [aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #0E1424; font-weight: 700; }
+.times [aria-pressed=true] { background: var(--game); border-color: var(--game); color: var(--on); font-weight: 700; }
 @media (max-aspect-ratio: 1/1) {
   #wheel { flex-direction: column; gap: 28px; }
   .wheelbox { width: max(260px, min(100vh - 560px, 88vw)); }
@@ -42,26 +45,26 @@
 }
 
 /* Nedräkning och bokstav över hela skärmen */
-#reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: rgba(8, 11, 22, .9); overflow: hidden; }
+#reveal { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: var(--game); color: #fff; overflow: hidden; }
 #reveal.on { display: flex; }
 #reveal.done { cursor: pointer; }
 #reveal.timed:not(.timeup) { cursor: default; }
 #revealBox { position: relative; display: grid; place-items: center; width: 80vmin; height: 74vmin; }
-#revealClose { visibility: hidden; }
+#revealClose { visibility: hidden; color: var(--ink); border-color: #fff; }
 #reveal.done #revealClose { visibility: visible; }
-.count, .letter { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
-.count { font-size: 46vmin; color: var(--ink); animation: wheel-count 1s ease-out both; }
-.letter { font-size: 70vmin; color: var(--gold); position: relative; z-index: 1; animation: wheel-letter .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+#revealClose:focus-visible { outline-color: #fff; }
+.count, .letter { font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+.count { font-size: 50vmin; animation: wheel-count 1s ease-out both; }
+.letter { font-size: 78vmin; position: relative; z-index: 1; animation: wheel-letter .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 /* Timern under bokstaven. När tiden är slut blinkar hela skärmen rött och stannar på rött. */
-#countdown { display: none; font: 700 13vmin/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); text-align: center; }
+#countdown { display: none; font-size: 13vmin; font-weight: 700; line-height: 1; text-align: center; }
 #reveal.timed #countdown { display: block; }
 #reveal.timed #revealBox { height: 56vmin; }
-#reveal.timed .letter { font-size: 54vmin; }
-#countdown.last { color: #FF6B7D; }
+#reveal.timed .letter { font-size: 60vmin; }
+#countdown.last { color: var(--sun); }
 #reveal.timeup { background: #C8102E; animation: wheel-timeup .6s steps(1) 7; }
-#reveal.timeup .letter, #reveal.timeup #countdown { color: #fff; }
-#reveal.timeup #countdown { font-size: 10vmin; }
-@keyframes wheel-timeup { 0% { background: #C8102E; } 50% { background: #0E1424; } }
+#reveal.timeup #countdown { font-size: 10vmin; color: #fff; }
+@keyframes wheel-timeup { 0% { background: #C8102E; } 50% { background: #15181E; } }
 @keyframes wheel-count {
   0% { transform: scale(1.7); opacity: 0; }
   25% { transform: scale(1); opacity: 1; }
@@ -69,7 +72,7 @@
   100% { transform: scale(.7); opacity: 0; }
 }
 @keyframes wheel-letter { 0% { transform: scale(.1) rotate(-12deg); opacity: 0; } }
-.smoke { position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; margin: -17vmin; border-radius: 50%; background: radial-gradient(circle, rgba(244, 238, 223, .85), rgba(244, 238, 223, 0) 68%); z-index: 2; pointer-events: none; animation: wheel-smoke 1.2s ease-out forwards; }
+.smoke { position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; margin: -17vmin; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 68%); z-index: 2; pointer-events: none; animation: wheel-smoke 1.2s ease-out forwards; }
 @keyframes wheel-smoke {
   0% { transform: rotate(var(--a)) translateX(0) scale(.4); opacity: 1; }
   100% { transform: rotate(var(--a)) translateX(var(--d)) scale(1.5); opacity: 0; }

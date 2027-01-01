@@ -1,14 +1,14 @@
 // Randomizer: ett lyckohjul med alla svenska bokstäver.
 // Samma bokstav kan bara komma en gång per spel. Bokstäverna göms när hjulet snurrar,
 // och bokstaven visas först när hjulet stannat och nedräkningen 3, 2, 1 är klar.
-import { state, LETTERS, freshWheel } from './state.js?v=20261228025817';
-import { $, randomInt } from './utils.js?v=20261228025817';
-import { render, show, hide } from './ui.js?v=20261228025817';
-import { confetti, reduced } from './fx.js?v=20261228025817';
+import { state, LETTERS, freshWheel } from './state.js?v=20270101210000';
+import { $, randomInt } from './utils.js?v=20270101210000';
+import { render, show, hide } from './ui.js?v=20270101210000';
+import { confetti, reduced } from './fx.js?v=20270101210000';
 
 const N = LETTERS.length;
 const SLICE = 360 / N;
-const COLORS = ['#2B3A6B', '#7A2E45', '#1F5F66', '#86662A'];
+const COLORS = ['#2456E6', '#C92A63', '#0E7A55', '#6A3FC8'];
 
 // idle = redo, spin = snurrar, count = räknar ner, shown = bokstaven visas
 let phase = 'idle';
@@ -206,7 +206,7 @@ export function stopWheel() {
 /* ---------- Avsluta spelet ---------- */
 export function askEndWheel() {
   show(`<h2>Avsluta spelet?</h2><div class="sub">Då nollställs bokstäverna, och alla ${N} kan komma igen i nästa spel.</div>
-  <div class="row"><button data-act="close">Fortsätt spela</button><button class="gold" data-act="endWheel">Avsluta spelet</button></div>`);
+  <div class="row"><button data-act="close">Fortsätt spela</button><button class="primary" data-act="endWheel">Avsluta spelet</button></div>`);
 }
 
 export function endWheel() {

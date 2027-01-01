@@ -1,80 +1,73 @@
-/* Musikquiz på spelledarens skärm: QR-kod, svarsruta och spelarkort */
-.muted { color: var(--mute); }
+/* Musikquiz på spelledarens skärm: QR-kod och svarsruta */
 
 /* QR-skärmen */
-#lobby { flex: 1; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
-@media (max-width: 800px) { #lobby { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
-.qrcard { background: #fff; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 0 0 2px var(--gold), 0 30px 80px rgba(226, 194, 122, .2); }
-#qr { width: clamp(220px, 32vw, 420px); aspect-ratio: 1; }
+#lobby { flex: 1; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: clamp(20px, 4vw, 72px); align-items: center; }
+.qrcard { background: var(--game); color: var(--on); border-radius: 20px; padding: clamp(14px, 1.6vw, 26px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#qr { width: clamp(220px, min(34vw, 56vh), 560px); aspect-ratio: 1; background: #fff; border-radius: 10px; overflow: hidden; }
 #qr svg { width: 100%; height: 100%; display: block; }
-#joinUrl { color: #0E1424; font-size: 13px; word-break: break-all; text-align: center; max-width: clamp(220px, 32vw, 420px); }
+#joinUrl { font-size: 14px; word-break: break-all; text-align: center; max-width: clamp(220px, min(34vw, 56vh), 560px); }
 .lobbyside { display: flex; flex-direction: column; gap: 18px; }
-.lobbyside h2 { font-size: clamp(34px, 4.5vw, 64px); }
-.lobbyside p { margin: 0; font-size: 18px; }
+.lobbyside h2 { font-size: clamp(30px, 4vw, 60px); text-wrap: balance; }
+.lobbyside p { margin: 0; font-size: clamp(18px, 1.5vw, 24px); }
 #joined { display: flex; flex-wrap: wrap; gap: 14px 18px; min-height: 56px; align-items: flex-end; }
 .lp { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: pop .5s ease; }
 .lp .av { --s: clamp(84px, 8vw, 130px); }
-.lp .lpn { font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); }
+.lp .lpn { font-weight: 600; font-size: clamp(16px, 1.4vw, 21px); }
 .lp.off { opacity: .45; }
-@media (max-width: 800px) { #joined { justify-content: center; } }
-.pchip { background: var(--panel); border: 1px solid var(--gold); color: var(--ink); border-radius: 999px; padding: 10px 20px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600; animation: pop .45s ease; }
-.pchip.off { border-color: var(--line); color: var(--mute); }
-button.big { font-size: 24px; min-height: 72px; padding: 12px 40px; align-self: flex-start; }
-@media (max-width: 800px) { button.big { align-self: center; } }
-button:disabled { opacity: .4; cursor: not-allowed; }
+button.big { font-size: 24px; min-height: 68px; padding: 12px 40px; align-self: flex-start; }
+@media (max-width: 800px) {
+  #lobby { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .lobbyside { align-items: center; }
+  #joined { justify-content: center; }
+  button.big { align-self: center; }
+}
 
 /* Svarsrutan */
-#stage { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: clamp(14px, 2vw, 24px) clamp(16px, 2.5vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: clamp(14px, 2.5vw, 36px); flex-wrap: wrap; }
+#stage { background: var(--panel); border-radius: 18px; padding: clamp(14px, 1.7vw, 26px) clamp(16px, 2vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: clamp(14px, 2.5vw, 36px); flex-wrap: wrap; }
 .st-info { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1 1 320px; }
-#stage.live { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 20px 60px rgba(226, 194, 122, .18); }
-#stage .lbl { color: var(--mute); font-size: 14px; letter-spacing: .2em; text-transform: uppercase; }
-#stage .who { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(42px, 5.5vw, 92px); line-height: 1; color: var(--gold); }
+#stage .lbl { color: var(--mute); font-size: 17px; font-weight: 600; line-height: 1.2; }
+#stage .who { font-weight: 700; font-size: clamp(38px, 4.8vw, 80px); line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 #stage .who.pop { animation: pop .45s ease; }
-#stage .msg { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(30px, 3.6vw, 54px); font-weight: 600; line-height: 1.1; }
-#stage .msg b { color: var(--gold); }
+#stage .msg { font-size: clamp(26px, 2.9vw, 46px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+#stage .msg b { color: var(--text); }
 .pulse { animation: pulse 1.8s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .55; } }
-.parts { display: flex; gap: 10px; flex-wrap: wrap; }
-.part { border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; color: var(--mute); font-size: 16px; }
-.part.done { border-color: var(--gold); color: var(--gold); }
-.part b { color: var(--ink); }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1 1 380px; max-width: 620px; }
-@media (max-width: 700px) { .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.actions button { min-height: 64px; font-size: 19px; font-weight: 700; }
-.actions small { display: block; font-size: 13px; font-weight: 500; opacity: .8; }
-.actions .two { background: var(--ink); color: #0E1424; border-color: var(--ink); }
-.actions .pass { border-color: var(--gold); }
-.queue { color: var(--mute); font-size: 18px; }
-#stage .time { color: var(--mute); font-size: clamp(16px, 1.6vw, 22px); margin-top: -6px; }
-.order { list-style: none; counter-reset: o; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.order li { counter-increment: o; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--mute); font-size: 16px; font-variant-numeric: tabular-nums; }
+@keyframes pulse { 50% { opacity: .6; } }
+.parts, .order { display: flex; gap: 8px; flex-wrap: wrap; }
+.part, .order li { border: 2px solid var(--line); border-radius: 8px; padding: 3px 12px; color: var(--mute); font-size: 16px; }
+.part b, .order li b { color: var(--ink); }
+.part.done { border-color: var(--text); color: var(--text); }
+#stage .time { color: var(--mute); font-size: clamp(16px, 1.4vw, 21px); }
+.order { list-style: none; counter-reset: o; margin: 0; padding: 0; }
+.order li { counter-increment: o; }
 .order li::before { content: counter(o) ". "; }
-.order li b { color: var(--ink); }
-.order li.cur { border-color: var(--gold); color: var(--gold); }
-.order li.used { opacity: .5; }
-
-/* Spelarkort under svarsrutan */
-#players { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-.pl { padding: 18px 14px 14px; gap: 6px; }
-.pl h2 { font-size: clamp(22px, 2.4vw, 32px); }
-.pl .score { font-size: clamp(56px, 6vw, 96px); }
-.pl.now { border-color: var(--ink); }
-.pl.off h2 { opacity: .55; }
-.rank { position: absolute; top: 12px; left: 14px; font-size: 13px; color: var(--mute); font-weight: 600; }
-.pl.lead .rank { color: var(--gold); }
-.minus-sm { min-height: 36px; padding: 4px 14px; font-size: 14px; color: var(--mute); }
-
-/* QR-kod i inställningar */
-.qrsmall { background: #fff; border-radius: 16px; padding: 10px; width: 180px; align-self: center; }
-.qrsmall svg { width: 100%; height: auto; display: block; }
-
+.order li.used { opacity: .55; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1 1 380px; max-width: 620px; }
+.actions button { min-height: 62px; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.actions small { display: block; font-size: 15px; font-weight: 500; }
+.actions .two { background: var(--ink); color: #fff; border-color: var(--ink); }
 /* Följdfråga: +1 till valfri spelare, hur många gånger som helst under låten */
-.actions .follow { grid-column: 1 / -1; min-height: 52px; font-size: 17px; border-color: #5CC97B; color: #CFF5D9; background: rgba(92, 201, 123, .12); }
+.actions .follow { grid-column: 1 / -1; min-height: 52px; font-size: 18px; }
 .actions .follow small { display: inline; margin-left: 8px; }
 .actions.one { flex: 0 1 380px; }
-.fq { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 18px 0; }
+.fq { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
 .fq button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; min-height: 0; }
 .fq button .av { --s: 72px; }
-.fq button span { font-weight: 700; font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fq button small { font-size: 13px; opacity: .7; }
-.fq button.likely { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.fq button span { font-weight: 700; font-size: 18px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fq button small { font-size: 15px; color: var(--mute); }
+.fq button.likely { border-color: var(--game); box-shadow: 0 0 0 2px var(--game); }
+
+/* Den som svarar just nu: hela rutan får spelets färg, så att det syns från soffan */
+#stage.live { background: var(--game); color: var(--on); }
+#stage.live :is(.lbl, .time) { color: inherit; }
+#stage.live :is(.part, .order li) { border-color: rgba(255, 255, 255, .45); color: inherit; }
+#stage.live :is(.part, .order) b { color: inherit; }
+#stage.live .order li.cur { background: #fff; border-color: #fff; color: var(--game); }
+#stage.live button { color: var(--ink); border-color: #fff; background: #fff; }
+#stage.live button.two { background: var(--sun); border-color: var(--sun); }
+#stage.live :is(.pass, .follow) { background: transparent; color: inherit; border-color: rgba(255, 255, 255, .6); }
+#stage.live :is(.pass, .follow):hover { border-color: #fff; }
+#stage.live button:focus-visible { outline-color: #fff; }
+
+/* QR-kod i dialogrutor */
+.qrsmall { background: #fff; width: 190px; align-self: center; }
+.qrsmall svg { width: 100%; height: auto; display: block; }
