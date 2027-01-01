@@ -1,13 +1,13 @@
 // Ritar om skärmen och sköter dialogrutan och slutskärmen.
-import { state, save, MAX_PLAYERS } from './state.js?v=20270101220656';
-import { $ } from './utils.js?v=20270101220656';
-import { renderLek, finalLek } from './lek.js?v=20270101220656';
-import { renderWheel } from './wheel.js?v=20270101220656';
-import { renderDeck } from './deck.js?v=20270101220656';
-import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101220656';
-import { renderMind, mindViews, finalMind } from './mind.js?v=20270101220656';
-import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101220656';
-import { online, sync } from './host.js?v=20270101220656';
+import { state, save, MAX_PLAYERS } from './state.js?v=20270101222105';
+import { $ } from './utils.js?v=20270101222105';
+import { renderLek, finalLek } from './lek.js?v=20270101222105';
+import { renderWheel } from './wheel.js?v=20270101222105';
+import { renderDeck } from './deck.js?v=20270101222105';
+import { renderJeopardy, jeopardyView, finalJeopardy } from './jeopardy.js?v=20270101222105';
+import { renderMind, mindViews, finalMind } from './mind.js?v=20270101222105';
+import { renderQuiz, quizViews, finalQuiz } from './quiz.js?v=20270101222105';
+import { online, sync } from './host.js?v=20270101222105';
 
 const TITLES = {
   menu: 'Spelhubben', lek: 'Poängtavla', quiz: 'Musikquiz', wheel: 'Randomizer', deck: 'Hur många i rummet', jeopardy: 'Jeopardy',

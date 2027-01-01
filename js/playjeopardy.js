@@ -1,5 +1,5 @@
 // Jeopardy i mobilen: välj lag och tryck på den röda knappen.
-import { $, esc, setHTML } from './utils.js?v=20270101220656';
+import { $, esc, setHTML } from './utils.js?v=20270101222105';
 
 let screen, send, session, pressOnWay, team, setTeam; // från play.js
 let m = null; // senaste läget från tv:n

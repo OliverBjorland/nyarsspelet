@@ -1,5 +1,5 @@
 // Speldata och sparande i webbläsaren (localStorage).
-import { faceKey } from './utils.js?v=20270101220656';
+import { faceKey } from './utils.js?v=20270101222105';
 
 export const MAX_TEAMS = 6;
 export const MIN_TEAMS = 2;
